@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIW478 — Imagens por RMN (2026.2) · Projeto Final</title>
+  <meta name="description" content="Relatório interativo do projeto final de FIW478 (UFRJ): simulação de sequências de pulsos no MRIsim, do contraste entre tecidos a uma sequência nova." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <p class="course-kicker">FIW478 · Imagens por Ressonância Magnética Nuclear (2026.2) · UFRJ</p>
+        <h1>Simulando sequências de pulsos: do contraste à sequência nova</h1>
+        <p class="header-subtitle">
+          Relatório interativo construído sobre o motor físico oficial do simulador <strong>MRIsim</strong> (Prof. Bruno Mota), com animações executadas diretamente no navegador.
+        </p>
+      </div>
+      <div class="header-meta">
+        <a class="ref-link" href="https://w40n5k1.github.io/MRIsim/" target="_blank" rel="noopener">
+          Abrir MRIsim Web
+        </a>
+        <a class="ref-link" href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">
+          Repositório MRIsim
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Navegação do relatório">
+      <h2 class="sidebar-title">Índice do Projeto</h2>
+
+      <div class="nav-group">
+        <div class="nav-group-label">0. Primeiros passos</div>
+        <ul class="nav-list">
+          <li class="nav-item active"><a href="#sec-0a"><span>0.a Defasagem e relaxação</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item pending"><span class="nav-row"><span>0.b Eco como amostra DFT</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item pending"><span class="nav-row"><span>0.c Trajetória em k</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item pending"><span class="nav-row"><span>0.d Estado estacionário</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item pending"><span class="nav-row"><span>0.e Tempo de aquisição</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item pending"><span class="nav-row"><span>0.f Reconstrução</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item pending"><span class="nav-row"><span>0.g Ponderações</span><span class="nav-tag">em breve</span></span></li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">1. Contraste SC × SB</div>
+        <ul class="nav-list">
+          <li class="nav-item pending"><span class="nav-row"><span>1.a – 1.h Análise e otimização</span><span class="nav-tag">em breve</span></span></li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">2. Sequência nova</div>
+        <ul class="nav-list">
+          <li class="nav-item pending"><span class="nav-row"><span>2.a – 2.d Projeto e análise</span><span class="nav-tag">em breve</span></span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="content-area">
+      <article id="sec-0a" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 0 · Item (0.a)</p>
+          <h2>Defasagem pelos gradientes vs. relaxação T₂</h2>
+          <p class="item-lead">
+            Configuração padrão do simulador: sequência <code>spin_echo.json</code> (<code>TE = 32 ms</code>, <code>TR = 2000 ms</code>), fantoma <code>square_air.json</code> (quadrado central 3×3 de substância cinzenta com <code>M₀ = 0,85</code>, <code>T₁ = 1300 ms</code>, <code>T₂ = 100 ms</code>) em matriz <code>N = 5</code>, na <strong>3ª repetição</strong> (<code>G_pe = 0</code>, onde <code>k_y = 0</code>).
+          </p>
+        </header>
+
+        <!-- PARTE 1: MÓDULO VS FASE EM 1 ÚNICO PIXEL -->
+        <section class="sub-block" aria-labelledby="h-0a-1">
+          <h3 id="h-0a-1"><span class="sub-num">1.</span> O que o gradiente altera no pixel individual: módulo ou fase de M⊥?</h3>
+          <p>
+            Na coloração <strong>“intensidade + fase”</strong> do MRIsim, a cor (matiz) codifica a fase <code>φ = arg(M⊥)</code> (<code>0 = vermelho</code>, <code>±π = ciano</code>) e a intensidade/comprimento da seta codifica o módulo <code>|M⊥|</code>. Quando o gradiente de pré-fase de leitura <code>G_fe</code> atua durante os 6 ms após o pulso de 90°, ele aplica a um pixel na coluna <code>x_p</code> uma precessão no referencial girante que altera <strong>exclusivamente a fase</strong> de <code>M⊥</code>:
+          </p>
+          <div class="equation-box">
+            M⊥(t + Δt) = M⊥(t) · exp(−Δt / T₂) · exp(−i · 2π · Δk_x · x_p / N)
+          </div>
+          <p>
+            Ou seja, o fator devido ao gradiente tem módulo unitário (<code>|exp(−i Δφ)| = 1</code>): ele gira a seta no plano transversal sem alterar seu comprimento. A única redução individual de <code>|M⊥|</code> vem da <strong>relaxação exponencial T₂ = 100 ms</strong>, que nos 6 ms da pré-fase reduz cada pixel em apenas <code>1 − e^(−6/100) ≈ 5,8%</code> (fator <code>0,942</code>) — completamente incapaz de explicar a queda do sinal total para cerca de um terço.
+          </p>
+
+          <!-- ANIMAÇÃO 1: 1 ÚNICO PIXEL -->
+          <div id="anim-pixel" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 1 · Um único pixel: comportamento separado de |M⊥| e da fase arg(M⊥)</h4>
+                <p class="lab-sub">Acompanhe qualquer pixel fora do centro (<code>x = ±1</code>) para ver as rampas lineares ocorrendo apenas na fase.</p>
+              </div>
+              <span id="pix-time" class="time-readout">t = 7.0 ms</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="pix-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="pix-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn pix-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn pix-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn pix-speed" data-speed="2">2×</button>
+              </div>
+
+              <label class="ctrl-field" for="pix-col">
+                Pixel (linha y = 0):
+                <select id="pix-col" class="ctrl-select">
+                  <option value="-1">Coluna x = −1</option>
+                  <option value="0">Coluna x = 0 (centro)</option>
+                  <option value="1" selected>Coluna x = +1</option>
+                </select>
+              </label>
+
+              <label class="ctrl-field" for="pix-regime">
+                Regime:
+                <select id="pix-regime" class="ctrl-select">
+                  <option value="tissue" selected>Tecido real (T₂ = 100 ms, T₁ = 1300 ms)</option>
+                  <option value="t2inf_1300">T₂ = ∞ (T₁ = 1300 ms)</option>
+                  <option value="t2inf_80">T₂ = ∞ (T₁ = 80 ms · global padrão)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="scrubber-row">
+              <input id="pix-slider" type="range" min="0" max="46" step="0.1" value="7" aria-label="Tempo da repetição na animação de 1 pixel" />
+              <div class="btn-group">
+                <button type="button" class="ctrl-btn pix-jump" data-t="7">Pós-90° (7 ms)</button>
+                <button type="button" class="ctrl-btn pix-jump" data-t="10">Meio pré-fase (10 ms)</button>
+                <button type="button" class="ctrl-btn pix-jump" data-t="13">Fim G_fe pré (13 ms)</button>
+                <button type="button" class="ctrl-btn pix-jump" data-t="20.5">Pulso 180° (20,5 ms)</button>
+                <button type="button" class="ctrl-btn pix-jump" data-t="36.5">Eco TE (36,5 ms)</button>
+              </div>
+            </div>
+
+            <div id="pix-banner" class="stage-banner"></div>
+
+            <div class="pixel-lab-grid">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>1 pixel no plano (Mx, My)</span>
+                  <span class="sub-hint">intensidade + fase</span>
+                </div>
+                <canvas id="cv-pix-plane"></canvas>
+                <div class="readout-grid">
+                  <div class="readout-cell"><span class="lbl">Módulo |M⊥|</span><span id="pix-val-mod" class="val">—</span></div>
+                  <div class="readout-cell"><span class="lbl">|M⊥| / |M⊥(7 ms)|</span><span id="pix-val-ratio" class="val">—</span></div>
+                  <div class="readout-cell"><span class="lbl">Fase arg(M⊥)</span><span id="pix-val-phase" class="val">—</span></div>
+                  <div class="readout-cell"><span class="lbl">Estado</span><span id="pix-val-grad" class="val">—</span></div>
+                </div>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Evolução temporal no pixel</span>
+                  <span class="sub-hint">arraste sobre o gráfico para explorar</span>
+                </div>
+                <canvas id="cv-pix-charts" class="interactive-scrub"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PARTE 2: SOMA S NA MATRIZ 5x5 E REVERSIBILIDADE DO ECO -->
+        <section class="sub-block" aria-labelledby="h-0a-2">
+          <h3 id="h-0a-2"><span class="sub-num">2.</span> Por que S = ∑ M⊥ diminui na pré-fase e volta a crescer na leitura até TE?</h3>
+          <p>
+            Com <code>G_pe = 0</code>, todas as 3 linhas ativas do quadrado <code>3 × 3</code> têm a mesma fase ao longo de <code>y</code>, enquanto as 3 colunas em <code>x ∈ {−1, 0, +1}</code> acumulam fases proporcionais a <code>x</code> durante os 6 ms de <code>G_fe</code> (que leva <code>k_x</code> de <code>0</code> a <code>+N/2 = +2,5</code>):
+          </p>
+          <ul class="key-points">
+            <li><strong>Coluna <code>x = −1</code>:</strong> ganha fase <code>φ = +2π · (2,5) / 5 = +π rad</code> (inverte para <code>−x</code>, cor <strong>ciano</strong>).</li>
+            <li><strong>Coluna <code>x = 0</code>:</strong> permanece com <code>φ = 0 rad</code> (aponta para <code>+x</code>, cor <strong>vermelha</strong>).</li>
+            <li><strong>Coluna <code>x = +1</code>:</strong> ganha fase <code>φ = −2π · (2,5) / 5 = −π rad</code> (inverte para <code>−x</code>, cor <strong>ciano</strong>).</li>
+          </ul>
+          <p>
+            Na soma vetorial <code>S = ∑ M⊥,p</code>, as duas colunas laterais cancelam parcialmente a coluna central:
+          </p>
+          <div class="equation-box">
+            e^(+iπ) + 1 + e^(−iπ) = −1 + 1 − 1 = −1   ⇒   |S(13 ms)| / |S(7 ms)| = (1/3) · e^(−6/100) ≈ 0,314
+          </div>
+          <p>
+            Essa queda para cerca de <strong>1/3</strong> resulta de <em>interferência destrutiva entre pixels</em> (defasagem espacial coerente), não de perda irreversível de magnetização. Em <code>t = 20,5 ms</code> (<code>TE/2</code>), o pulso de <strong>180° em torno de x</strong> reflete <code>M_y → −M_y</code>, invertendo as fases (<code>k_x: +2,5 → −2,5</code>). Quando o gradiente de leitura <code>G_fe</code> (área <code>+N = +5</code>) liga de <code>30,5</code> a <code>42,5 ms</code>, ele desfaz linearmente a diferença de fase entre as colunas: exatamente no centro da janela (<code>t = 36,5 ms</code>, <code>TE = 32 ms</code>, <code>k_x = 0</code>), todas as três colunas voltam a ficar <strong>em fase</strong> ao longo de <code>+x</code>, formando o eco máximo.
+          </p>
+
+          <!-- ANIMAÇÃO 2: MATRIZ 5x5 + SOMA FASORIAL + DIAGRAMA -->
+          <div id="anim-grid" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 2 · Matriz 5×5 (esferas de Bloch do MRIsim) e interferência vetorial em S(t)</h4>
+                <p class="lab-sub">Mesma projeção 3D e paleta de cores do código original do Prof. Bruno, acoplada à soma ponta-com-cauda das colunas.</p>
+              </div>
+              <span id="grid-time" class="time-readout">t = 7.0 ms</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="grid-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="grid-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn grid-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn grid-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn grid-speed" data-speed="2">2×</button>
+              </div>
+
+              <label class="ctrl-field" for="grid-mode">
+                Coloração:
+                <select id="grid-mode" class="ctrl-select">
+                  <option value="phase" selected>Intensidade + fase</option>
+                  <option value="density">Densidade M₀</option>
+                </select>
+              </label>
+
+              <label class="ctrl-field" for="grid-regime">
+                Regime:
+                <select id="grid-regime" class="ctrl-select">
+                  <option value="tissue" selected>Tecido real (T₂ = 100 ms, T₁ = 1300 ms)</option>
+                  <option value="t2inf_1300">T₂ = ∞ (T₁ = 1300 ms)</option>
+                  <option value="t2inf_80">T₂ = ∞ (T₁ = 80 ms · global padrão)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="scrubber-row">
+              <input id="grid-slider" type="range" min="0" max="46" step="0.1" value="7" aria-label="Tempo da repetição na matriz 5x5" />
+              <div class="btn-group">
+                <button type="button" class="ctrl-btn grid-jump" data-t="7">1. Pós-90° (7 ms)</button>
+                <button type="button" class="ctrl-btn grid-jump" data-t="13">2. Pré-fase G_fe: ±π (13 ms)</button>
+                <button type="button" class="ctrl-btn grid-jump" data-t="20.5">3. Pulso 180° (20,5 ms)</button>
+                <button type="button" class="ctrl-btn grid-jump" data-t="36.5">4. Eco em TE (36,5 ms)</button>
+                <button type="button" class="ctrl-btn grid-jump" data-t="42.5">5. Fim leitura (42,5 ms)</button>
+              </div>
+            </div>
+
+            <div id="grid-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Matriz 5×5 (referencial girante)</span>
+                  <span class="sub-hint">M (verm.) · M⊥, M∥ (azul)</span>
+                </div>
+                <canvas id="cv-grid-matrix"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Soma das colunas: S = C₋₁ + C₀ + C₊₁</span>
+                  <span class="sub-hint">vs. S(7 ms)</span>
+                </div>
+                <canvas id="cv-grid-phasor"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Diagrama sincronizado da 3ª repetição (G_pe = 0)</span>
+                <span class="sub-hint">arraste sobre o diagrama para controlar o instante t</span>
+              </div>
+              <canvas id="cv-grid-diagram" class="interactive-scrub"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- PARTE 3: T1/T2 GLOBAIS COM T2 = INFINITO -->
+        <section class="sub-block" aria-labelledby="h-0a-3">
+          <h3 id="h-0a-3"><span class="sub-num">3.</span> T₁/T₂ globais com T₂ = ∞ e T₁ finito: o que muda e o que permanece igual?</h3>
+          <p>
+            Marcar <strong>“T1/T2 globais (ignorar tecidos)”</strong> com <code>T₂ = ∞</code> desliga completamente o decaimento transversal irreversível (<code>e^(−t/T₂) = 1</code>), preservando apenas a relaxação longitudinal finita <code>T₁</code> entre uma repetição e a seguinte:
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Grandeza na 3ª repetição</th>
+                  <th class="num">Tecido real (T₂ = 100 ms, T₁ = 1300 ms)</th>
+                  <th class="num">T₂ = ∞ (mantendo T₁ = 1300 ms)</th>
+                  <th class="num">T₂ = ∞ (T₁ = 80 ms global padrão)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>|S| logo após o 90° (<code>t = 7 ms</code>)</td>
+                  <td class="num">5,8195 (100%)</td>
+                  <td class="num">5,9668 (100%)</td>
+                  <td class="num">7,6500 (100%)</td>
+                </tr>
+                <tr>
+                  <td>|S| ao fim da pré-fase (<code>t = 13 ms</code>)</td>
+                  <td class="num">1,8269 (31,4%)</td>
+                  <td class="num">1,9889 (33,33% = 1/3)</td>
+                  <td class="num">2,5500 (33,33% = 1/3)</td>
+                </tr>
+                <tr>
+                  <td>Trecho livre sem gradientes (<code>13 → 30,5 ms</code>)</td>
+                  <td class="num">Cai de 1,827 para 1,534</td>
+                  <td class="num">Constante em 1,9889 (1/3)</td>
+                  <td class="num">Constante em 2,5500 (1/3)</td>
+                </tr>
+                <tr>
+                  <td><strong>Altura do eco em TE (<code>t = 36,5 ms</code>)</strong></td>
+                  <td class="num"><strong>4,3328 (74,5% do pós-90°)</strong></td>
+                  <td class="num"><strong>5,9668 (100,0% do pós-90°)</strong></td>
+                  <td class="num"><strong>7,6500 (100,0% do pós-90°)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="key-points">
+            <li><strong>O que muda na altura do eco:</strong> sem perda por <code>T₂</code>, o eco em <code>TE</code> recupera <strong>100%</strong> da amplitude que existia logo após o pulso de 90° (em vez de ~72,6% relativos ao centro do 90°, ou 74,5% relativos a <code>t = 7 ms</code>). Além disso, no intervalo sem gradientes entre pré-fase e leitura, <code>|S(t)|</code> fica perfeitamente plano em exatos <code>1/3</code>. (Como o controle global padrão usa <code>T₁ = 80 ms</code> muito menor que <code>TR = 2000 ms</code>, a recuperação longitudinal sobe de 78% para 100% de <code>∑M₀ = 7,65</code>.)</li>
+            <li><strong>O que permanece igual:</strong> toda a dinâmica de fases causada pelos gradientes — a queda rápida para exatamente <code>1/3</code> durante a pré-fase de <code>G_fe</code>, a inversão de fases pelo 180° e o perfil de subida e descida do eco durante a leitura — continua idêntica, confirmando que esse comportamento é governado pela defasagem e refocalização dos gradientes, e não por <code>T₂</code>. Como <code>T₁</code> permanece finito, a diferença de estado estacionário entre o 1º disparo e os seguintes também continua presente caso <code>T₁</code> seja comparável a <code>TR</code>.</li>
+          </ul>
+
+          <div class="action-callout">
+            <span>Quer ver a recuperação de <strong>100% do eco</strong> e o patamar plano de <code>1/3</code> nas animações acima?</span>
+            <button id="btn-demo-t2inf" type="button" class="ctrl-btn primary">Demonstrar T₂ = ∞ no eco TE</button>
+          </div>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>FIW478 — Imagens por RMN (2026.2) · Projeto final com simulador MRIsim</span>
+    <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
+  </footer>
+
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js"></script>
+  <script src="./js/mrisim_data.js"></script>
+  <script src="./js/sec0a.js"></script>
+</body>
+</html>

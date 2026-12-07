@@ -52,3 +52,95 @@
 
 ### Resposta 2 (Xamã)
 > Primeiro commit e push realizados com sucesso no repositório `gabrielamaroufrj/RMN` (branch `main`), enviando o arquivo `Lore.md` já atualizado com esta interação. A integração com a API do GitHub está funcionando corretamente e o diretório de trabalho está limpo. Aguardo suas próximas instruções!
+
+---
+
+## Interação 3 — Investigação e download do repositório MRIsim
+
+- **Data:** 2026-12-07
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 3 (Usuário)
+> Investigue o repositório do github que é mencionado no projeto e faça download do que julgar necessário para a realização das atividades propostas.
+
+### Resposta 3 (Xamã)
+> Investiguei o repositório oficial do simulador em `https://github.com/w40n5k1/MRIsim` (commit `a0305f5`, licença MIT, Prof. Bruno Mota / METAbio) e baixei os componentes necessários para dentro da pasta `RMN/MRIsim/`.
+>
+> **O que o repositório contém e o que foi baixado para `RMN/MRIsim/`:**
+> - `LICENSE` e `README.md`: licença MIT e documentação geral do simulador.
+> - `MRI_sequencelab_py/`: pacote Python didático (`mrisim`), composto por `engine.py`, `phantoms.py`, `recon.py`, `plot.py`, `viewer.py`, `phantom_editor.py`, `requirements.txt`, `README.md`, o dicionário de tecidos `tissues.json`, a pasta `sequences/` (`spin_echo.json`, `fast_spin_echo.json`, `flair.json`), a pasta `phantoms/` (`brain.json`, `face.json`, `letter_f.json`, `letter_f_air.json`, `monalisa.json`, `ramp.json`, `square.json`, `square_air.json`, `uniform.json`) e a suíte `tests/` (`test_engine.py`, `test_phantoms.py`, `test_shared_files.py`). Esse pacote guarda o histórico completo de magnetizações e reconstrói modo a modo (até matrizes de ordem $N = 35$), sendo essencial para análises temporais e didáticas da Seção 1.
+> - `MRI_sequencelab_py_fast/`: pacote Python rápido (`mrisim_fast`), composto por `engine.py`, `recon.py`, `figure.py`, `_didactic.py`, `requirements.txt`, `README.md` e `tests/test_fast.py`. Ele reutiliza o compilador e os arquivos de dados de `MRI_sequencelab_py/` (que precisa ficar ao lado), produz exatamente as mesmas amostras por evolução analítica entre eventos e reconstrói via FFT até $N = 255$, ideal para varreduras de parâmetros, simulações com ruído e matrizes maiores.
+> - `MRI_sequencelab_web/`: motor JavaScript e páginas web (`seq_engine_v1.js`, `seq_draw_v1.js`, `test_lab_v1.js`, `sequence_lab_v1.html`, `phantom_editor_v1.html`, `lab_build_v1.py`, `README.md`, além das cópias de `tissues.json`, `seq_*.json` e `phantom_*.json`). Mantê-lo ao lado de `MRI_sequencelab_py/` habilita os testes cruzados Python–JavaScript via Node.js, garantindo que as sequências `.json` que criarmos na Seção 2 permaneçam portáveis para a versão web.
+>
+> **O que foi omitido propositalmente:**
+> - O diretório `.git/` do repositório original (para evitar sub-repositório Git aninhado em `RMN/`) e os arquivos duplicados de publicação do GitHub Pages na raiz e em `docs/` (`.nojekyll`, `index.html`, `phantom_editor_v1.html` e `docs/`), pois o conteúdo já está presente em `MRI_sequencelab_web/`.
+>
+> **Dependências instaladas e testes executados:**
+> - Instalei os pacotes listados em `MRI_sequencelab_py/requirements.txt` no ambiente Python 3.12.16: `numpy` (2.5.5), `matplotlib` (3.11.2), `scipy` (1.18.1) e `pytest` (9.2.0), além de `pillow` (13.0.0) já disponível.
+> - `MRI_sequencelab_py/tests/` (`test_engine.py`, `test_phantoms.py`, `test_shared_files.py`): **34 testes passaram, 0 falharam e 0 foram pulados**, incluindo a verificação cruzada com `seq_engine_v1.js` via Node.js (`v22.23.5`) e a checagem de consistência com `MRI_sequencelab_web/`.
+> - `MRI_sequencelab_py_fast/tests/test_fast.py`: **15 testes passaram, 0 falharam e 0 foram pulados**, confirmando equivalência com o motor didático, acordo com a fórmula analítica do spin echo e execução em matrizes maiores ($N = 127$).
+> - `MRI_sequencelab_web/test_lab_v1.js`: **passou integralmente** no Node.js (erro máximo frente à DFT na casa de $10^{-8}$, erro relativo máximo frente à fórmula de estado estacionário de $1{,}43 \times 10^{-13}$ e validação dos fantomas).
+>
+> Os arquivos originais do `MRIsim` foram mantidos intactos em `RMN/MRIsim/`, sem resíduos de cache e sem commit/push nesta etapa. Aguardo suas próximas instruções!
+
+---
+
+## Interação 4 — Animação didática explicando T₁ e T₂ com base no MRIsim
+
+- **Data:** 2026-12-07
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 4 (Usuário)
+> Com base nesse projeto, crie uma animação para explicar o que é o T1 e o T2. Utilize o que já foi feito no repositório do professor Bruno.
+
+### Resposta 4 (Xamã)
+> Criei a animação didática em duas formas complementares — uma animação GIF reprodutível diretamente em Python pelo simulador do Prof. Bruno Mota (`MRIsim`) e um visualizador HTML interativo para explorar os tempos e o contraste no Spin Echo passo a passo.
+>
+> **O que foi reutilizado do repositório do Prof. Bruno (`MRIsim/`):**
+> - O motor didático em `MRI_sequencelab_py/mrisim` (`engine.py` e `phantoms.py`), compilando uma sequência no formato nativo do simulador (pulso único de $90^\circ$ em torno do eixo $y$ sem gradientes) e executando a simulação completa das componentes da magnetização ao longo do tempo.
+> - Os parâmetros físicos reais a $3\text{ T}$ de `tissues.json` (Gordura, Substância branca, Substância cinzenta, Líquor, Lesão e Osso cortical) e a geometria do fantoma cerebral `brain.json` (grade $35 \times 35$).
+> - A fórmula de estado estacionário de `spin_echo.json` no modo interativo de contraste.
+>
+> **Arquivos criados:**
+> - `animacao_t1_t2.py`: script Python que executa a simulação de Bloch no `mrisim`, verifica numericamente o acordo exato entre o simulador e as equações exponenciais de $T_1$ e $T_2$ (erro máximo de $1{,}95 \times 10^{-14}$ em $M_z$ e $2{,}64 \times 10^{-14}$ em $|M_\perp|$) e gera o GIF da animação.
+> - `animacao_t1_t2.gif`: animação de 7,22 s em loop (`1305 × 748`) dividida em equilíbrio e pulso de $90^\circ$, janela rápida de decaimento $T_2$ ($0$–$350\text{ ms}$), janela longa de recuperação $T_1$ ($350$–$4000\text{ ms}$) e pausa final.
+> - `animacao_t1_t2.html`: artefato interativo com controles de reprodução, velocidade, barra de tempo adaptada (com saltos rápidos para $100\text{ ms}$, $500\text{ ms}$, $1300\text{ ms}$ e $4000\text{ ms}$), seleção de tecidos e uma segunda aba mostrando como $T_1$ e $T_2$ produzem contraste ponderado em $T_1$, $T_2$ ou DP no `brain.json` com os sliders de $T_E$ e $T_R$ de `spin_echo.json`.
+>
+> **O que a animação torna evidente sobre $T_1$ e $T_2$:**
+> 1. **O vetor $\mathbf{M}/M_0$ encolhe para dentro do arco unitário:** se o módulo fosse conservado, a seta voltaria do plano $xy$ ao eixo $z$ pela circunferência $|M| = M_0$; como $T_2 \ll T_1$ nos tecidos biológicos, $|M_\perp|$ decai muito antes de $M_z$ se recuperar, fazendo a trajetória afundar para dentro do círculo.
+> 2. **$T_2$ (relaxação transversal / spin-spin):** mede o tempo para $|M_\perp|$ cair a $1/e \approx 36{,}8\%$ do valor após o $90^\circ$ ($80\text{ ms}$ na substância branca, $100\text{ ms}$ na cinzenta, $130\text{ ms}$ na gordura e $2000\text{ ms}$ no líquor). No mapa $|M_\perp(t)|$ do `brain.json`, apenas tecidos com $T_2$ longo (líquor e lesão) continuam brilhantes em $T_E$ longos.
+> 3. **$T_1$ (relaxação longitudinal / spin-rede):** mede o tempo para $M_z$ recuperar $1 - 1/e \approx 63{,}2\%$ de $M_0$ ($380\text{ ms}$ na gordura, $850\text{ ms}$ na substância branca, $1300\text{ ms}$ na cinzenta e $4000\text{ ms}$ no líquor). No mapa $M_z(t)$ do `brain.json`, tecidos com $T_1$ curto (gordura e substância branca) recuperam antes e dominam imagens ponderadas em $T_1$ com $T_R$ curto.
+>
+> Os arquivos de `MRIsim/` permaneceram intactos, sem resíduos de cache e sem commit/push nesta etapa. Aguardo suas próximas instruções!
+
+---
+
+## Interação 5 — Estrutura HTML para GitHub Pages e resposta interativa do item (0.a)
+
+- **Data:** 2026-12-07
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 5 (Usuário)
+> As respostas para esse projeto serão entregues em um html que ao final de todas as respostas será criado uma pagina no github para entregar o resultado ao professor. 
+> Para a resposta da 0.a quero uma animação de apenas 1 unico pixel mostrando o comportamento do modulo e da fase de M⊥ para mostrar que apenas a fase é alterada depois quero uma animação mostrando a matriz 5x5 como no codigo original do professor mostrando exatamente o momento em que Gfe é aplicado fazendo com que as colunas fiquem defasadas em pi radianos fazendo com o que o modulo de S decaia pra 1/3 do valor inicial e depois mostrando que o pulso de 180 faz com que com o passar do tempo eles entrem em fase novamente aumentando o sinal no porximo pulso de Gfe no  T_e.
+
+### Resposta 5 (Xamã)
+> Estruturei o site estático do relatório para publicação no GitHub Pages na raiz do repositório `RMN/` e implementei a resposta completa e interativa do item **(0.a)** utilizando diretamente o motor JavaScript oficial do Prof. Bruno Mota (`seq_engine_v1.js`).
+>
+> **Arquivos criados no repositório `RMN/`:**
+> - `index.html`: página principal do relatório com barra lateral de navegação por seções (Seção 0, Seção 1 e Seção 2, com o item 0.a publicado), fundamentação matemática/física completa das três partes de 0.a, tabela comparativa e os dois laboratórios interativos.
+> - `styles.css`: folha de estilos responsiva em estética editorial científica para desktop e dispositivos móveis.
+> - `js/mrisim_data.js`: cópia estruturada dos dados originais `tissues.json`, `seq_spin_echo.json` e `phantom_square_air.json` (de `MRIsim/MRI_sequencelab_web/`) para funcionamento idêntico tanto no GitHub Pages quanto localmente.
+> - `js/sec0a.js`: módulo JavaScript que executa a simulação real da 3ª repetição ($G_{pe} = 0$, $k_y = 0$) no `seq_engine_v1.js` nos regimes de tecido real ($T_2 = 100\text{ ms}$, $T_1 = 1300\text{ ms}$) e $T_2 = \infty$ (com $T_1 = 1300\text{ ms}$ e $T_1 = 80\text{ ms}$), controlando as duas animações sincronizadas.
+> - `.nojekyll`: marcador para servir a página estática diretamente no GitHub Pages sem processamento Jekyll.
+> - `resposta_0a_preview.html`: artefato autocontido de pré-visualização imediata com todo o conteúdo e as duas animações funcionais.
+>
+> **O que cada animação demonstra:**
+> 1. **Animação 1 — Um único pixel (módulo $|M_\perp|$ vs. fase $\arg M_\perp$):** mostra o vetor do pixel no plano transversal com a coloração `"intensidade + fase"` ao lado das curvas temporais de $|M_\perp(t)|$ e da fase $\arg M_\perp(t)$ ao longo da 3ª repetição. Evidencia visual e numericamente que o gradiente $G_{fe}$ produz apenas rampas lineares na fase, deixando $|M_\perp|$ intocado (plano quando $T_2 = \infty$, e apenas suavemente decrescente por relaxação $T_2$ quando finita).
+> 2. **Animação 2 — Matriz $5 \times 5$ fiel ao código original + soma fasorial + diagrama:** reproduz a projeção 3D das esferas de Bloch (`lab_page_template_v1.html`, inclinação de $22^\circ$ e coloração `"intensidade + fase"`), acoplada à soma ponta-com-cauda das três colunas ativas ($C_{-1} + C_0 + C_{+1} = S$) e ao diagrama sincronizado de RF, $G_{fe}$ e $|S(t)|$. Ao final da pré-fase ($t = 13\text{ ms}$), as colunas $x = \pm 1$ atingem $\pm\pi\text{ rad}$ (ciano, apontando para $-x$) enquanto $x = 0$ permanece em $0\text{ rad}$ (vermelha, apontando para $+x$), reduzindo $|S|$ a cerca de $1/3$ ($31{,}4\%$ com $T_2 = 100\text{ ms}$; exatamente $33{,}3\%$ com $T_2 = \infty$). Em seguida, o pulso de $180^\circ$ ($t = 20{,}5\text{ ms}$) inverte as fases e o gradiente de leitura $G_{fe}$ ($30{,}5$–$42{,}5\text{ ms}$) leva as três colunas de volta à fase zero em $T_E = 32\text{ ms}$ ($t = 36{,}5\text{ ms}$), reconstruindo o pico do eco ($74{,}5\%$ do sinal pós-$90^\circ$ com $T_2$ finita, ou $100\%$ com $T_2 = \infty$).
+>
+> **Verificações executadas:**
+> - Checagem de sintaxe JavaScript e paridade dos dados JSON em `js/mrisim_data.js` com os arquivos originais do `MRIsim`, além de validação numérica no Node.js confirmando a razão exata $1/3$ em $t = 13\text{ ms}$ e $100\%$ em $T_E$ para $T_2 = \infty$.
+> - Teste visual e interativo completo no navegador real (sem erros de console/rede), confirmando os dois estados em $13\text{ ms}$ e no eco em $36{,}5\text{ ms}$ e inspecionando o screenshot final após correções de layout.
+>
+> Os arquivos originais em `MRIsim/` permaneceram intactos e ainda não foi feito commit/push. Aguardo suas próximas instruções!
