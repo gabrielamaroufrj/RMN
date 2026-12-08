@@ -229,3 +229,33 @@
 
 ### Resposta 9 (Xamã)
 > Commit e push realizados com sucesso para o repositório `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `js/sec0c.js` e `Lore.md` (já atualizado com esta interação). Os arquivos originais de `MRIsim/` permaneceram intactos, o diretório de trabalho ficou limpo e a atualização do GitHub Pages foi disparada na sequência.
+
+---
+
+## Interação 10 — Resposta interativa, animação, verificação e publicação do item (0.d)
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 10 (Usuário)
+> avance para o (0.d) e faça o commit e push após as etapas de verificação e confirmar que está tudo de acordo
+
+### Resposta 10 (Xamã)
+> Construí a resposta completa e a animação interativa do item **(0.d) — Estado estacionário** no relatório HTML usando diretamente o motor oficial do Prof. Bruno Mota (`seq_engine_v1.js`), realizei todas as verificações numéricas e visuais em navegador real e concluí o commit e push para a branch `main` de `gabrielamaroufrj/RMN`.
+>
+> **Arquivos criados ou atualizados no repositório `RMN/`:**
+> - `index.html`: item 0.d ativado na barra lateral (`pronto`) e nova seção `#sec-0d` com as quatro partes da resposta — comparação entre `k_y = −2` (1ª repetição) e `k_y = +2` (5ª repetição) em `T_R = 500 ms` frente a `M_0 / M_z`, integração da **Animação 5**, análise quantitativa do artefato no resíduo e explicação do uso de *dummy scans* pelos scanners clínicos.
+> - `js/sec0d.js`: módulo JavaScript que simula `spin_echo` e `square_air` (`N = 5`, `T_E = 32 ms`, `T_R` ajustável de `200` a `2500 ms`, com opção de incluir 1 repetição de preparação sem ADC como prévia de `1.e`) e executa a reconstrução iDFT 2D e o cálculo exato do resíduo idênticos ao MRIsim.
+> - `resposta_0d_preview.html`: artefato autocontido de pré-visualização da seção 0.d com todo o conteúdo e a animação funcional.
+> - `Lore.md`: registro completo desta interação.
+>
+> **Principais resultados obtidos em `T_R = 500 ms` (`T_1 = 1300 ms`):**
+> 1. **Razão `k_y = −2` vs. `k_y = +2` e relação `M_0 / M_z`:** a 1ª repetição parte do equilíbrio completo (`M_z = M_0`), enquanto as repetições seguintes partem do patamar estacionário `f_1 = 1 − 2e^{-(T_R − T_E/2)/T_1} + e^{-T_R/T_1} = 0,3024` (ou estimativa simples `1 − e^{-T_R/T_1} = 0,3193`, razão `3,132`). Na simulação e na página do simulador, o eco central cai de `0.150` em `k_y = −2` para `0.045` em `k_y = +2` (razão `3,33` pelos valores arredondados em 3 casas; exatamente `3,3066` no cálculo completo, coincidindo com `M_0 / M_z(T_R^-) = 3,3066`).
+> 2. **Efeito no resíduo da reconstrução:** a amplificação isolada da linha `k_y = −2` quebra a simetria hermitiana do espaço $k$ e injeta excesso dessa frequência espacial com fase invertida ($180^\circ$) ao longo da direção de fase $y$, produzindo faixas horizontais (*banding*): a linha central $y = 0$ afunda em $-32{,}5\%$, as bordas do quadrado ($y = \pm 1$) sobem $+16{,}2\%$ e as faixas externas de ar ($y = \pm 2$) recebem fantasma de $+8{,}3\%$, levando o resíduo máximo a $32{,}49\%$ em $T_R = 500\text{ ms}$ (contra $4{,}20\%$ em $T_R = 2000\text{ ms}$).
+> 3. **Correção nos scanners (*dummy scans*):** executar ciclos completos iniciais com o ADC desligado (1 única repetição preparatória basta no *spin echo* ideal com pulso exato de $90^\circ$) coloca todas as linhas adquiridas no mesmo estado estacionário, igualando `|S(0, −2)| = |S(0, +2)| = 0.045` e reduzindo o resíduo máximo em `T_R = 500 ms` para apenas `0,03%` (implementação em `.json` reservada ao item `1.e`).
+>
+> **Verificações executadas antes do envio:**
+> - Validação de sintaxe (`node --check` em `js/sec0d.js` e `new Function` no script inline de `resposta_0d_preview.html`) e conferência numérica completa no Node.js da evolução de `M_z`, dos 5 pontos das linhas `k_y = ±2` e dos mapas reconstruídos com e sem *dummy scan*.
+> - Teste visual e interativo completo em navegador real com zero erros de console, JavaScript ou rede, confirmando comportamento em `T_R = 500 ms` (com e sem *dummy scan*) e `T_R = 2000 ms`, ausência de extravasamento nas bordas dos painéis e screenshot final limpo dos três gráficos.
+>
+> Os arquivos originais em `MRIsim/` permaneceram intactos, o diretório de trabalho ficou limpo após o envio e o rebuild do GitHub Pages foi disparado para atualizar o site publicado.

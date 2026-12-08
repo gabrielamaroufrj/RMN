@@ -41,7 +41,7 @@
           <li class="nav-item active"><a href="#sec-0a"><span>0.a Defasagem e relaxação</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0b"><span>0.b Eco como amostra DFT</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0c"><span>0.c Trajetória em k</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>0.d Estado estacionário</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-0d"><span>0.d Estado estacionário</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.e Tempo de aquisição</span><span class="nav-tag">em breve</span></span></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.f Reconstrução</span><span class="nav-tag">em breve</span></span></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.g Ponderações</span><span class="nav-tag">em breve</span></span></li>
@@ -702,6 +702,189 @@
           </p>
         </section>
       </article>
+
+      <!-- ITEM 0.d -->
+      <article id="sec-0d" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 0 · Item (0.d)</p>
+          <h2>Estado estacionário, transiente da 1ª repetição e artefatos no resíduo</h2>
+          <p class="item-lead">
+            Comparando a 1ª repetição (<code>k_y = −2</code>) com a 5ª repetição (<code>k_y = +2</code>) em <code>spin_echo.json</code> no fantoma <code>square_air.json</code> com <code>TR = 500 ms</code>, <code>TE = 32 ms</code> e <code>N = 5</code> (<code>T₁ = 1300 ms</code> na substância cinzenta).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-0d-1">
+          <h3 id="h-0d-1"><span class="sub-num">1.</span> Comparação entre k_y = −2 (1ª repetição) e k_y = +2 (5ª repetição) com TR = 500 ms</h3>
+          <p>
+            Pelo resultado de <code>0.b</code>, as linhas simétricas <code>k_y = −2</code> e <code>k_y = +2</code> deveriam ter exatamente o mesmo módulo no estado estacionário. Entretanto, a <strong>1ª repetição parte do equilíbrio completo</strong> (<code>M_z(0⁻) = M₀</code>), enquanto todas as repetições seguintes (<code>2ª</code> a <code>5ª</code>) partem da magnetização longitudinal parcialmente recuperada após um período <code>TR</code>, <code>M_z(TR⁻) = f₁ M₀</code>:
+          </p>
+          <ul class="key-points">
+            <li><strong>Estimativa simples (<code>1 − e^(−TR/T₁)</code>):</strong> se considerarmos que <code>M_z</code> cresce a partir de zero durante todo o <code>TR = 500 ms</code> com <code>T₁ = 1300 ms</code>, obtemos <code>M_z / M₀ ≈ 1 − e^(−500/1300) ≈ 0,3193</code>, o que prevê razão <code>M₀ / M_z ≈ <strong>3,132</strong></code>.</li>
+            <li><strong>Fórmula exata do spin echo (incluindo o <code>180°</code>):</strong> entre <code>t = 0</code> e <code>TE/2 = 16 ms</code> ocorre uma pequena recuperação de <code>M_z</code> que o pulso de <code>180°</code> <strong>inverte para −M_z</strong>, atrasando ligeiramente a recuperação subsequente:
+              <code>f₁ = M_z(TR⁻) / M₀ = 1 − 2 e^(−(TR − TE/2)/T₁) + e^(−TR/T₁) = 0,3024</code>, fornecendo a razão exata <code>M₀ / M_z(TR⁻) = <strong>3,3066</strong></code>.</li>
+          </ul>
+          <div class="equation-box">
+            |S(kₓ, −2)| / |S(kₓ, +2)| = M₀ / M_z(TR⁻) = 1 / [ 1 − 2 e^(−(TR − TE/2)/T₁) + e^(−TR/T₁) ] = 3,3066 &nbsp;&nbsp;(em TR = 500 ms)
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Posição na linha</th>
+                  <th class="num"><code>S(kₓ, −2)</code> na página (TR 1)</th>
+                  <th class="num"><code>S(kₓ, +2)</code> na página (TR 5)</th>
+                  <th class="num">Razão pela página</th>
+                  <th class="num">Razão exata (<code>SeqEngine</code>)</th>
+                  <th class="num">Teórico <code>M₀ / M_z</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>kₓ = −2</code></td>
+                  <td class="num"><code>0.032</code></td>
+                  <td class="num"><code>0.010</code></td>
+                  <td class="num">3,20</td>
+                  <td class="num">3,3066</td>
+                  <td class="num">3,3066</td>
+                </tr>
+                <tr>
+                  <td><code>kₓ = −1</code></td>
+                  <td class="num"><code>0.083</code></td>
+                  <td class="num"><code>0.025</code></td>
+                  <td class="num">3,32</td>
+                  <td class="num">3,3066</td>
+                  <td class="num">3,3066</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>kₓ = 0</code> (eco central)</strong></td>
+                  <td class="num"><strong><code>0.150</code></strong></td>
+                  <td class="num"><strong><code>0.045</code></strong></td>
+                  <td class="num"><strong>3,33</strong></td>
+                  <td class="num"><strong>3,3066</strong></td>
+                  <td class="num"><strong>3,3066</strong> <em>(simples: 3,132)</em></td>
+                </tr>
+                <tr>
+                  <td><code>kₓ = +1</code></td>
+                  <td class="num"><code>0.079</code></td>
+                  <td class="num"><code>0.024</code></td>
+                  <td class="num">3,29</td>
+                  <td class="num">3,3066</td>
+                  <td class="num">3,3066</td>
+                </tr>
+                <tr>
+                  <td><code>kₓ = +2</code></td>
+                  <td class="num"><code>0.029</code></td>
+                  <td class="num"><code>0.009</code></td>
+                  <td class="num">3,22</td>
+                  <td class="num">3,3066</td>
+                  <td class="num">3,3066</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Na página do MRIsim com <code>TR = 500 ms</code>, o eco central cai de <code>0.150</code> na 1ª repetição para <code>0.045</code> na 5ª (<code>0,150 / 0,045 = 3,33</code> pela leitura arredondada a 3 casas; sem arredondar, <code>0,1496 / 0,0452 = 3,3066</code> — acordo perfeito com a fórmula de estado estacionário). No <code>TR = 2000 ms</code> padrão, esse mesmo desvio ainda existe, porém é menor: <code>0.150 / 0.117 = 1,2821</code>.
+          </p>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0d-2">
+          <h3 id="h-0d-2"><span class="sub-num">2.</span> Animação interativa: transiente de M_z, assimetria no espaço k e resíduo</h3>
+          <p>
+            Varra <code>TR</code> ou ative <strong>1 repetição de preparação (dummy scan)</strong> para observar em tempo real como o salto inicial <code>M_z = M₀ → f₁ M₀</code> distorce a linha <code>k_y = −2</code> no espaço <code>k</code> e produz o artefato em faixas no resíduo da reconstrução.
+          </p>
+
+          <!-- ANIMAÇÃO INTERATIVA 0.d -->
+          <div id="anim-0d" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 5 · Transiente da 1ª repetição, assimetria k_y = −2 vs. +2 e impacto no resíduo</h4>
+                <p class="lab-sub">Simulação completa + reconstrução iDFT 2D idêntica ao MRIsim (motor oficial <code>SeqEngine</code>).</p>
+              </div>
+              <span id="d0-readout" class="time-readout">TR = 500 ms · razão 3.31× · resíduo 32.5%</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="d0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="d0-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn d0-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn d0-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn d0-speed" data-speed="2">2×</button>
+              </div>
+
+              <label class="ctrl-field" for="d0-dummy">
+                <input id="d0-dummy" type="checkbox" />
+                Incluir 1 repetição de preparação (dummy scan · 1.e)
+              </label>
+            </div>
+
+            <div class="scrubber-row">
+              <label class="ctrl-field" for="d0-tr-slider">TR:</label>
+              <input id="d0-tr-slider" type="range" min="200" max="2500" step="50" value="500" aria-label="Tempo de repetição TR em milissegundos" />
+              <div class="btn-group">
+                <button type="button" class="ctrl-btn d0-tr-btn" data-tr="300">300 ms</button>
+                <button type="button" class="ctrl-btn d0-tr-btn active" data-tr="500">500 ms</button>
+                <button type="button" class="ctrl-btn d0-tr-btn" data-tr="1000">1000 ms</button>
+                <button type="button" class="ctrl-btn d0-tr-btn" data-tr="2000">2000 ms</button>
+              </div>
+            </div>
+
+            <div id="d0-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Magnetização longitudinal M_z(t) / M₀ (pixel central)</span>
+                  <span class="sub-hint">arraste para varrer no tempo</span>
+                </div>
+                <canvas id="cv-0d-mz" class="interactive-scrub"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Espaço k (5×5) · k_y = −2 vs. k_y = +2</span>
+                  <span class="sub-hint">intensidade e fase no centro do eco</span>
+                </div>
+                <canvas id="cv-0d-kspace"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Impacto na reconstrução de Fourier: ideal vs. reconstruída vs. resíduo</span>
+                <span class="sub-hint">faixas horizontais (direção y) por excesso em k_y = −2</span>
+              </div>
+              <canvas id="cv-0d-recon"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0d-3">
+          <h3 id="h-0d-3"><span class="sub-num">3.</span> Efeito no resíduo da reconstrução</h3>
+          <p>
+            Como apenas a linha <code>k_y = −2</code> recebe a amplificação de <code>3,31×</code> (enquanto a linha conjugada <code>k_y = +2</code> está no estado estacionário), o espaço <code>k</code> adquirido viola a simetria hermitiana <code>S(−k) = S(k)*</code> e injeta um excesso artificial dessa alta frequência espacial na direção de codificação de fase (<code>y</code>). Ao somar os modos na transformada inversa 2D em <code>TR = 500 ms</code>, o erro concentra-se na frequência <code>k_y = ±2</code> (período espacial de <code>5/2 = 2,5</code> pixels) — que em <code>k_y = −2</code> tem fase negativa (<code>180°</code>):
+          </p>
+          <ul class="key-points">
+            <li><strong>Faixas horizontais (<em>banding</em> / <em>ringing</em> em <code>y</code>):</strong> a linha central do quadrado (<code>y = 0</code>) afunda em <code>−32,5%</code> (<code>|I|/ideal ≈ 0,715</code>), enquanto as bordas superior e inferior do quadrado (<code>y = ±1</code>) sobem para <code>+16,2%</code> (<code>≈ 1,231</code>).</li>
+            <li><strong>Vazamento para o ar (fantasma em <code>y = ±2</code>):</strong> fora do objeto onde a imagem ideal é nula, a onda espúria positiva cria brilho residual de <code>+8,3%</code> (<code>≈ 0,088</code>) nas duas faixas externas.</li>
+            <li><strong>Magnitude global do resíduo:</strong> sem correção, o resíduo máximo alcança <strong><code>32,5%</code></strong> em <code>TR = 500 ms</code> (e <code>4,20%</code> mesmo em <code>TR = 2000 ms</code>). Quando a 1ª repetição também parte do estado estacionário, o resíduo máximo cai para apenas <strong><code>0,03%</code></strong> (devido apenas ao leve decaimento <code>T₂</code> ao longo de cada leitura).</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0d-4">
+          <h3 id="h-0d-4"><span class="sub-num">4.</span> O que os scanners clínicos fazem a respeito?</h3>
+          <p>
+            Para evitar que o transiente inicial distorça as primeiras linhas do espaço <code>k</code>, os scanners executam <strong>repetições de preparação sem aquisição de sinal</strong> — chamadas de <strong><em>dummy scans</em></strong> (ou <em>prep scans</em> / <em>steady-state preparation</em>):
+          </p>
+          <ul class="key-points">
+            <li><strong>Como funcionam:</strong> a sequência dispara um ou mais ciclos completos de <code>TR</code> com exatamente os mesmos pulsos de RF, gradientes e <em>spoilers</em>, porém mantendo o receptor (<strong>ADC desligado</strong>) sem gravar amostras no espaço <code>k</code>.</li>
+            <li><strong>Quantas repetições são necessárias:</strong> em um <em>spin echo</em> ideal (com pulso exato de <code>90°</code> que zera <code>M_z</code> a cada disparo e apaga a memória anterior), <strong>basta 1 único <em>dummy scan</em></strong> para colocar todas as repetições seguintes no estado estacionário exato. Já sequências de ângulo pequeno (como GRE/FLASH) preservam parte de <code>M_z</code> a cada pulso e exigem vários <em>dummy scans</em> até a convergência exponencial.</li>
+            <li><strong>Implementação no MRIsim:</strong> essa correção é ativada na caixa de seleção da animação acima e será implementada diretamente no arquivo <code>.json</code> da sequência no item <strong>(1.e)</strong>.</li>
+          </ul>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -715,5 +898,6 @@
   <script src="./js/sec0a.js"></script>
   <script src="./js/sec0b.js"></script>
   <script src="./js/sec0c.js"></script>
+  <script src="./js/sec0d.js"></script>
 </body>
 </html>
