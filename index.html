@@ -42,7 +42,7 @@
           <li class="nav-item active"><a href="#sec-0b"><span>0.b Eco como amostra DFT</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0c"><span>0.c Trajetória em k</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0d"><span>0.d Estado estacionário</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>0.e Tempo de aquisição</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-0e"><span>0.e Tempo de aquisição</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.f Reconstrução</span><span class="nav-tag">em breve</span></span></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.g Ponderações</span><span class="nav-tag">em breve</span></span></li>
         </ul>
@@ -885,6 +885,197 @@
           </ul>
         </section>
       </article>
+
+      <!-- ITEM 0.e -->
+      <article id="sec-0e" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 0 · Item (0.e)</p>
+          <h2>Tempo de aquisição: Spin Echo vs. Fast Spin Echo e o preço do decaimento T₂</h2>
+          <p class="item-lead">
+            Comparando o tempo de aquisição para uma imagem <code>256 × 256</code> e analisando na sequência <code>fast_spin_echo.json</code> (<code>ESP = 26 ms</code>, <code>square_air.json</code>, <code>T₂ = 100 ms</code>) como o decaimento <code>T₂</code> ao longo do trem de ecos degrada o espaço <code>k</code> à medida que <code>N</code> cresce.
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-0e-1">
+          <h3 id="h-0e-1"><span class="sub-num">1.</span> Tempo de aquisição para uma matriz 256 × 256</h3>
+          <div class="equation-box">
+            T_SE = N · TR = 256 × 2 s = 512 s = 8 min 32 s &nbsp;&nbsp;|&nbsp;&nbsp; T_FSE ≈ N · ESP = 256 × 26 ms = 6,656 s &nbsp;(76,9× mais rápido)
+          </div>
+          <ul class="key-points">
+            <li><strong>Spin Echo convencional (<code>N · TR</code>):</strong> adquire apenas <code>1</code> linha <code>k_y</code> por repetição. Para <code>N = 256</code> e <code>TR = 2 s</code>, leva <code>256 × 2 s = <strong>512 s</strong></code>, isto é, <strong>8 min 32 s</strong>.</li>
+            <li><strong>Fast Spin Echo de disparo único (<code>ESP = 26 ms</code>):</strong> adquire todas as <code>N</code> linhas em uma única excitação (<code>shots = 1</code>), levando <code>T_trem = 256 × 26 ms = <strong>6,656 s</strong></code> (no <code>fast_spin_echo.json</code> do MRIsim, a parte ativa completa soma <code>t₉₀ + N·ESP + tauRo/2 + tauPe = 4,5 + 6656 + 6 + 4 = <strong>6,67 s</strong></code>, mais <code>tTail = 30 ms</code> até o fim do <code>TR</code>).</li>
+            <li><strong>Limite físico dessa conta:</strong> para substância cinzenta (<code>T₂ = 100 ms</code>), o sinal cai a <code>1/e</code> em apenas <code>100 / 26 ≈ <strong>3,85 ecos</strong></code> e a menos de <code>1%</code> após <code>≈ 18</code> ecos; ao fim de 256 ecos (<code>6,656 s</code>), restaria apenas <code>e^(−6656/100) ≈ 1,24 × 10^(−29)</code> — na prática clínica, imagens <code>256 × 256</code> combinam múltiplos disparos com trens moderados (<code>ETL ≈ 8–32</code>).</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0e-2">
+          <h3 id="h-0e-2"><span class="sub-num">2.</span> Animação interativa: trem de ecos FSE, filtro W(k_y) e borramento em y</h3>
+          <p>
+            Aumente o tamanho da matriz (<code>N = 5 → 9 → 13 → 17</code>) e alterne a <code>ordem de k_y</code> para observar diretamente o decaimento exponencial dos ecos, o filtro resultante <code>W(k_y)</code> nas linhas do espaço <code>k</code> e a perda progressiva de nitidez vertical na imagem reconstruída.
+          </p>
+
+          <!-- ANIMAÇÃO INTERATIVA 0.e -->
+          <div id="anim-0e" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 6 · Decaimento T₂ no trem CPMG do Fast Spin Echo e impacto crescente com N</h4>
+                <p class="lab-sub">Simulação completa de <code>fast_spin_echo.json</code> em <code>ESP = 26 ms</code> e reconstrução iDFT 2D (motor oficial <code>SeqEngine</code>).</p>
+              </div>
+              <span id="e0-readout" class="time-readout">N = 5 · T_trem = 130 ms · 1º/últ = 2.8× · resíduo 3.1%</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="e0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="e0-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn e0-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn e0-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn e0-speed" data-speed="2">2×</button>
+              </div>
+
+              <div class="btn-group" aria-label="Tamanho da matriz N">
+                <button type="button" class="ctrl-btn e0-n-btn active" data-n="5">N = 5</button>
+                <button type="button" class="ctrl-btn e0-n-btn" data-n="9">N = 9</button>
+                <button type="button" class="ctrl-btn e0-n-btn" data-n="13">N = 13</button>
+                <button type="button" class="ctrl-btn e0-n-btn" data-n="17">N = 17</button>
+              </div>
+
+              <label class="ctrl-field" for="e0-order">
+                Ordem de k_y:
+                <select id="e0-order" class="ctrl-select">
+                  <option value="linear" selected>Linear (−H → +H)</option>
+                  <option value="centric">Centro primeiro (passa-baixa)</option>
+                  <option value="centerLast">Centro por último (passa-alta)</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="e0-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Trem de ecos CPMG: W(k_y) e sinal |S(0, k_y)|</span>
+                  <span class="sub-hint">arraste para percorrer os ecos</span>
+                </div>
+                <canvas id="cv-0e-train" class="interactive-scrub"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Espaço k (N×N) e filtro alinhado W(k_y)</span>
+                  <span class="sub-hint">cada linha com um TE_n diferente</span>
+                </div>
+                <canvas id="cv-0e-kspace"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Degradação na imagem reconstruída: ideal vs. FSE vs. resíduo</span>
+                <span class="sub-hint">borramento direcional em y (x permanece nítido)</span>
+              </div>
+              <canvas id="cv-0e-recon"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0e-3">
+          <h3 id="h-0e-3"><span class="sub-num">3.</span> Intensidade no espaço k, o que se perde na imagem e por que cresce com N</h3>
+          <p>
+            No Fast Spin Echo, cada linha <code>k_y</code> é adquirida em um instante diferente <code>TE_m = m · ESP</code> ao longo do mesmo decaimento transversal. Assim, o espaço <code>k</code> adquirido equivale ao ideal multiplicado por um filtro dependente apenas de <code>k_y</code>:
+          </p>
+          <div class="equation-box">
+            S_FSE(kₓ, k_y) = W(k_y) · S_ideal(kₓ, k_y), &nbsp;&nbsp;&nbsp; W(k_y) = e^(−TE(k_y) / T₂)
+          </div>
+          <ul class="key-points">
+            <li><strong>Como as linhas do espaço <code>k</code> variam:</strong> na ordem padrão <code>linear</code> (<code>k_y = −H … +H</code>) em <code>N = 5</code>, a atenuação cai monotonicamente de cima para baixo no trem: o 1º eco (<code>TE = 26 ms</code>, <code>k_y = −2</code>) preserva <code>W = 0,7711</code> (<code>|S|/S_max = 0.159</code>), o eco central (<code>TE_ef = 78 ms</code>, <code>k_y = 0</code>) toca a envoltória em <code>0.458</code> e o último eco (<code>TE = 130 ms</code>, <code>k_y = +2</code>) cai a <code>W = 0,2725</code> (<code>|S|/S_max = 0.056</code>, razão <code>2,8×</code>). Na ordem <code>centric</code> (<code>TE_ef = 26 ms</code>), <code>W(k_y)</code> vira um filtro passa-baixa simétrico; na ordem <code>centerLast</code> (<code>TE_ef = N·ESP</code>), vira passa-alta e cria forte <em>ringing</em>.</li>
+            <li><strong>O que se perde na imagem reconstruída:</strong> pelo teorema da convolução, multiplicar o espaço <code>k</code> por <code>W(k_y)</code> convolui a imagem real apenas ao longo do eixo <code>y</code> com uma função de espalhamento (<em>PSF</em> lorentziana). O resultado é <strong>perda de resolução espacial e borramento das bordas horizontais</strong> (além de vazamento de sinal para as linhas de ar adjacentes e assimetria de contorno), enquanto a direção de leitura <code>x</code> — adquirida rápido em torno de cada eco — permanece nítida.</li>
+            <li><strong>Por que a perda cresce rapidamente com <code>N</code>:</strong> a duração do trem escala linearmente (<code>T_trem = N · ESP</code>), fazendo a razão de amplitudes entre o 1º e o último eco crescer <strong>exponencialmente</strong> com <code>N</code> como <code>e^((N−1)·ESP/T₂)</code>. Como a escala de tempo útil antes de <code>T₂</code> extinguir <code>M⊥</code> é fixa (<code>≈ T₂/ESP ≈ 3,85</code> ecos), dobrar ou triplicar <code>N</code> empurra uma fração cada vez maior das linhas de alta frequência espacial para a cauda morta da exponencial, alargando a PSF e elevando drasticamente o resíduo:</li>
+          </ul>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Matriz <code>N</code></th>
+                  <th class="num"><code>T_trem = N·ESP</code></th>
+                  <th class="num"><code>TE_ef</code> (linear)</th>
+                  <th class="num">Último eco <code>e^(−T_trem/T₂)</code></th>
+                  <th class="num">Razão 1º / último eco</th>
+                  <th class="num">Resíduo máx. (linear)</th>
+                  <th class="num">Resíduo máx. (cêntrica)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>N = 5</code></td>
+                  <td class="num">130 ms</td>
+                  <td class="num">78 ms</td>
+                  <td class="num">27,3% (0,2725)</td>
+                  <td class="num">2,8×</td>
+                  <td class="num">3,08%</td>
+                  <td class="num">24,66%</td>
+                </tr>
+                <tr>
+                  <td><code>N = 7</code></td>
+                  <td class="num">182 ms</td>
+                  <td class="num">104 ms</td>
+                  <td class="num">16,2% (0,1620)</td>
+                  <td class="num">4,8×</td>
+                  <td class="num">5,71%</td>
+                  <td class="num">34,21%</td>
+                </tr>
+                <tr>
+                  <td><code>N = 9</code></td>
+                  <td class="num">234 ms</td>
+                  <td class="num">130 ms</td>
+                  <td class="num">9,6% (0,0963)</td>
+                  <td class="num">8,0×</td>
+                  <td class="num">11,57%</td>
+                  <td class="num">36,05%</td>
+                </tr>
+                <tr>
+                  <td><code>N = 11</code></td>
+                  <td class="num">286 ms</td>
+                  <td class="num">156 ms</td>
+                  <td class="num">5,7% (0,0573)</td>
+                  <td class="num">13,5×</td>
+                  <td class="num">17,57%</td>
+                  <td class="num">40,66%</td>
+                </tr>
+                <tr>
+                  <td><code>N = 13</code></td>
+                  <td class="num">338 ms</td>
+                  <td class="num">182 ms</td>
+                  <td class="num">3,4% (0,0340)</td>
+                  <td class="num">22,6×</td>
+                  <td class="num">25,86%</td>
+                  <td class="num">43,04%</td>
+                </tr>
+                <tr>
+                  <td><code>N = 15</code></td>
+                  <td class="num">390 ms</td>
+                  <td class="num">208 ms</td>
+                  <td class="num">2,0% (0,0202)</td>
+                  <td class="num">38,1×</td>
+                  <td class="num">35,66%</td>
+                  <td class="num">45,58%</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>N = 17</code></strong></td>
+                  <td class="num"><strong>442 ms</strong></td>
+                  <td class="num"><strong>234 ms</strong></td>
+                  <td class="num"><strong>1,2% (0,0120)</strong></td>
+                  <td class="num"><strong>64,1×</strong></td>
+                  <td class="num"><strong>47,75%</strong></td>
+                  <td class="num"><strong>47,80%</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -899,5 +1090,6 @@
   <script src="./js/sec0b.js"></script>
   <script src="./js/sec0c.js"></script>
   <script src="./js/sec0d.js"></script>
+  <script src="./js/sec0e.js"></script>
 </body>
 </html>

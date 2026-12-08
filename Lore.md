@@ -259,3 +259,46 @@
 > - Teste visual e interativo completo em navegador real com zero erros de console, JavaScript ou rede, confirmando comportamento em `T_R = 500 ms` (com e sem *dummy scan*) e `T_R = 2000 ms`, ausência de extravasamento nas bordas dos painéis e screenshot final limpo dos três gráficos.
 >
 > Os arquivos originais em `MRIsim/` permaneceram intactos, o diretório de trabalho ficou limpo após o envio e o rebuild do GitHub Pages foi disparado para atualizar o site publicado.
+
+---
+
+## Interação 11 — Resposta interativa e animação do item (0.e) no relatório HTML
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 11 (Usuário)
+> Podemos avançar para o (0.e)
+
+### Resposta 11 (Xamã)
+> Construí a resposta completa do item **(0.e) — Tempo de aquisição** na página principal do relatório e criei a **Animação 6** interativa executada sobre o motor físico oficial do Prof. Bruno Mota (`seq_engine_v1.js`).
+>
+> **Arquivos atualizados ou criados no repositório `RMN/`:**
+> - `index.html`: item 0.e ativado na barra lateral (`pronto`) e inclusão da seção `#sec-0e` com o cálculo comparativo do tempo de aquisição em $256 \times 256$, a integração da **Animação 6**, a análise espectral e física do decaimento $T_2$ no espaço $k$ e a tabela de crescimento do resíduo com $N$ ($N = 5$ a $17$).
+> - `js/mrisim_data.js`: incorporação integral da definição oficial `seq_fast_spin_echo.json` (em `MRIsim/MRI_sequencelab_web/`) sob a chave `fast_spin_echo`.
+> - `js/sec0e.js`: novo módulo JavaScript que executa o trem CPMG completo do Fast Spin Echo (`ESP = 26 ms`, ordens `linear`, `centric` e `centerLast`, matrizes `N = 5, 9, 13, 17`) no `SeqEngine` e realiza a reconstrução iDFT 2D e o cálculo exato do resíduo idênticos ao MRIsim.
+> - `resposta_0e_preview.html`: artefato autocontido de pré-visualização imediata da seção 0.e com todo o texto e a animação funcional.
+>
+> **Principais resultados obtidos:**
+> 1. **Tempo de aquisição para $256 \times 256$:** no *Spin Echo* ($N \cdot T_R$ com $T_R = 2\text{ s}$), a aquisição leva $256 \times 2\text{ s} = 512\text{ s}$ ($8\text{ min }32\text{ s}$). No *Fast Spin Echo* de disparo único ($N \cdot ESP$ com $ESP = 26\text{ ms}$), leva apenas $256 \times 26\text{ ms} = 6{,}656\text{ s}$ ($6{,}67\text{ s}$ na parte ativa completa do `fast_spin_echo.json`), uma aceleração de $76{,}9\times$ — embora na substância cinzenta ($T_2 = 100\text{ ms}$) o sinal já caia a $1/e$ em $\approx 3{,}85$ ecos e a $1{,}24 \times 10^{-29}$ ao fim de $256$ ecos.
+> 2. **Intensidade das linhas e perda na imagem:** cada linha $k_y$ recebe o fator de ponderação $W(k_y) = e^{-TE(k_y)/T_2}$; na ordem linear ($N = 5$), cai de $0{,}7711$ ($k_y = -2$, $|S|/S_{\max} = 0{,}159$) até $0{,}2725$ ($k_y = +2$, $|S|/S_{\max} = 0{,}056$, razão $2{,}8\times$), enquanto a ordem `centric` ($TE_{\text{ef}} = 26\text{ ms}$) atua como filtro passa-baixa e `centerLast` ($TE_{\text{ef}} = N\cdot ESP$) realça bordas com *ringing*. Pelo teorema da convolução, essa modulação em $k_y$ alarga a função de espalhamento (PSF) exclusivamente na direção de codificação de fase $y$, produzindo **borramento vertical** e vazamento nas bordas horizontais (com $x$ mantido nítido).
+> 3. **Por que a perda cresce com $N$:** a duração do trem cresce linearmente ($T_{\text{trem}} = N \cdot ESP$), o que faz a atenuação entre o 1º e o último eco escalar exponencialmente como $e^{(N-1)\cdot ESP/T_2}$: na ordem linear em $ESP = 26\text{ ms}$ e $T_2 = 100\text{ ms}$, o último eco cai de $27{,}3\%$ ($N=5$, razão $2{,}8\times$, resíduo máximo $3{,}08\%$) para $9{,}6\%$ ($N=9$, $8{,}0\times$, $11{,}57\%$), $3{,}4\%$ ($N=13$, $22{,}6\times$, $25{,}86\%$) e apenas $1{,}2\%$ ($N=17$, razão $64{,}1\times$, resíduo $47{,}75\%$ na ordem linear e $47{,}80\%$ na cêntrica).
+>
+> **Verificações executadas:**
+> - Checagem de sintaxe em `js/mrisim_data.js`, `js/sec0e.js` e no script inline de `resposta_0e_preview.html`, paridade JSON exata entre `fast_spin_echo` e `seq_fast_spin_echo.json`, e conferência numérica completa no Node.js para $N = 5$ a $17$.
+> - Teste visual e interativo completo em navegador real com zero erros de console, JavaScript ou rede nos modos `N = 5`, `N = 17` (`linear` e `centric`), sem extravasamento de painéis nem sobreposições no screenshot final.
+>
+> Os arquivos originais em `MRIsim/` permaneceram intactos e ainda não foi feito commit/push nesta etapa. Aguardo suas próximas instruções!
+
+---
+
+## Interação 12 — Commit e push da resposta do item (0.e)
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 12 (Usuário)
+> Faça o commit e push
+
+### Resposta 12 (Xamã)
+> Commit e push realizados com sucesso para o repositório `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `js/mrisim_data.js`, `js/sec0e.js` e `Lore.md` (já atualizado com esta interação). Os arquivos originais de `MRIsim/` permaneceram intactos, o diretório de trabalho ficou limpo e a atualização do GitHub Pages foi disparada na sequência.
