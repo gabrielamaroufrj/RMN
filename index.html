@@ -39,7 +39,7 @@
         <div class="nav-group-label">0. Primeiros passos</div>
         <ul class="nav-list">
           <li class="nav-item active"><a href="#sec-0a"><span>0.a Defasagem e relaxação</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>0.b Eco como amostra DFT</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-0b"><span>0.b Eco como amostra DFT</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.c Trajetória em k</span><span class="nav-tag">em breve</span></span></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.d Estado estacionário</span><span class="nav-tag">em breve</span></span></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.e Tempo de aquisição</span><span class="nav-tag">em breve</span></span></li>
@@ -319,6 +319,210 @@
           </div>
         </section>
       </article>
+
+      <!-- ITEM 0.b -->
+      <article id="sec-0b" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 0 · Item (0.b)</p>
+          <h2>O eco é uma amostra de Fourier</h2>
+          <p class="item-lead">
+            Comparando os cinco ecos centrais (<code>kₓ = 0</code>, <code>k_y ∈ {−2, −1, 0, +1, +2}</code>) do <code>spin_echo.json</code> no fantoma <code>square_air.json</code> (<code>N = 5</code>, <code>TE = 32 ms</code>, <code>TR = 2000 ms</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-0b-1">
+          <h3 id="h-0b-1"><span class="sub-num">1.</span> Dedução de S(0, k_y) no centro do eco</h3>
+          <p>
+            A partir da 2ª repetição, todos os 9 pixels ativos do quadrado central <code>3 × 3</code> pertencem ao mesmo tecido (substância cinzenta: <code>M₀ = 0,85</code>, <code>T₁ = 1300 ms</code>, <code>T₂ = 100 ms</code>) e compartilham a mesma razão de recuperação longitudinal <code>f₁(TE, TR) = M_z(TR⁻) / M₀ = 1 − 2e^(-(TR−TE/2)/T₁) + e^(-TR/T₁)</code>. Acompanhando um pixel <code>p</code> na posição <code>(x_p, y_p)</code> ao longo de uma repetição:
+          </p>
+          <ul class="key-points">
+            <li><strong>Pulso de 90° em torno de y (t = 0):</strong> tomba <code>M_z(TR⁻)</code> para o eixo <code>+x</code>, produzindo <code>M⊥,p(0⁺) = f₁(TE, TR) · M₀,p</code> com fase inicial nula.</li>
+            <li><strong>Pré-fase G_fe e codificação de fase G_pe (antes do 180°):</strong> cada gradiente de área <code>(Δkₓ, Δk_y)</code> soma uma fase <code>−(2π/N)(Δkₓ x_p + Δk_y y_p)</code>. Como <code>G_fe</code> aplica área <code>+N/2</code> e <code>G_pe</code> aplica área <code>g_y = −k_y</code>, imediatamente antes do 180° temos <code>φ_p(TE/2⁻) = −(2π/N)( (N/2) x_p − k_y y_p )</code>.</li>
+            <li><strong>Pulso de 180° em torno de x (t = TE/2):</strong> reflete <code>M_y → −M_y</code> (conjugação complexa <code>M⊥ → M⊥*</code>), invertendo o sinal de todas as fases (<code>k → −k</code>): <code>φ_p(TE/2⁺) = −(2π/N)( (−N/2) x_p + k_y y_p )</code>.</li>
+            <li><strong>Leitura até o centro do eco (t = TE):</strong> até a metade da leitura, <code>G_fe</code> aplica metade de sua área total <code>+N</code>, isto é, <code>+N/2</code>. Isso cancela exatamente o termo <code>−(N/2) x_p</code> (<code>kₓ = 0</code>), deixando apenas a fase imposta por <code>k_y</code>: <code>φ_p(TE) = −2π k_y y_p / N</code>.</li>
+          </ul>
+          <p>
+            Como todos os pixels ativos sofrem o mesmo decaimento transversal <code>e^(−TE/T₂)</code> até <code>t = TE</code>, definimos o fator de relaxação escalar comum <code>R(TE, TR) = f₁(TE, TR) · e^(−TE/T₂)</code> e somamos sobre toda a matriz:
+          </p>
+          <div class="equation-box">
+            S(0, k_y) = ∑_p M⊥,p(TE) = R(TE, TR) · ∑_p M₀,p · exp(−2π i k_y y_p / N)
+          </div>
+          <p>
+            Portanto, a menos do fator comum <code>R(TE, TR)</code>, o sinal no centro do eco é <strong>exatamente o coeficiente (0, k_y) da Transformada Discreta de Fourier (DFT) 2D</strong> da magnetização de equilíbrio <code>M₀</code>.
+          </p>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0b-2">
+          <h3 id="h-0b-2"><span class="sub-num">2.</span> Cálculo de S(0, k_y) / S(0, 0) para o quadrado 3 × 3 (N = 5)</h3>
+          <p>
+            Para <code>N = 5</code>, os 9 pixels não nulos do quadrado estão em <code>x_p, y_p ∈ {−1, 0, +1}</code>, todos com <code>M₀,p = M₀ = 0,85</code>. Como <code>exp(−2π i k_y y_p / 5)</code> independe de <code>x_p</code>, a soma dupla fatora em <code>3 M₀</code> ao longo das 3 colunas e na soma trigonométrica das 3 linhas:
+          </p>
+          <div class="equation-box">
+            S(0, k_y) = 3 M₀ · R(TE, TR) · [ e^(+2π i k_y / 5) + 1 + e^(−2π i k_y / 5) ] = 3 M₀ · R(TE, TR) · [ 1 + 2 cos(2π k_y / 5) ]
+          </div>
+          <p>
+            A parte imaginária anula-se identicamente por simetria do quadrado em <code>y</code> (cada linha <code>+1</code> cancela a componente imaginária da linha <code>−1</code>). Dividindo por <code>S(0, 0) = 9 M₀ · R(TE, TR)</code>, o fator de relaxação e <code>M₀</code> cancelam:
+          </p>
+          <div class="equation-box">
+            S(0, k_y) / S(0, 0) = [ 1 + 2 cos(2π k_y / 5) ] / 3
+          </div>
+          <ul class="key-points">
+            <li><strong><code>k_y = 0</code> (0°):</strong> <code>(1 + 2 · 1) / 3 = <strong>+1,0000</strong></code> (módulo <code>1,0000</code>, fase <code>0°</code>).</li>
+            <li><strong><code>k_y = ±1</code> (±72°):</strong> como <code>cos 72° = (√5 − 1)/4 ≈ +0,3090</code>, temos <code>(1 + √5) / 6 ≈ <strong>+0,5393</strong></code> (módulo <code>0,5393</code>, fase <code>0°</code>).</li>
+            <li><strong><code>k_y = ±2</code> (±144°):</strong> como <code>cos 144° = −(√5 + 1)/4 ≈ −0,8090</code>, as duas linhas externas projetam <code>−1,6180</code> e superam a linha central (<code>+1</code>): <code>(1 − √5) / 6 ≈ <strong>−0,2060</strong></code> (módulo <code>0,2060</code>, <strong>fase 180°</strong>).</li>
+          </ul>
+
+          <!-- ANIMAÇÃO INTERATIVA 0.b -->
+          <div id="anim-0b" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 3 · Como as linhas y = ±1 interferem em S(0, k_y) e produzem a inversão de sinal em k_y = ±2</h4>
+                <p class="lab-sub">Execute o ciclo pelas 5 repetições ou arraste o cursor de <code>k_y</code> sobre a curva de Fourier (motor oficial <code>SeqEngine</code>).</p>
+              </div>
+              <span id="b0-ky-readout" class="time-readout">TR 1 · k_y = −2.00</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="b0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="b0-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn b0-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn b0-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn b0-speed" data-speed="2">2×</button>
+              </div>
+
+              <label class="ctrl-field" for="b0-mode">
+                Coloração da matriz:
+                <select id="b0-mode" class="ctrl-select">
+                  <option value="phase" selected>Intensidade + fase</option>
+                  <option value="density">Densidade M₀</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="scrubber-row">
+              <input id="b0-slider" type="range" min="-2" max="2" step="0.02" value="-2" aria-label="Valor de ky no centro do eco" />
+              <div class="btn-group">
+                <button type="button" class="ctrl-btn b0-jump active" data-ky="-2">TR 1 · k_y = −2</button>
+                <button type="button" class="ctrl-btn b0-jump" data-ky="-1">TR 2 · k_y = −1</button>
+                <button type="button" class="ctrl-btn b0-jump" data-ky="0">TR 3 · k_y = 0</button>
+                <button type="button" class="ctrl-btn b0-jump" data-ky="1">TR 4 · k_y = +1</button>
+                <button type="button" class="ctrl-btn b0-jump" data-ky="2">TR 5 · k_y = +2</button>
+              </div>
+            </div>
+
+            <div id="b0-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Matriz 5×5 no centro do eco (kₓ = 0)</span>
+                  <span class="sub-hint">fases variam por linha y</span>
+                </div>
+                <canvas id="cv-0b-matrix"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Soma das 3 linhas: S = L₊₁ + L₀ + L₋₁</span>
+                  <span class="sub-hint">comparado a S(0, 0)</span>
+                </div>
+                <canvas id="cv-0b-phasor"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Amostras reais de Fourier S(0, k_y)/S(0, 0) vs. coluna kₓ = 0 do espaço k</span>
+                <span class="sub-hint">arraste sobre o gráfico para varrer k_y</span>
+              </div>
+              <canvas id="cv-0b-fourier" class="interactive-scrub"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0b-3">
+          <h3 id="h-0b-3"><span class="sub-num">3.</span> Comparação com <code>"último: S(kₓ, k_y)"</code> na página do MRIsim</h3>
+          <p>
+            Na interface do simulador, o indicador <code>"último: S(kₓ, k_y)"</code> mostra a amostra normalizada por <code>S_max = ∑ M₀,p = 9 × 0,85 = 7,65</code> em coordenadas polares (3 casas decimais). Abaixo estão os valores exatos obtidos na configuração padrão (<code>TE = 32 ms</code>, <code>TR = 2000 ms</code>, <code>N = 5</code>):
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Linha k_y</th>
+                  <th>Repetição</th>
+                  <th><code>"último: S(0, k_y)"</code> na página</th>
+                  <th class="num">Razão pela página</th>
+                  <th class="num">Razão exata (sem arred.)</th>
+                  <th class="num">Previsão teórica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-highlight">
+                  <td><code>k_y = −2</code></td>
+                  <td>1ª rep. (TR 1)</td>
+                  <td><code>0.150 ∠ 180°</code></td>
+                  <td class="num">−0,150 / 0,566 = −0,265</td>
+                  <td class="num">−0,2641</td>
+                  <td class="num">−0,2060 <em>(desvio de 0.d)</em></td>
+                </tr>
+                <tr>
+                  <td><code>k_y = −1</code></td>
+                  <td>2ª rep. (TR 2)</td>
+                  <td><code>0.305 ∠ 0°</code></td>
+                  <td class="num">+0,305 / 0,566 = +0,539</td>
+                  <td class="num">+0,5393</td>
+                  <td class="num">+0,5393</td>
+                </tr>
+                <tr>
+                  <td><code>k_y = 0</code></td>
+                  <td>3ª rep. (TR 3)</td>
+                  <td><code>0.566 ∠ 0°</code></td>
+                  <td class="num">+0,566 / 0,566 = +1,000</td>
+                  <td class="num">+1,0000</td>
+                  <td class="num">+1,0000</td>
+                </tr>
+                <tr>
+                  <td><code>k_y = +1</code></td>
+                  <td>4ª rep. (TR 4)</td>
+                  <td><code>0.305 ∠ 0°</code></td>
+                  <td class="num">+0,305 / 0,566 = +0,539</td>
+                  <td class="num">+0,5393</td>
+                  <td class="num">+0,5393</td>
+                </tr>
+                <tr>
+                  <td><code>k_y = +2</code></td>
+                  <td>5ª rep. (TR 5)</td>
+                  <td><code>0.117 ∠ 180°</code></td>
+                  <td class="num">−0,117 / 0,566 = −0,207</td>
+                  <td class="num">−0,2060</td>
+                  <td class="num">−0,2060</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Da 2ª à 5ª repetição, a concordância com a previsão teórica é exata (a diferença de <code>0,001</code> em <code>−0,207</code> vem apenas do arredondamento da interface para 3 dígitos: sem arredondar, <code>0,11668 / 0,56638 = 0,20601</code>). Na <strong>1ª repetição</strong> (<code>k_y = −2</code>), a razão vale <code>−0,2641</code> porque ela parte do equilíbrio completo <code>M_z = M₀</code>, enquanto as repetições seguintes partem do estado estacionário <code>M_z(TR⁻) = f₁ M₀ ≈ 0,7800 M₀</code>; logo, a primeira linha fica amplificada pelo fator <code>1 / 0,7800 ≈ 1,2821</code> (<code>−0,20601 × 1,2821 = −0,2641</code>).
+          </p>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0b-4">
+          <h3 id="h-0b-4"><span class="sub-num">4.</span> O que S(0, 0) mede?</h3>
+          <p>
+            Quando <code>kₓ = k_y = 0</code>, o fator de fase vale <code>exp(0) = 1</code> em toda a matriz, anulando qualquer interferência espacial por gradientes:
+          </p>
+          <div class="equation-box">
+            S(0, 0) = R(TE, TR) · ∑_p M₀,p
+          </div>
+          <ul class="key-points">
+            <li><strong>Sentido físico:</strong> mede a <strong>magnetização transversal total integrada</strong> da fatia no instante do eco — todos os pixels somam construtivamente com fase zero. Em um objeto homogêneo, mede a soma total da densidade de prótons ponderada pelo contraste da sequência (<code>R(32, 2000) = 0,7800 · e^(−32/100) ≈ 0,5664</code>, exatamente o valor <code>0.566</code> exibido na página).</li>
+            <li><strong>Sentido de Fourier:</strong> é a <strong>componente DC (frequência espacial nula)</strong> do espaço <code>k</code> — igual a <code>N²</code> vezes o valor médio de brilho da imagem reconstruída, controlando sua intensidade média global sem carregar informação de contornos ou detalhes espaciais.</li>
+          </ul>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -330,5 +534,6 @@
   <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js"></script>
   <script src="./js/mrisim_data.js"></script>
   <script src="./js/sec0a.js"></script>
+  <script src="./js/sec0b.js"></script>
 </body>
 </html>

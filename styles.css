@@ -582,6 +582,10 @@ table.data-table th.num {
   font-variant-numeric: tabular-nums;
 }
 
+table.data-table tr.row-highlight td {
+  background: #fdf2f6;
+}
+
 .action-callout {
   display: flex;
   flex-wrap: wrap;
