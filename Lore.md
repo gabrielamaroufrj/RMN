@@ -352,3 +352,49 @@
 > - Inspeção em navegador real confirmando zero erros de console, ativação de `0.a` a `0.f` na barra lateral, todos os 7 botões iniciando com o rótulo `Reproduzir` sem avanço automático após espera de $1{,}5\text{ s}$, testes interativos dos marcos ($1, 7, 11, 15, 25$) e revisão visual em captura de tela após ajustes finos de margem e grade na Animação 7.
 > - Commit e push efetuados para `gabrielamaroufrj/RMN` (`main`), mantendo `MRIsim/` intacto e acompanhando o estado do GitHub Pages.
 
+---
+
+## Interação 15 — Resposta interativa e explorador 2D de ponderações do item (0.g)
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 15 (Usuário)
+> Vamos partir para o (0.g)
+
+### Resposta 15 (Xamã)
+> Implementei a resposta completa do item **(0.g) — Ponderações** no relatório interativo e construí a **Animação 8** sobre o fantoma `brain.json` ($N = 15$, abrangendo os $7$ tecidos da Tabela 1) e a sequência `spin_echo.json` do motor oficial `SeqEngine` (sem commit/push nesta etapa).
+>
+> **Arquivos atualizados ou criados no repositório `RMN/`:**
+> - `index.html`: ativação de `0.g Ponderações` (`pronto`) na barra lateral, atualização de todos os scripts e da folha de estilo para `?v=0g`, inserção da seção `#sec-0g` completa (teoria, **Animação 8**, tabela quantitativa e conclusão direta) e carregamento de `js/sec0g.js?v=0g`.
+> - `styles.css`: adição das classes utilitárias `.interactive-map`, `.slider-field` e `.callout`.
+> - `js/mrisim_data.js`: incorporação literal de `phantom_brain.json` (de `MRIsim/MRI_sequencelab_web/`) sob a chave `brain` dentro de `phantoms`.
+> - `js/sec0g.js`: explorador 2D de $(T_E, T_R)$ iniciando pausado no marco $T_2$ ($T_E = 140\text{ ms}$, $T_R = 4000\text{ ms}$), com mapa interativo colorido por região física, curva tracejada exata $S_{\text{SC}} = S_{\text{SB}}$, imagem cerebral $15\times 15$ com mini-mapa anatômico colorido, modo opcional de reconstrução iDFT 2D completa via `SeqEngine`, barras ordenadas por tecido, curvas sincronizadas de recuperação $T_1$ e decaimento $T_2$, e banner visível de aviso para cache obsoleto.
+> - `resposta_0g_preview.html`: artefato autocontido de pré-visualização da seção 0.g.
+> - `Lore.md`: registro desta interação.
+>
+> **Principais resultados físicos encontrados no fantoma `"cérebro"` (`spin_echo.json`):**
+> 1. **Líquor mais brilhante — Ponderação em $T_2$:** obtida com $T_E$ e $T_R$ longos, como $(T_E = 140\text{ ms}, T_R = 4000\text{ ms})$ (o líquor já ultrapassa todos os demais tecidos a partir de $T_E = 64\text{ ms}$ em $T_R = 4000\text{ ms}$). Nesse ponto o líquor ($T_2 = 2000\text{ ms}$) marca $0{,}577$ ($100\%$), acima de lesão ($0{,}413$, $72\%$), gordura ($0{,}307$, $53\%$), SC ($0{,}199$, $34\%$) e SB ($0{,}120$, $21\%$), com razão $\text{SC}/\text{SB} = 1{,}652$.
+> 2. **Líquor mais escuro — Ponderação em $T_1$:** obtida com $T_E$ e $T_R$ curtos, como $(T_E = 22\text{ ms}, T_R = 500\text{ ms})$ (excluindo ar e osso cortical, cujo $T_2 = 0{,}4\text{ ms}$ zera o sinal já em $T_E = 22\text{ ms}$). O líquor ($T_1 = 4000\text{ ms}$) recupera apenas $11{,}3\%$ e cai a $0{,}111$ ($20\%$), abaixo de gordura ($0{,}544$, $100\%$), SB ($0{,}229$, $42\%$), lesão ($0{,}220$, $40\%$) e SC ($0{,}210$, $39\%$), invertendo o contraste parenquimatoso para $\text{SC}/\text{SB} = 0{,}918$.
+> 3. **SC e SB quase indistinguíveis — Ponderação em DP (Densidade de Prótons) e cruzamento nulo:** com $T_E$ curto ($22\text{ ms}$) e $T_R$ longo a moderado ($2000\text{–}4000\text{ ms}$), as ponderações em $T_1$ e $T_2$ atenuam-se e o sinal acompanha principalmente a DP ($0{,}85$ vs. $0{,}70$; $\text{SC}/\text{SB} = 1{,}234$ em $4000\text{ ms}$ e $1{,}111$ em $2000\text{ ms}$, $\Delta = 7{,}1\%$). Reduzindo $T_R$ até $(T_E = 22\text{ ms}, T_R = 1050\text{ ms})$ — na transição exata entre **T₁** e **DP** — a recuperação $T_1$ mais rápida da SB compensa exatamente a maior DP e o maior $T_2$ da SC, igualando ambas em $0{,}373$ ($53\%$ do pico, $\text{SC}/\text{SB} = 0{,}999$, contraste nulo).
+>
+> **Verificações realizadas:**
+> - Conferência de sintaxe em Node (`js/mrisim_data.js` e `js/sec0a.js` até `js/sec0g.js`), paridade JSON exata entre `brain` e `phantom_brain.json`, concordância analítica contra `SeqEngine.simulate` no cérebro $15\times 15$ (erro máximo $\le 2{,}63\times 10^{-8}$) e validação de `resposta_0g_preview.html`.
+> - Verificação completa em navegador real ($1280\times 1000$) confirmando zero erros de console, barra lateral `0.a`–`0.g` ativa, todos os 8 botões de reprodução iniciando como `Reproduzir` sem avanço automático, testes interativos dos 4 marcos (`T₂`, `T₁`, `DP`, `SC=SB`), modo `Simular iDFT 2D no SeqEngine`, ausência de extravasamento nos 3 painéis e revisão visual da captura de tela final.
+>
+> Os arquivos de `MRIsim/` permanecem intocados e nenhum commit ou push foi realizado nesta etapa.
+
+---
+
+## Interação 16 — Commit e push da resposta do item (0.g)
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 16 (Usuário)
+> faça o commit e o push
+
+### Resposta 16 (Xamã)
+> Commit e push efetuados com sucesso para `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `styles.css`, `js/mrisim_data.js`, `js/sec0g.js` e `Lore.md` (já atualizado com esta interação). Todos os arquivos originais de `MRIsim/` permaneceram intocados, o diretório de trabalho ficou limpo e a recompilação do site no GitHub Pages foi disparada.
+
+

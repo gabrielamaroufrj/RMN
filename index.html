@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=0f" />
+  <link rel="stylesheet" href="styles.css?v=0g" />
 </head>
 <body>
   <header class="site-header">
@@ -44,7 +44,7 @@
           <li class="nav-item active"><a href="#sec-0d"><span>0.d Estado estacionário</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0e"><span>0.e Tempo de aquisição</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0f"><span>0.f Reconstrução</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>0.g Ponderações</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-0g"><span>0.g Ponderações</span><span class="nav-tag">pronto</span></a></li>
         </ul>
       </div>
 
@@ -1275,6 +1275,201 @@
           </div>
         </section>
       </article>
+
+      <!-- ===============================================================
+           ITEM (0.g)
+           =============================================================== -->
+      <article id="sec-0g" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 0 · Item (0.g)</p>
+          <h2>Ponderações em Spin Echo no cérebro: T₂, T₁ e Densidade de Prótons (DP)</h2>
+          <p class="item-lead">
+            Mapeando no plano <code>(T_E, T_R)</code> da sequência <code>spin_echo.json</code> sobre o fantoma <code>brain.json</code> (renderizado em <code>N = 15</code> para incluir todos os 7 tecidos da Tabela 1) os regimes em que o líquor é o mais brilhante, o mais escuro e em que SC e SB se confundem.
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-0g-1">
+          <h3 id="h-0g-1"><span class="sub-num">1.</span> Como T_E e T_R selecionam cada ponderação</h3>
+          <div class="equation-box">
+            S(T_E, T_R) = M₀ · [ 1 − 2 e^(−(T_R − T_E/2)/T₁) + e^(−T_R/T₁) ] · e^(−T_E/T₂)
+          </div>
+          <ul class="key-points">
+            <li><strong>Três botões físicos independentes:</strong> <code>T_R</code> controla quanto da magnetização longitudinal recuperou antes do <code>90°</code> seguinte (peso <code>T₁</code>); <code>T_E</code> controla quanto decaiu no plano transversal antes do eco (peso <code>T₂</code>); e quando a recuperação está próxima de <code>1</code> e o decaimento é curto, sobra principalmente <code>M₀ ∝ DP</code> (densidade de prótons).</li>
+            <li><strong>Por que o osso cortical é sempre preto no Spin Echo usual:</strong> apesar de ter <code>DP = 0,20</code>, seu <code>T₂ = 0,4 ms</code> faz <code>e^(−22/0,4) ≈ 1,3 × 10^(−24)</code> já no menor <code>T_E</code> da sequência (<code>22 ms</code>). Assim, entre tecidos com sinal detectável, o papel de referência de claro/escuro cabe ao <strong>líquor</strong> (<code>T₁ = 4000 ms</code>, <code>T₂ = 2000 ms</code>) e à <strong>gordura</strong> (<code>T₁ = 380 ms</code>).</li>
+            <li><strong>Por que a simulação abaixo usa <code>N = 15</code>:</strong> a fórmula analítica acima vale pixel a pixel para qualquer matriz <code>N</code>, mas no fantoma <code>brain.json</code> apenas a partir de <code>N = 11</code> (e nitidamente em <code>N = 15</code>) o anel fino do crânio (osso cortical) e a lesão ficam todos presentes na grade discreta.</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0g-2">
+          <h3 id="h-0g-2"><span class="sub-num">2.</span> Animação interativa: explorador 2D de ponderações no plano (T_E, T_R)</h3>
+          <p>
+            Clique ou arraste diretamente sobre o mapa de fases à esquerda, selecione um dos quatro marcos ou clique em <code>Reproduzir</code> para percorrer o ciclo completo pelas ponderações <strong>T₂</strong>, <strong>DP</strong>, transição <strong>SC = SB</strong> e <strong>T₁</strong>.
+          </p>
+
+          <!-- ANIMAÇÃO INTERATIVA 0.g -->
+          <div id="anim-0g" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 8 · Espaço de ponderações (T_E, T_R) e contraste cerebral em Spin Echo</h4>
+                <p class="lab-sub">Fantoma <code>brain.json</code> (<code>N = 15</code>) · curvas exatas de recuperação <code>T₁</code> e decaimento <code>T₂</code> sincronizadas.</p>
+              </div>
+              <span id="g0-readout" class="time-readout">TE = 140 ms · TR = 4000 ms · T₂ · SC/SB = 1.65</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="g0-play" type="button" class="ctrl-btn primary">Reproduzir</button>
+                <button id="g0-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn g0-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn g0-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn g0-speed" data-speed="2">2×</button>
+              </div>
+
+              <div class="btn-group" aria-label="Marcos clássicos">
+                <button type="button" class="ctrl-btn g0-preset active" data-preset="t2">T₂ (Líquor +brilhante)</button>
+                <button type="button" class="ctrl-btn g0-preset" data-preset="t1">T₁ (Líquor +escuro)</button>
+                <button type="button" class="ctrl-btn g0-preset" data-preset="dp">DP (Densidade Prótons)</button>
+                <button type="button" class="ctrl-btn g0-preset" data-preset="iso">SC = SB (Transição)</button>
+              </div>
+
+              <label class="slider-field" for="g0-te">
+                <span>T_E:</span>
+                <input id="g0-te" type="range" min="22" max="200" step="2" value="140" />
+              </label>
+
+              <label class="slider-field" for="g0-tr">
+                <span>T_R:</span>
+                <input id="g0-tr" type="range" min="100" max="4000" step="50" value="4000" />
+              </label>
+
+              <label class="ctrl-field" for="g0-view">
+                Imagem:
+                <select id="g0-view" class="ctrl-select">
+                  <option value="ideal" selected>Estado estacionário (instantâneo)</option>
+                  <option value="recon">Simular iDFT 2D no SeqEngine</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="g0-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Mapa de ponderações (T_E × T_R)</span>
+                  <span class="sub-hint">clique ou arraste a mira rosa</span>
+                </div>
+                <canvas id="cv-0g-map" class="interactive-map"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Cérebro 15×15 e mapa anatômico</span>
+                  <span class="sub-hint">normalizado pelo tecido de pico</span>
+                </div>
+                <canvas id="cv-0g-brain"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Intensidades relativas, recuperação T₁ e decaimento T₂</span>
+                <span class="sub-hint">barras ordenadas e marcadores nos tempos T_R e T_E ativos</span>
+              </div>
+              <canvas id="cv-0g-curves"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0g-3">
+          <h3 id="h-0g-3"><span class="sub-num">3.</span> Regimes medidos no fantoma "cérebro" (Spin Echo, N = 15)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Regime / Ponderação</th>
+                  <th><code>(T_E, T_R)</code></th>
+                  <th class="num">Líquor</th>
+                  <th class="num">Gordura</th>
+                  <th class="num">Lesão</th>
+                  <th class="num">SC</th>
+                  <th class="num">SB</th>
+                  <th class="num"><code>SC / SB</code></th>
+                  <th>Assinatura visual</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-highlight">
+                  <td><strong>Ponderação em T₂</strong></td>
+                  <td><code>(140, 4000)</code> ms</td>
+                  <td class="num"><strong>0,577 (100%)</strong></td>
+                  <td class="num">0,307 (53%)</td>
+                  <td class="num">0,413 (72%)</td>
+                  <td class="num">0,199 (34%)</td>
+                  <td class="num">0,120 (21%)</td>
+                  <td class="num">1,652</td>
+                  <td>Líquor é o mais brilhante (já lidera desde <code>T_E = 64 ms</code> em <code>T_R = 4000 ms</code>); <code>SC &gt; SB</code></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Ponderação em T₁</strong></td>
+                  <td><code>(22, 500)</code> ms</td>
+                  <td class="num"><strong>0,111 (20%)</strong></td>
+                  <td class="num">0,544 (100%)</td>
+                  <td class="num">0,220 (40%)</td>
+                  <td class="num">0,210 (39%)</td>
+                  <td class="num">0,229 (42%)</td>
+                  <td class="num">0,918</td>
+                  <td>Líquor é o mais escuro (entre tecidos com sinal); gordura brilha e <code>SB &gt; SC</code> (contraste invertido)</td>
+                </tr>
+                <tr>
+                  <td><strong>Ponderação em DP</strong> (clássica)</td>
+                  <td><code>(22, 4000)</code> ms</td>
+                  <td class="num">0,623 (82%)</td>
+                  <td class="num">0,760 (100%)</td>
+                  <td class="num">0,749 (99%)</td>
+                  <td class="num">0,650 (86%)</td>
+                  <td class="num">0,527 (69%)</td>
+                  <td class="num">1,234</td>
+                  <td>Todos os tecidos moles claros; SC e SB próximas com contraste guiado pela DP (<code>0,85 vs 0,70</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Ponderação em DP</strong> (moderada)</td>
+                  <td><code>(22, 2000)</code> ms</td>
+                  <td class="num">0,386 (51%)</td>
+                  <td class="num">0,756 (100%)</td>
+                  <td class="num">0,591 (78%)</td>
+                  <td class="num">0,533 (71%)</td>
+                  <td class="num">0,480 (63%)</td>
+                  <td class="num">1,111</td>
+                  <td>SC e SB quase juntas (<code>Δ = 7,1%</code> do pico); líquor cinza-médio</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Transição T₁ ↔ DP (<code>SC = SB</code>)</strong></td>
+                  <td><code>(22, 1050)</code> ms</td>
+                  <td class="num">0,224 (32%)</td>
+                  <td class="num">0,709 (100%)</td>
+                  <td class="num">0,400 (56%)</td>
+                  <td class="num"><strong>0,373 (53%)</strong></td>
+                  <td class="num"><strong>0,373 (53%)</strong></td>
+                  <td class="num"><strong>0,999</strong></td>
+                  <td>SC e SB indistinguíveis (<code>Δ = 0,0%</code>): recuperação <code>T₁</code> menor de SC compensa exatamente sua maior DP e <code>T₂</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0g-4">
+          <h3 id="h-0g-4"><span class="sub-num">4.</span> Resposta direta ao item (0.g)</h3>
+          <div class="callout">
+            <ul class="key-points" style="margin-bottom: 0;">
+              <li><strong>Líquor é o mais brilhante — Ponderação em T₂:</strong> <code>T_E longo</code> e <code>T_R longo</code>, por exemplo <code>(T_E = 140 ms, T_R = 4000 ms)</code>. Como <code>T₂ = 2000 ms</code> do líquor é muito maior que os demais (<code>80–200 ms</code>), ele preserva <code>93,2%</code> do sinal enquanto parênquima e gordura já decaíram.</li>
+              <li><strong>Líquor é o mais escuro — Ponderação em T₁:</strong> <code>T_E curto</code> e <code>T_R curto</code>, por exemplo <code>(T_E = 22 ms, T_R = 500 ms)</code> (excluindo ar e osso cortical que têm sinal nulo). Com <code>T₁ = 4000 ms</code>, o líquor recupera apenas <code>11,3%</code> entre pulsos, ficando bem abaixo de gordura (<code>71,6%</code>), SB (<code>43,0%</code>) e SC (<code>30,8%</code>).</li>
+              <li><strong>SC e SB quase indistinguíveis — Ponderação em DP (Densidade de Prótons) e fronteira de contraste nulo:</strong> <code>T_E curto</code> e <code>T_R</code> moderado a longo reduzem a separação entre os tecidos. Na faixa clínica de DP (<code>T_E = 22 ms</code>, <code>T_R ≈ 1500–2500 ms</code>), SC e SB ficam próximas e claras (<code>SC/SB ≈ 1,06–1,16</code>); levando <code>T_R</code> até o cruzamento exato <code>(T_E = 22 ms, T_R = 1050 ms)</code> — na transição entre as ponderações <strong>T₁</strong> e <strong>DP</strong> — os dois sinais igualam-se perfeitamente (<code>SC/SB = 0,999</code>, contraste nulo), assunto que será generalizado na curva <code>S_SC = S_SB</code> do item <code>1.c</code>.</li>
+            </ul>
+          </div>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -1283,13 +1478,14 @@
     <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
   </footer>
 
-  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=0f"></script>
-  <script src="./js/mrisim_data.js?v=0f"></script>
-  <script src="./js/sec0a.js?v=0f"></script>
-  <script src="./js/sec0b.js?v=0f"></script>
-  <script src="./js/sec0c.js?v=0f"></script>
-  <script src="./js/sec0d.js?v=0f"></script>
-  <script src="./js/sec0e.js?v=0f"></script>
-  <script src="./js/sec0f.js?v=0f"></script>
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=0g"></script>
+  <script src="./js/mrisim_data.js?v=0g"></script>
+  <script src="./js/sec0a.js?v=0g"></script>
+  <script src="./js/sec0b.js?v=0g"></script>
+  <script src="./js/sec0c.js?v=0g"></script>
+  <script src="./js/sec0d.js?v=0g"></script>
+  <script src="./js/sec0e.js?v=0g"></script>
+  <script src="./js/sec0f.js?v=0g"></script>
+  <script src="./js/sec0g.js?v=0g"></script>
 </body>
 </html>
