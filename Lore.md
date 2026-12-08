@@ -187,3 +187,45 @@
 
 ### Resposta 7 (Xamã)
 > Commit e push realizados com sucesso para o repositório `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `styles.css`, `js/sec0b.js` e `Lore.md` (já atualizado com esta interação). Os arquivos reutilizados de `MRIsim/` permaneceram intactos, o diretório de trabalho ficou limpo e a atualização do GitHub Pages foi disparada na sequência.
+
+---
+
+## Interação 8 — Resposta interativa e animação do item (0.c) no relatório HTML
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 8 (Usuário)
+> Vamos proseguir para o item (0.c)
+
+### Resposta 8 (Xamã)
+> Construí a resposta completa do item **(0.c) — Trajetória no espaço $k$** na página principal do relatório e criei a **Animação 4** interativa executada sobre o motor físico oficial do Prof. Bruno Mota (`seq_engine_v1.js`).
+>
+> **Arquivos atualizados ou criados no repositório `RMN/`:**
+> - `index.html`: barra lateral atualizada com o item 0.c em estado `pronto` e inclusão da seção `#sec-0c` com o mapeamento completo dos eventos no espaço $k$, a tabela cronológica dos deslocamentos em `spin_echo.json` (com $N = 5$, $T_E = 32\text{ ms}$, $T_R = 2000\text{ ms}$), a explicação física/matemática da troca de sinal no rótulo `"G_pe = +2 → k_y = −2"` e a integração da nova animação.
+> - `js/sec0c.js`: novo módulo JavaScript que consome `seq_engine_v1.js` e `js/mrisim_data.js` para sincronizar a trajetória no espaço $k$, a matriz $5 \times 5$ de esferas de Bloch e o diagrama temporal completo dos pulsos e gradientes nas cinco repetições.
+> - `resposta_0c_preview.html`: artefato autocontido de pré-visualização imediata da seção 0.c com o conteúdo completo e a animação funcional.
+>
+> **O que a resposta e a Animação 4 demonstram:**
+> 1. **Deslocamentos por evento em uma repetição:** mostra que o pulso de $90^\circ$ ($2\text{–}7\text{ ms}$) posiciona a magnetização na origem $(0, 0)$, a pré-fase $G_{fe}$ e a codificação $G_{pe}$ ($7\text{–}13\text{ ms}$) deslocam simultaneamente $(\Delta k_x, \Delta k_y) = (+2{,}5, g_y)$ ao longo de uma diagonal (ou horizontal pura em `TR 3`), o pulso de $180^\circ$ (centro em $20{,}5\text{ ms}$) reflete a posição pela origem $(k_x, k_y) \mapsto (-k_x, -k_y)$ e a leitura $G_{fe}$ ($30{,}5\text{–}42{,}5\text{ ms}$, área $+5$) varre horizontalmente a linha $k_y = -g_y$ coletando as cinco amostras ADC ($31{,}7$ a $41{,}3\text{ ms}$, centro em $36{,}5\text{ ms} = t_{90} + T_E$), até o *spoiler* em $2000\text{ ms}$ retornar ao ponto $(0, 0)$.
+> 2. **Por que ocorre a troca de sinal `"G_pe = +2 → k_y = −2"`:** evidencia que $G_{pe} = +2$ atua *antes* do pulso de $180^\circ$, impondo $k_y = +2$ (na coluna central $x = 0$, livre de $G_{fe}$, o pixel $(0, +1)$ vai a $-144^\circ$ e $(0, -1)$ vai a $+144^\circ$); ao cruzar o pulso de $180^\circ$ em torno do eixo $x$, a reflexão $M_y \mapsto -M_y$ conjuga todas as fases transversais ($\varphi_p \mapsto -\varphi_p$), espelhando $(+2{,}5, +2) \mapsto (-2{,}5, -2)$ (com $(0, +1)$ saltando de $-144^\circ$ para $+144^\circ$). Sem novo gradiente em $y$ depois do $180^\circ$, a leitura percorre a linha $k_y = -2$ e a tabela `pe` ordenada em $+2, +1, 0, -1, -2$ preenche o espaço $k$ de $k_y = -2$ até $+2$.
+> 3. **Painéis sincronizados da Animação 4:** acopla o plano $k$ $5 \times 5$ (decomposição ortogonal $\Delta k_x$ em azul e $\Delta k_y$ em laranja, salto tracejado em magenta no $180^\circ$, varredura azul da leitura e preenchimento progressivo das amostras de `SeqEngine`), a matriz de spins com destaque das sondas puras de $G_{pe}$ na coluna $x = 0$ e o diagrama interativo de `RF`, `G_fe`, `G_pe` (com os cinco níveis em cascata) e $|S(t)|$.
+>
+> **Verificações executadas:**
+> - Checagem de sintaxe JavaScript (`node --check` em `js/sec0c.js` e validação via `new Function` no script inline de `resposta_0c_preview.html`) e conferência numérica direta da trajetória $(k_x(t), k_y(t))$ e fases no `SeqEngine` para todas as cinco repetições.
+> - Teste visual e interativo completo em navegador real com zero erros de console, JavaScript ou rede, confirmando saltos temporais em `TR 1` e `TR 3`, telemetria exata (`(-2.50, -2.00)` pós-180°, `(0.00, -2.00)` com `0.150 ∠ 180°` em $T_E$ da `TR 1`, e `0.566 ∠ 0°` na `TR 3`), margens internas limpas nos três painéis e ausência de sobreposições no screenshot final.
+>
+> Os arquivos originais em `MRIsim/` permaneceram intactos e ainda não foi feito commit/push nesta etapa. Aguardo suas próximas instruções!
+
+---
+
+## Interação 9 — Commit e push da resposta do item (0.c)
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 9 (Usuário)
+> Faça o commit e push
+
+### Resposta 9 (Xamã)
+> Commit e push realizados com sucesso para o repositório `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `js/sec0c.js` e `Lore.md` (já atualizado com esta interação). Os arquivos originais de `MRIsim/` permaneceram intactos, o diretório de trabalho ficou limpo e a atualização do GitHub Pages foi disparada na sequência.

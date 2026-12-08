@@ -40,7 +40,7 @@
         <ul class="nav-list">
           <li class="nav-item active"><a href="#sec-0a"><span>0.a Defasagem e relaxação</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0b"><span>0.b Eco como amostra DFT</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>0.c Trajetória em k</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-0c"><span>0.c Trajetória em k</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.d Estado estacionário</span><span class="nav-tag">em breve</span></span></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.e Tempo de aquisição</span><span class="nav-tag">em breve</span></span></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.f Reconstrução</span><span class="nav-tag">em breve</span></span></li>
@@ -523,6 +523,185 @@
           </ul>
         </section>
       </article>
+
+      <!-- ITEM 0.c -->
+      <article id="sec-0c" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 0 · Item (0.c)</p>
+          <h2>Trajetória no espaço k e a inversão pelo pulso de 180°</h2>
+          <p class="item-lead">
+            Acompanhando o marcador <code>(kₓ(t), k_y(t))</code> no <code>spin_echo.json</code> com <code>square_air.json</code> (<code>N = 5</code>, <code>TE = 32 ms</code>, <code>TR = 2000 ms</code>), tomando como exemplo principal a 1ª repetição (<code>G_pe = +2 → k_y = −2</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-0c-1">
+          <h3 id="h-0c-1"><span class="sub-num">1.</span> Deslocamentos produzidos por cada evento da repetição</h3>
+          <p>
+            No referencial girante do MRIsim, a fase transversal acumulada em um pixel na posição <code>(x_p, y_p)</code> sob os gradientes <code>G_fe(t)</code> (eixo <code>x</code>) e <code>G_pe(t)</code> (eixo <code>y</code>) escreve-se diretamente em função do vetor de onda espacial <code>(kₓ, k_y)</code> (em unidades de <code>1/FOV</code>):
+          </p>
+          <div class="equation-box">
+            φ_p(t) = −(2π / N) · (kₓ(t) x_p + k_y(t) y_p), &nbsp;&nbsp;&nbsp; Δkₓ = (γ / 2π) ∫ G_fe(t) dt, &nbsp;&nbsp;&nbsp; Δk_y = (γ / 2π) ∫ G_pe(t) dt
+          </div>
+          <p>
+            Logo, cada gradiente desloca o marcador no espaço <code>k</code> por um vetor igual à sua área temporal (em unidades de <code>1/FOV</code>), enquanto o pulso de refocalização de <code>180°</code> reflete a posição atual pela origem. Para uma repetição genérica de área de codificação de fase <code>g_y ∈ {+2, +1, 0, −1, −2}</code> e <code>N = 5</code>, a trajetória percorre os seguintes deslocamentos:
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Evento e intervalo</th>
+                  <th>Deslocamento geral <code>(Δkₓ, Δk_y)</code></th>
+                  <th>Trajetória na TR 1 (<code>g_y = +2</code>)</th>
+                  <th>Efeito geométrico no espaço k</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Pulso de 90° em y</strong><br /><code>2 – 7 ms</code> (centro <code>4,5 ms</code>)</td>
+                  <td><code>(0, 0)</code></td>
+                  <td>Permanece em <code>(0, 0)</code></td>
+                  <td>Tomba <code>M_z</code> para <code>+x</code> em fase uniforme; posiciona o marcador na origem.</td>
+                </tr>
+                <tr>
+                  <td><strong>Pré-fase de leitura <code>G_fe</code></strong><br /><code>7 – 13 ms</code> (área <code>+N/2</code>)</td>
+                  <td><code>(+N/2, 0) = (+2,5, 0)</code></td>
+                  <td>Avança <code>+2,5</code> em <code>kₓ</code></td>
+                  <td>Deslocamento horizontal <strong>para a direita</strong> até a borda <code>kₓ = +2,5</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Codificação de fase <code>G_pe</code></strong><br /><code>7 – 13 ms</code> (área <code>g_y</code>)</td>
+                  <td><code>(0, g_y)</code></td>
+                  <td>Avança <code>+2</code> em <code>k_y</code><br /><em>(junto a <code>G_fe</code>: <code>(0, 0) → (+2,5, +2)</code>)</em></td>
+                  <td>Deslocamento vertical (<code>+y</code> para <code>g_y &gt; 0</code>, <code>−y</code> para <code>g_y &lt; 0</code>); simultâneo a <code>G_fe</code>, traça uma <strong>diagonal</strong> até <code>(+N/2, g_y)</code>.</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Pulso de 180° em x</strong><br /><code>18 – 23 ms</code> (centro <code>20,5 ms</code>)</td>
+                  <td><code>(−N, −2 g_y)</code><br />reflexão <code>(kₓ, k_y) ↦ (−kₓ, −k_y)</code></td>
+                  <td>Salta <code>(+2,5, +2) → (−2,5, −2)</code></td>
+                  <td><strong>Salto descontínuo pela origem</strong> (linha tracejada), invertendo simultaneamente o sinal de <code>kₓ</code> e de <code>k_y</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Leitura <code>G_fe</code> + ADC</strong><br /><code>30,5 – 42,5 ms</code> (área <code>+N</code>)</td>
+                  <td><code>(+N, 0) = (+5, 0)</code></td>
+                  <td>Varre <code>(−2,5, −2) → (+2,5, −2)</code></td>
+                  <td><strong>Linha horizontal completa</strong> da esquerda para a direita em <code>k_y = −g_y</code> constante, coletando as 5 amostras <code>kₓ = −2, −1, 0, +1, +2</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="key-points">
+            <li><strong>Movimento diagonal em <code>7–13 ms</code>:</strong> como <code>G_fe</code> e <code>G_pe</code> têm a mesma janela temporal de <code>6 ms</code> com amplitude constante, o marcador percorre em linha reta o vetor soma <code>(+2,5, g_y)</code> (na TR 3, com <code>g_y = 0</code>, o deslocamento é puramente horizontal).</li>
+            <li><strong>Amostragem do ADC e eco central:</strong> durante a leitura (<code>30,5–42,5 ms</code>), o ADC coleta os <code>N = 5</code> pontos nos centros das células em <code>t = 31,7; 34,1; 36,5; 38,9; 41,3 ms</code>, cruzando o centro do eco (<code>kₓ = 0</code>) exatamente em <code>t = 36,5 ms = t₉₀ + TE</code>.</li>
+            <li><strong>Retorno ao fim do <code>TR</code>:</strong> em <code>t = 2000 ms</code>, o <em>spoiler</em> ideal zera <code>M⊥</code> e recoloca o marcador na origem <code>(0, 0)</code> antes do pulso de <code>90°</code> da repetição seguinte.</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0c-2">
+          <h3 id="h-0c-2"><span class="sub-num">2.</span> Animação interativa: trajetória no espaço k e reflexão de fases</h3>
+          <p>
+            Acompanhe abaixo o deslocamento do marcador no espaço <code>k</code> em sincronia com a matriz <code>5 × 5</code> de spins e o diagrama completo de pulsos (incluindo os 5 níveis de <code>G_pe</code>). Observe em particular os pixels destacados na coluna central <code>x = 0</code> — <code>(0, +1)</code> e <code>(0, −1)</code> — que não sofrem efeito de <code>G_fe</code> e revelam de forma pura a inversão de <code>k_y</code> pelo pulso de <code>180°</code>.
+          </p>
+
+          <!-- ANIMAÇÃO INTERATIVA 0.c -->
+          <div id="anim-0c" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 4 · Trajetória no espaço k passo a passo e espelho de fases no 180°</h4>
+                <p class="lab-sub">Alterne entre as 5 repetições, salte pelos eventos ou arraste sobre o diagrama de pulsos (motor oficial <code>SeqEngine</code>).</p>
+              </div>
+              <span id="c0-t-readout" class="time-readout">TR 1 · t = 0.0 ms</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="c0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="c0-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn c0-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn c0-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn c0-speed" data-speed="2">2×</button>
+              </div>
+
+              <label class="ctrl-field" for="c0-shot">
+                Repetição:
+                <select id="c0-shot" class="ctrl-select">
+                  <option value="0" selected>TR 1 · G_pe = +2 → k_y = −2</option>
+                  <option value="1">TR 2 · G_pe = +1 → k_y = −1</option>
+                  <option value="2">TR 3 · G_pe = 0 → k_y = 0</option>
+                  <option value="3">TR 4 · G_pe = −1 → k_y = +1</option>
+                  <option value="4">TR 5 · G_pe = −2 → k_y = +2</option>
+                </select>
+              </label>
+
+              <label class="ctrl-field" for="c0-mode">
+                Coloração dos spins:
+                <select id="c0-mode" class="ctrl-select">
+                  <option value="phase" selected>Intensidade + fase</option>
+                  <option value="density">Densidade M₀</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="scrubber-row">
+              <input id="c0-slider" type="range" min="0" max="46" step="0.1" value="0" aria-label="Instante t dentro da repetição ativa" />
+              <div class="btn-group">
+                <button type="button" class="ctrl-btn c0-jump" data-t="7">1. Pós-90° (7 ms)</button>
+                <button type="button" class="ctrl-btn c0-jump" data-t="13">2. Fim G_fe + G_pe (13 ms)</button>
+                <button type="button" class="ctrl-btn c0-jump" data-t="23">3. Pós-180° (23 ms)</button>
+                <button type="button" class="ctrl-btn c0-jump" data-t="36.5">4. Eco em TE (36,5 ms)</button>
+                <button type="button" class="ctrl-btn c0-jump" data-t="42.5">5. Fim leitura (42,5 ms)</button>
+              </div>
+            </div>
+
+            <div id="c0-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Espaço k (5×5) · trajetória da repetição ativa</span>
+                  <span class="sub-hint">Δkₓ (azul) · Δk_y (laranja) · 180° (magenta)</span>
+                </div>
+                <canvas id="cv-0c-kspace"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Matriz 5×5 de spins (referencial girante)</span>
+                  <span class="sub-hint">destaque na coluna x = 0 (só G_pe)</span>
+                </div>
+                <canvas id="cv-0c-spins"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Diagrama sincronizado da repetição (RF, G_fe, G_pe e |S(t)|)</span>
+                <span class="sub-hint">arraste sobre o diagrama para controlar o instante t</span>
+              </div>
+              <canvas id="cv-0c-diagram" class="interactive-scrub"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0c-3">
+          <h3 id="h-0c-3"><span class="sub-num">3.</span> Por que o rótulo troca de sinal: <code>"G_pe = +2 → k_y = −2"</code>?</h3>
+          <p>
+            A inversão de sinal acontece porque, em <code>spin_echo.json</code>, a codificação de fase <code>G_pe</code> é aplicada <strong>antes do pulso de 180°</strong>, e o pulso de <code>180°</code> reflete a fase transversal de todos os pixels:
+          </p>
+          <ul class="key-points">
+            <li><strong>1. Codificação antes do 180° (<code>7–13 ms</code>):</strong> aplicar <code>G_pe</code> com área positiva <code>+2</code> empurra o marcador para cima até <code>k_y = +2</code>. Na coluna central <code>x = 0</code> (onde <code>G_fe</code> não produz defasagem), o pixel <code>(0, +1)</code> acumula fase <code>φ = −(2π/5)(+2)(+1) = −144°</code>, e o pixel <code>(0, −1)</code> acumula <code>+144°</code>.</li>
+            <li><strong>2. Reflexão pelo 180° em torno de x (<code>20,5 ms</code>):</strong> a rotação de <code>180°</code> em torno do eixo <code>x</code> leva <code>(Mₓ, M_y, M_z) ↦ (Mₓ, −M_y, −M_z)</code> — isto é, conjuga o vetor transversal (<code>M⊥ ↦ M⊥*</code>) e <strong>troca o sinal de todas as fases</strong> (<code>φ_p ↦ −φ_p</code>). Como <code>φ_p = −(2π/N)(kₓ x_p + k_y y_p)</code> vale para qualquer <code>(x_p, y_p)</code>, isso equivale a refletir <strong>ambas</strong> as coordenadas do espaço <code>k</code> pela origem: <code>(+2,5, +2) ↦ (−2,5, −2)</code>. Na matriz de spins, o pixel <code>(0, +1)</code> salta de <code>−144°</code> para <code>+144°</code>.</li>
+            <li><strong>3. Leitura sem novo <code>G_pe</code> (<code>30,5–42,5 ms</code>):</strong> como nenhum outro gradiente em <code>y</code> atua após o pulso de <code>180°</code>, a fase vertical permanece travada em <code>k_y = −2</code> durante toda a varredura horizontal de <code>G_fe</code>. De modo geral, aplicar <code>G_pe = g_y</code> antes do <code>180°</code> adquire sempre a linha <code>k_y = −g_y</code>.</li>
+          </ul>
+          <div class="equation-box">
+            (0, 0) &nbsp;—[G_fe = +2,5, G_pe = +2]→&nbsp; (+2,5, +2) &nbsp;—[180°: k ↦ −k]→&nbsp; (−2,5, −2) &nbsp;—[leitura G_fe = +5]→&nbsp; (+2,5, −2)
+          </div>
+          <p>
+            Esse mesmo mecanismo explica por que a pré-fase de leitura <code>G_fe</code> tem <strong>o mesmo sinal positivo</strong> que a leitura (ao contrário de um eco de gradiente): aplicada antes do <code>180°</code> com área <code>+N/2</code>, ela é refletida para <code>−N/2</code>, deixando o marcador no bordo esquerdo da linha para que a leitura positiva (<code>+N</code>) forme o eco em <code>kₓ = 0</code>. Além disso, como a tabela de <code>spin_echo.json</code> percorre <code>pe = [+2, +1, 0, −1, −2]</code>, a troca de sinal faz o espaço <code>k</code> ser preenchido ordenadamente de baixo para cima: <code>k_y = −2, −1, 0, +1, +2</code>.
+          </p>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -535,5 +714,6 @@
   <script src="./js/mrisim_data.js"></script>
   <script src="./js/sec0a.js"></script>
   <script src="./js/sec0b.js"></script>
+  <script src="./js/sec0c.js"></script>
 </body>
 </html>
