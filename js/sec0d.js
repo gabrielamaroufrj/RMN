@@ -7,8 +7,15 @@
 
   const E = window.SeqEngine;
   const D = window.MRISIM_DATA;
-  if (!E || !D) {
-    console.error("SeqEngine ou MRISIM_DATA ausente em sec0d.");
+  if (!E || !D || !D.tissues || !D.sequences || !D.sequences.spin_echo || !D.phantoms || !D.phantoms.square_air) {
+    const el = document.getElementById("d0-banner");
+    if (el) {
+      el.innerHTML =
+        '<strong>Dados do simulador desatualizados em cache:</strong> faça um recarregamento forçado (<code>Ctrl+Shift+R</code> ou <code>Cmd+Shift+R</code>) para atualizar os scripts da página.';
+      el.style.borderColor = "#c2185b";
+      el.style.background = "#fff3f6";
+    }
+    console.error("SeqEngine ou MRISIM_DATA ausente/desatualizado em sec0d.");
     return;
   }
 
@@ -232,8 +239,8 @@
     const state = {
       TR: 500,
       useDummy: false,
-      progress: 1.0, // inicia completo ao carregar, podendo animar/reproduzir em loop
-      playing: true,
+      progress: 1.0, // inicia completo e pausado ao carregar; "Reproduzir" reinicia o ciclo
+      playing: false,
       speed: 1,
       lastTs: null,
       scrubbing: false,
@@ -698,8 +705,6 @@
     cvMz.addEventListener("pointerup", () => { state.scrubbing = false; });
     cvMz.addEventListener("pointercancel", () => { state.scrubbing = false; });
 
-    // Começa varrendo suavemente o ciclo completo em 8s (loop contínuo)
-    state.progress = 0.0;
     function tick(ts) {
       if (state.playing) {
         if (state.lastTs !== null) {
@@ -714,6 +719,7 @@
       requestAnimationFrame(tick);
     }
 
+    setPlaying(false);
     renderAll();
     requestAnimationFrame(tick);
 

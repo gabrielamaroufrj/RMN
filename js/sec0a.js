@@ -7,8 +7,17 @@
 
   const E = window.SeqEngine;
   const D = window.MRISIM_DATA;
-  if (!E || !D) {
-    console.error("SeqEngine ou MRISIM_DATA ausente.");
+  if (!E || !D || !D.tissues || !D.sequences || !D.sequences.spin_echo || !D.phantoms || !D.phantoms.square_air) {
+    ["pix-banner", "grid-banner"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.innerHTML =
+          '<strong>Dados do simulador desatualizados em cache:</strong> faça um recarregamento forçado (<code>Ctrl+Shift+R</code> ou <code>Cmd+Shift+R</code>) para atualizar os scripts da página.';
+        el.style.borderColor = "#c2185b";
+        el.style.background = "#fff3f6";
+      }
+    });
+    console.error("SeqEngine ou MRISIM_DATA ausente/desatualizado em sec0a.");
     return;
   }
 
@@ -177,8 +186,8 @@
     if (!root) return;
 
     const state = {
-      tRel: 7.0,
-      playing: true,
+      tRel: 13.0,
+      playing: false,
       speed: 1,
       colX: 1,         // -1, 0, +1 (linha central y = 0 -> pixels 11, 12, 13)
       regime: "tissue",
@@ -609,6 +618,7 @@
       requestAnimationFrame(tick);
     }
 
+    setPlaying(false);
     renderAll();
     requestAnimationFrame(tick);
 
@@ -632,8 +642,8 @@
     if (!root) return;
 
     const state = {
-      tRel: 7.0,
-      playing: true,
+      tRel: 13.0,
+      playing: false,
       speed: 1,
       regime: "tissue",
       cellMode: "phase",
@@ -1176,6 +1186,7 @@
       requestAnimationFrame(tick);
     }
 
+    setPlaying(false);
     renderAll();
     requestAnimationFrame(tick);
 

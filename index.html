@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=0f" />
 </head>
 <body>
   <header class="site-header">
@@ -43,7 +43,7 @@
           <li class="nav-item active"><a href="#sec-0c"><span>0.c Trajetória em k</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0d"><span>0.d Estado estacionário</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0e"><span>0.e Tempo de aquisição</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>0.f Reconstrução</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-0f"><span>0.f Reconstrução</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item pending"><span class="nav-row"><span>0.g Ponderações</span><span class="nav-tag">em breve</span></span></li>
         </ul>
       </div>
@@ -98,7 +98,7 @@
 
             <div class="controls-bar">
               <div class="btn-group">
-                <button id="pix-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="pix-play" type="button" class="ctrl-btn primary">Reproduzir</button>
                 <button id="pix-reset" type="button" class="ctrl-btn">Reiniciar</button>
                 <button type="button" class="ctrl-btn pix-speed" data-speed="0.5">0.5×</button>
                 <button type="button" class="ctrl-btn pix-speed active" data-speed="1">1×</button>
@@ -196,7 +196,7 @@
 
             <div class="controls-bar">
               <div class="btn-group">
-                <button id="grid-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="grid-play" type="button" class="ctrl-btn primary">Reproduzir</button>
                 <button id="grid-reset" type="button" class="ctrl-btn">Reiniciar</button>
                 <button type="button" class="ctrl-btn grid-speed" data-speed="0.5">0.5×</button>
                 <button type="button" class="ctrl-btn grid-speed active" data-speed="1">1×</button>
@@ -384,7 +384,7 @@
 
             <div class="controls-bar">
               <div class="btn-group">
-                <button id="b0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="b0-play" type="button" class="ctrl-btn primary">Reproduzir</button>
                 <button id="b0-reset" type="button" class="ctrl-btn">Reiniciar</button>
                 <button type="button" class="ctrl-btn b0-speed" data-speed="0.5">0.5×</button>
                 <button type="button" class="ctrl-btn b0-speed active" data-speed="1">1×</button>
@@ -616,7 +616,7 @@
 
             <div class="controls-bar">
               <div class="btn-group">
-                <button id="c0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="c0-play" type="button" class="ctrl-btn primary">Reproduzir</button>
                 <button id="c0-reset" type="button" class="ctrl-btn">Reiniciar</button>
                 <button type="button" class="ctrl-btn c0-speed" data-speed="0.5">0.5×</button>
                 <button type="button" class="ctrl-btn c0-speed active" data-speed="1">1×</button>
@@ -807,7 +807,7 @@
 
             <div class="controls-bar">
               <div class="btn-group">
-                <button id="d0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="d0-play" type="button" class="ctrl-btn primary">Reproduzir</button>
                 <button id="d0-reset" type="button" class="ctrl-btn">Reiniciar</button>
                 <button type="button" class="ctrl-btn d0-speed" data-speed="0.5">0.5×</button>
                 <button type="button" class="ctrl-btn d0-speed active" data-speed="1">1×</button>
@@ -926,7 +926,7 @@
 
             <div class="controls-bar">
               <div class="btn-group">
-                <button id="e0-play" type="button" class="ctrl-btn primary">Pausar</button>
+                <button id="e0-play" type="button" class="ctrl-btn primary">Reproduzir</button>
                 <button id="e0-reset" type="button" class="ctrl-btn">Reiniciar</button>
                 <button type="button" class="ctrl-btn e0-speed" data-speed="0.5">0.5×</button>
                 <button type="button" class="ctrl-btn e0-speed active" data-speed="1">1×</button>
@@ -1076,6 +1076,205 @@
           </div>
         </section>
       </article>
+
+      <!-- ===============================================================
+           ITEM (0.f)
+           =============================================================== -->
+      <article id="sec-0f" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 0 · Item (0.f)</p>
+          <h2>Reconstrução de Fourier modo a modo: termo DC, pares conjugados e reconhecimento da letra F</h2>
+          <p class="item-lead">
+            Executando a transformada inversa de Fourier modo a modo sobre o fantasma <code>letter_f_air.json</code> em matriz <code>N = 7</code> (<code>16</code> pixels de substância cinzenta, <code>S_max = 13,60</code>) simulado em <code>spin_echo.json</code> pelo motor <code>SeqEngine</code>.
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-0f-1">
+          <h3 id="h-0f-1"><span class="sub-num">1.</span> O que é a imagem depois do primeiro modo?</h3>
+          <div class="equation-box">
+            m₁(x, y) = (1 / N²) · Re[ Z₁ ] = |S(0, 0)| / 49 = 7,7027 / 49 ≈ 0,1572 &nbsp;&nbsp;(idêntico nos 49 pixels)
+          </div>
+          <ul class="key-points">
+            <li><strong>Apenas o termo DC <code>(kₓ = 0, k_y = 0)</code>:</strong> não há nenhuma oscilação espacial porque <code>k · r = 0</code> em toda a matriz (<code>cos 0 = +1</code>).</li>
+            <li><strong>Imagem perfeitamente uniforme:</strong> todos os <code>49</code> pixels recebem o mesmo valor médio global da magnetização no eco central (<code>S(0,0)/N²</code>), equivalente a espalhar toda a integral do sinal da letra <strong>F</strong> de forma homogênea sobre os <code>49</code> quadrados do campo de visão (<code>corr = 0,000</code>, <code>33/49</code> erros no limiar <code>50%</code>, <code>18,6%</code> da energia).</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0f-2">
+          <h3 id="h-0f-2"><span class="sub-num">2.</span> Por que cada modo seguinte reúne k e −k, e por que é um cosseno real?</h3>
+          <div class="equation-box">
+            m_k(x, y) = (1 / N²) [ S(k) e^(+i 2π k·r/N) + S(−k) e^(−i 2π k·r/N) ] = (|Z_k| / N²) cos(2π(kₓx + k_y y)/N + φ_k)
+          </div>
+          <ul class="key-points">
+            <li><strong>Emparelhamento Hermitiano <code>(k, −k)</code> e contagem dos <code>25</code> modos:</strong> uma imagem real (<code>m(x, y) ∈ ℝ</code> após compensar a fase global <code>φ₀</code> de recepção em <code>(0,0)</code>) gera coeficientes de Fourier que satisfazem simetria conjugada <code>S(−k) = S(k)*</code>. Retirado o modo central único <code>(0, 0)</code>, as <code>N² − 1 = 48</code> células restantes da grade <code>7 × 7</code> formam exatamente <code>24</code> pares opostos <code>{+k, −k}</code>, resultando em <code>1 + (N² − 1)/2 = (N² + 1)/2 = <strong>25 modos</strong></code> independentes.</li>
+            <li><strong>Por que o par gera um cosseno real:</strong> em <code>fourierPrep</code> (do <code>MRIsim</code>), cada modo combina <code>Z_k = S(k) + S(−k)*</code>. Como duas exponenciais complexas conjugadas têm partes imaginárias de sinais contrários que se cancelam na soma pela identidade de Euler (<code>a e^(iθ) + a* e^(−iθ) = 2 Re[a e^(iθ)]</code>), cada par <code>{k, −k}</code> produz uma <strong>onda cossenoidal puramente real</strong> de frequência espacial <code>|k|/N</code> e fase <code>φ_k = arg(Z_k)</code>.</li>
+            <li><strong>Ordenamento radial crescente:</strong> os modos são acumulados em ordem crescente de <code>|k|² = kₓ² + k_y²</code> — primeiro as ondas largas (centro do espaço <code>k</code>, responsáveis pelo contraste e pela silhueta) e por último as ondas curtas (periferia do espaço <code>k</code>, que definem quinas e degraus finos).</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0f-3">
+          <h3 id="h-0f-3"><span class="sub-num">3.</span> Animação interativa: soma modo a modo na grade 7 × 7</h3>
+          <p>
+            Percorra manualmente ou reproduza os <code>25</code> modos reais para ver o par <code>(+k, −k)</code> acender no espaço <code>k</code>, observar a onda cossenoidal correspondente e acompanhar em tempo real o surgimento da letra <strong>F</strong>.
+          </p>
+
+          <!-- ANIMAÇÃO INTERATIVA 0.f -->
+          <div id="anim-0f" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 7 · Reconstrução 2D modo a modo da letra F (N = 7)</h4>
+                <p class="lab-sub">Pares conjugados <code>(+k, −k)</code> ordenados por <code>|k|²</code> e curva de correlação vs. ideal (motor oficial <code>SeqEngine</code>).</p>
+              </div>
+              <span id="f0-readout" class="time-readout">Modo 11/25 (44%) · (+1, +2) · corr 0.871 · erros 0/49</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="f0-play" type="button" class="ctrl-btn primary">Reproduzir</button>
+                <button id="f0-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button id="f0-prev" type="button" class="ctrl-btn">◀ −1</button>
+                <button id="f0-next" type="button" class="ctrl-btn">+1 ▶</button>
+                <button type="button" class="ctrl-btn f0-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn f0-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn f0-speed" data-speed="2">2×</button>
+              </div>
+
+              <label class="slider-field" for="f0-slider">
+                <span>Modos acumulados (1 a 25):</span>
+                <input id="f0-slider" type="range" min="1" max="25" step="1" value="11" />
+              </label>
+
+              <div class="btn-group">
+                <button type="button" class="ctrl-btn f0-jump" data-mode="1">Modo 1 (DC)</button>
+                <button type="button" class="ctrl-btn f0-jump" data-mode="7">Modo 7 (Esboço)</button>
+                <button type="button" class="ctrl-btn f0-jump active" data-mode="11">Modo 11 (Reconhecido)</button>
+                <button type="button" class="ctrl-btn f0-jump" data-mode="15">Modo 15 (Nítido)</button>
+                <button type="button" class="ctrl-btn f0-jump" data-mode="25">Modo 25 (100%)</button>
+              </div>
+            </div>
+
+            <div id="f0-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Espaço k (7×7) e par (+k, −k)</span>
+                  <span class="sub-hint">modos 1..25 em espiral radial</span>
+                </div>
+                <canvas id="cv-0f-kspace"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Onda espacial real cos(2π k·r/7 + φ)</span>
+                  <span class="sub-hint">borda fina = 16 pixels do F ideal</span>
+                </div>
+                <canvas id="cv-0f-mode"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Reconstrução parcial vs. ideal e curva de reconhecimento</span>
+                <span class="sub-hint">arraste sobre o gráfico para testar qualquer corte</span>
+              </div>
+              <canvas id="cv-0f-recon" class="interactive-scrub"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-0f-4">
+          <h3 id="h-0f-4"><span class="sub-num">4.</span> Com quantos dos 25 modos a letra F já se reconhece?</h3>
+          <p>
+            Acompanhando a reconstrução progressiva no limiar de meia-altura (<code>0,5 · I_máx</code>) e a correlação de Pearson em relação ao fantasma simulado de referência:
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Modos somados</th>
+                  <th>Último par adicionado</th>
+                  <th class="num"><code>|k|²</code></th>
+                  <th class="num">Energia acumulada</th>
+                  <th class="num">Correlação <code>r</code></th>
+                  <th class="num">Erros (de 49 px)</th>
+                  <th>Leitura visual da letra F</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>1 / 25</code> (4%)</td>
+                  <td><code>(0, 0)</code></td>
+                  <td class="num">0</td>
+                  <td class="num">18,6%</td>
+                  <td class="num">0,000</td>
+                  <td class="num">33 / 49</td>
+                  <td>Quadro completamente uniforme (média DC)</td>
+                </tr>
+                <tr>
+                  <td><code>5 / 25</code> (20%)</td>
+                  <td><code>(+1, +1)</code></td>
+                  <td class="num">2</td>
+                  <td class="num">35,4%</td>
+                  <td class="num">0,475</td>
+                  <td class="num">15 / 49</td>
+                  <td>Mancha deslocada para o canto superior esquerdo</td>
+                </tr>
+                <tr>
+                  <td><code>7 / 25</code> (28%)</td>
+                  <td><code>(0, +2)</code></td>
+                  <td class="num">4</td>
+                  <td class="num">63,8%</td>
+                  <td class="num">0,805</td>
+                  <td class="num">5 / 49</td>
+                  <td>Esboço reconhecível com vazamento entre barras (<code>mín 0,33 &lt; ar 0,48</code>)</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>11 / 25</code> (44%)</strong></td>
+                  <td><strong><code>(+1, +2)</code></strong></td>
+                  <td class="num"><strong>5</strong></td>
+                  <td class="num"><strong>67,9%</strong></td>
+                  <td class="num"><strong>0,871</strong></td>
+                  <td class="num"><strong>0 / 49</strong></td>
+                  <td><strong>Primeiro corte com 0 erros (<code>mín F 0,51 &gt; máx ar 0,49</code>): F já se reconhece claramente</strong></td>
+                </tr>
+                <tr>
+                  <td><code>12 / 25</code> (48%)</td>
+                  <td><code>(+2, −2)</code></td>
+                  <td class="num">8</td>
+                  <td class="num">68,6%</td>
+                  <td class="num">0,883</td>
+                  <td class="num">3 / 49</td>
+                  <td>Haste e duas barras bem evidentes (~metade dos modos)</td>
+                </tr>
+                <tr>
+                  <td><code>15 / 25</code> (60%)</td>
+                  <td><code>(0, +3)</code></td>
+                  <td class="num">9</td>
+                  <td class="num">92,0%</td>
+                  <td class="num">0,963</td>
+                  <td class="num">0 / 49</td>
+                  <td>F nítido e bem recortado (<code>mín F 0,53</code> vs. <code>máx ar 0,16</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>25 / 25</code> (100%)</td>
+                  <td><code>(+3, +3)</code></td>
+                  <td class="num">18</td>
+                  <td class="num">100,0%</td>
+                  <td class="num">0,999</td>
+                  <td class="num">0 / 49</td>
+                  <td>Reconstrução completa (últimos 10 modos trazem apenas 8,0% da energia)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <strong>Conclusão objetiva:</strong> após o <code>1º modo</code> temos apenas um fundo uniforme igual a <code>S(0,0)/49</code>. Cada modo seguinte agrupa <code>k</code> e <code>−k</code> pela simetria Hermitiana do objeto real para eliminar a parte imaginária e gerar um <strong>cosseno real</strong>. Na grade <code>7 × 7</code>, um esboço da letra <strong>F</strong> surge por volta do modo <code>7/25</code> (<code>28%</code>), e com <strong><code>11 a 12</code> dos <code>25</code> modos</strong> (<code>~44%–48%</code> — menos da metade do espaço <code>k</code>, já com <code>0/49</code> erros em <code>m = 11</code> e <code>r = 0,871</code>) a letra <strong>F já se reconhece</strong> sem ambiguidade; em <code>15/25</code> (<code>60%</code>), atinge nitidez excelente (<code>r = 0,963</code>).
+          </div>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -1084,12 +1283,13 @@
     <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
   </footer>
 
-  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js"></script>
-  <script src="./js/mrisim_data.js"></script>
-  <script src="./js/sec0a.js"></script>
-  <script src="./js/sec0b.js"></script>
-  <script src="./js/sec0c.js"></script>
-  <script src="./js/sec0d.js"></script>
-  <script src="./js/sec0e.js"></script>
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=0f"></script>
+  <script src="./js/mrisim_data.js?v=0f"></script>
+  <script src="./js/sec0a.js?v=0f"></script>
+  <script src="./js/sec0b.js?v=0f"></script>
+  <script src="./js/sec0c.js?v=0f"></script>
+  <script src="./js/sec0d.js?v=0f"></script>
+  <script src="./js/sec0e.js?v=0f"></script>
+  <script src="./js/sec0f.js?v=0f"></script>
 </body>
 </html>

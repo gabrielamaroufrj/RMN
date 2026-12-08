@@ -302,3 +302,53 @@
 
 ### Resposta 12 (Xamã)
 > Commit e push realizados com sucesso para o repositório `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `js/mrisim_data.js`, `js/sec0e.js` e `Lore.md` (já atualizado com esta interação). Os arquivos originais de `MRIsim/` permaneceram intactos, o diretório de trabalho ficou limpo e a atualização do GitHub Pages foi disparada na sequência.
+
+---
+
+## Interação 13 — Diagnóstico em navegador real do cache HTTP no site publicado (item 0.e)
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 13 (Usuário)
+> As animações da (0.e) não estão aparecendo no site. Utilize o navegador para entrar no site e verificar se de fato não está aparecendo e investigue as possíveis causas. Me avise quando encontrar os erros.
+
+### Resposta 13 (Xamã)
+> Realizei a inspeção ao vivo da página publicada (`gabrielamaroufrj/RMN`, âncora `#sec-0e`) em navegador real e verifiquei os registros de implantação do GitHub Actions.
+>
+> **Causa raiz identificada:**
+> - Em uma sessão limpa, todos os scripts carregavam com status HTTP 200 e a **Animação 6** inicializava normalmente sem erros de console ou 404.
+> - Como as tags de script e estilo em `index.html` ainda não usavam *query string* de versionamento (*cache-busting*) e o GitHub Pages serve arquivos estáticos com validade de cache de 10 minutos, navegadores com visita prévia reutilizavam uma cópia em cache do módulo `js/mrisim_data.js` (anterior à adição de `fast_spin_echo`) enquanto já executavam os novos `index.html` e `js/sec0e.js`.
+> - A ausência da chave esperada fazia `js/sec0e.js` retornar silenciosamente após um aviso no console, deixando os painéis em branco. Recomendei recarregamento forçado imediato (`Ctrl+Shift+R` / `Cmd+Shift+R`) ao usuário e sugeri duas correções definitivas para o próximo envio: adicionar versionamento explícito nos arquivos carregados por `index.html` e exibir um aviso visível diretamente no banner da animação quando os dados estiverem ausentes ou desatualizados.
+
+---
+
+## Interação 14 — Item (0.f), correções definitivas de cache, início pausado das animações e commit/push
+
+- **Data:** 2026-12-08
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 14 (Usuário)
+> O recarregamento forçado resolveu o problema. Podemos avanças para o (0.f). Adicione as correções definitivas e a mesagem recomendada. E faça com que as animações estejam pausadas ao iniciar o site ao invés de todas estarem rodando ao mesmo tempo. Retorne após realizar o proximo commit e push
+
+### Resposta 14 (Xamã)
+> Concluí a resposta completa do item **(0.f) — Reconstrução** na página principal, apliquei as correções definitivas contra cache obsoleto, configurei todas as animações do site para iniciarem pausadas e realizei o commit e o push para a branch `main`.
+>
+> **Arquivos atualizados ou criados no repositório `RMN/`:**
+> - `index.html`: versionamento explícito (`?v=0f`) na folha de estilo `styles.css` e em todas as tags de script; atualização dos 6 botões de reprodução anteriores para o rótulo inicial `Reproduzir`; ativação do item 0.f na barra lateral (`pronto`); adição da seção `#sec-0f` completa e do script `js/sec0f.js?v=0f`.
+> - `js/mrisim_data.js`: incorporação literal do fantasma oficial `phantom_letter_f_air.json` (em `MRIsim/MRI_sequencelab_web/`) sob a chave `letter_f_air` ($16$ pixels ativos de substância cinzenta sobre $33$ de ar em $N = 7$, $S_{\max} = 13{,}6000$).
+> - `js/sec0a.js`, `js/sec0b.js`, `js/sec0c.js`, `js/sec0d.js` e `js/sec0e.js`: adição de mensagem visível de recarregamento forçado diretamente nos banners das animações caso alguma dependência ou chave do simulador esteja ausente por cache antigo, e inicialização pausada em quadros informativos de repouso (`13,0 ms` em `0.a`, `TR 1` com $k_y = -2$ em `0.b`, eco `36,5 ms` em `0.c` e ciclo completo em `0.d` e `0.e`).
+> - `js/sec0f.js`: módulo JavaScript da **Animação 7** que executa a simulação de `letter_f_air` em `spin_echo` ($N = 7$) no motor `SeqEngine`, replica a decomposição em $(N^2 + 1)/2 = 25$ modos reais por ordem radial crescente de $|k|^2$ (idêntica ao `fourierPrep` do MRIsim), calcula correlação de Pearson e erros de limiarização passo a passo e inicia pausada no marco de reconhecimento (modo $11/25$), com parada automática ao atingir o modo $25/25$ e arraste interativo sobre a curva de reconhecimento.
+> - `resposta_0f_preview.html`: artefato autocontido de pré-visualização imediata do item 0.f.
+> - `Lore.md`: registro das interações 13 e 14.
+>
+> **Principais resultados obtidos no item (0.f) ($N = 7$, letra F em `spin_echo`):**
+> 1. **Imagem após o 1º modo:** o termo DC $(0, 0)$ não contém variação espacial e produz uma imagem completamente uniforme igual a $|S(0,0)|/49 = 7{,}7027/49 \approx 0{,}1572$ em todos os $49$ pixels (correlação $r = 0{,}000$, $33/49$ erros no limiar $50\%$, $18{,}6\%$ da energia espectral).
+> 2. **Reunião de $k$ e $-k$ em cossenos reais:** como a imagem física real satisfaz simetria Hermitiana $S(-k) = S(k)^*$ (após compensar a fase global $\varphi_0$ em $(0,0)$), as $48$ amostras não centrais organizam-se em $24$ pares conjugados, totalizando $1 + 24 = (N^2+1)/2 = 25$ modos independentes. Somar os termos opostos $+k$ e $-k$ na iDFT agrupa as exponenciais em $Z_k = S(k) + S(-k)^*$, cancelando a parte imaginária pela identidade de Euler e formando uma onda cossenoidal puramente real $(|Z_k|/N^2)\cos(2\pi(k_x x + k_y y)/N + \varphi_k)$.
+> 3. **Quantos modos reconhecem a letra F:** um esboço surge ao completar o modo $7/25$ ($28\%$, par $(0, \pm 2)$, $r = 0{,}805$, $5$ erros no limiar); com **$11$ a $12$ dos $25$ modos** ($\approx 44\%\text{–}48\%$, menos da metade do espaço $k$) a letra **F** já se reconhece claramente, atingindo $0/49$ erros de limiarização pela primeira vez exatamente no **modo $11/25$** (par $(+1, +2)$, $r = 0{,}871$, mínimo no tecido $0{,}51 >$ máximo no ar $0{,}49$, $67{,}9\%$ da energia) e contorno nítido no modo $15/25$ ($60\%$, $r = 0{,}963$, $92{,}0\%$ da energia).
+>
+> **Verificações executadas antes do envio:**
+> - Conferência de sintaxe via Node em `js/mrisim_data.js` e `js/sec0a.js` até `js/sec0f.js`, paridade JSON exata entre `letter_f_air` e `phantom_letter_f_air.json`, e validação completa de `resposta_0f_preview.html`.
+> - Inspeção em navegador real confirmando zero erros de console, ativação de `0.a` a `0.f` na barra lateral, todos os 7 botões iniciando com o rótulo `Reproduzir` sem avanço automático após espera de $1{,}5\text{ s}$, testes interativos dos marcos ($1, 7, 11, 15, 25$) e revisão visual em captura de tela após ajustes finos de margem e grade na Animação 7.
+> - Commit e push efetuados para `gabrielamaroufrj/RMN` (`main`), mantendo `MRIsim/` intacto e acompanhando o estado do GitHub Pages.
+

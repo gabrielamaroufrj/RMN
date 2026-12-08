@@ -7,8 +7,15 @@
 
   const E = window.SeqEngine;
   const D = window.MRISIM_DATA;
-  if (!E || !D) {
-    console.error("SeqEngine ou MRISIM_DATA ausente em sec0c.");
+  if (!E || !D || !D.tissues || !D.sequences || !D.sequences.spin_echo || !D.phantoms || !D.phantoms.square_air) {
+    const el = document.getElementById("c0-banner");
+    if (el) {
+      el.innerHTML =
+        '<strong>Dados do simulador desatualizados em cache:</strong> faça um recarregamento forçado (<code>Ctrl+Shift+R</code> ou <code>Cmd+Shift+R</code>) para atualizar os scripts da página.';
+      el.style.borderColor = "#c2185b";
+      el.style.background = "#fff3f6";
+    }
+    console.error("SeqEngine ou MRISIM_DATA ausente/desatualizado em sec0c.");
     return;
   }
 
@@ -194,8 +201,8 @@
 
     const state = {
       shot: 0, // TR 1: G_pe = +2 -> ky = -2
-      tRel: 0.0,
-      playing: true,
+      tRel: 36.5,
+      playing: false,
       speed: 1,
       cellMode: "phase",
       lastTs: null,
@@ -962,6 +969,7 @@
       requestAnimationFrame(tick);
     }
 
+    setPlaying(false);
     renderAll();
     requestAnimationFrame(tick);
 
