@@ -1,0 +1,20 @@
+{
+  "format": "didactic-mri-phantom/1",
+  "id": "gm_wm_half_9x9",
+  "name": { "pt": "Metade SC / Metade SB (9×9)", "en": "Half GM / Half WM (9×9)" },
+  "background": "air",
+  "grid": {
+    "N": 9,
+    "labels": [
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"],
+      ["gm", "gm", "gm", "gm", "air", "wm", "wm", "wm", "wm"]
+    ]
+  }
+}

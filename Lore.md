@@ -486,3 +486,64 @@
 >
 > Os arquivos de `MRIsim/` permaneceram intocados, a verificação em navegador headless confirmou zero erros JavaScript, enquadramento perfeito dos canvases e todos os 9 botões de animação existentes pausados na carga inicial, e todas as alterações foram enviadas com commit e push para `origin main`.
 
+---
+
+## Interação 21 — Alinhamento e plano detalhado para concluir a Seção 1 (`1.e`–`1.h`)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 21 (Usuário)
+> /plan /grill-me Vamos partir agora para as proximas questões da seção 1.
+
+### Resposta 21 (Xamã)
+> Conduzi a entrevista estruturada de projeto (`/grill-me`) apoiada por simulações prévias no `MRIsim`, definindo todas as escolhas antes de alterar o código:
+> 1. **Escopo completo:** cobrir todos os itens restantes da Seção 1 — **(1.e)**, **(1.f)**, **(1.g)** e o opcional **(1.h)**.
+> 2. **Fantoma $9 \times 9$ SC/SB:** divisão simétrica esquerda/direita (**4 col. SC | 1 col. ar | 4 col. SB**, $36$ pixels por tecido) salva no formato `didactic-mri-phantom/1`.
+> 3. **Tamanho $N$ no cérebro:** manter $N = 15$ em `(1.f)` (todos os 6 tecidos, incluindo osso cortical) e comparar o Fast Spin Echo em `(1.g)` tanto em $N = 15$ ($T_{E,\text{ef}} = 208\text{ ms}$) quanto em $N = 9$ ($\mathrm{ESP} = 28\text{ ms} \Rightarrow T_{E,\text{ef}} = 140\text{ ms}$ exatos).
+> 4. **Arquitetura híbrida:** um módulo interativo enxuto em JavaScript por item (estáticos na carga) somado a um script Python reproduzível com figuras Matplotlib e arquivos JSON de validação.
+> 5. **Fluxo final:** executar, validar em Python e no navegador headless, atualizar `Lore.md` e pausar antes de `commit`/`push` para revisão do usuário.
+
+---
+
+## Interação 22 — Implementação e verificação dos itens (1.e), (1.f), (1.g) e (1.h)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 22 (Usuário)
+> proceed
+
+### Resposta 22 (Xamã)
+> Implementei e validei integralmente em dupla precisão (`float64`) e no navegador headless os itens **(1.e)**, **(1.f)**, **(1.g)** e **(1.h)**, concluindo toda a Seção 1 do relatório (sem `commit` ou `push` automáticos, conforme solicitado).
+>
+> **Arquivos criados ou atualizados no repositório `RMN/`:**
+> - `sequences/spin_echo_ss.json`: Spin Echo estacionário com 1 repetição inicial de preparação sem aquisição (`shots` igual a `N + 1`, `adc` restrito a $n > 0$ e codificação com índice inteiro portável). Validada tanto em `mrisim` (Python) quanto em `SeqEngine` (JavaScript).
+> - `phantoms/gm_wm_half_9x9.json`: fantoma simétrico $9 \times 9$ com $36$ pixels de substância cinzenta, $9$ de ar central e $36$ de substância branca.
+> - `python/sec1_efgh.py` e saídas `python/out/verificacao_1e.json`, `verificacao_1f.json`, `verificacao_1g.json`, `verificacao_1h.json`, além das 5 figuras `fig_1e_residuo_ss.png`, `fig_1f_sc_sb_9x9.png`, `fig_1f_cerebro_n15.png`, `fig_1g_se_vs_fse.png` e `fig_1h_ruido_cnr.png`.
+> - `js/mrisim_data.js`, `js/recon_utils.js`, `js/sec1e.js`, `js/sec1f.js`, `js/sec1g.js` e `js/sec1h.js`: utilitário compartilhado espelhando `mrisim/recon.py` e os quatro painéis interativos sob demanda (`#anim-1e` a `#anim-1h`).
+> - `index.html`: ativação de `1.e`, `1.f`, `1.g` e `1.h` na barra lateral (15 itens prontos), inserção das quatro seções e atualização de cache para `?v=1h`.
+> - `resposta_1efgh_preview.html` e `walkthrough.md`: pré-visualização autocontida e registro de validação visual na pasta de artefatos.
+> - `Lore.md`: registro das interações 21 e 22.
+>
+> **Principais resultados obtidos:**
+> 1. **Item (1.e):** no quadrado $5 \times 5$ ($T_E = 32\text{ ms}$, $T_R = 200\text{ ms}$), o resíduo máximo cai de **$91{,}129\%$** ($0{,}91129$) para **$0{,}0258\%$** ($0{,}00026$) — redução de **$3537{,}4\times$** — e estabiliza exatamente em $0{,}0258\%$ para $T_R = 200, 500, 2000\text{ ms}$, comprovando que todo resíduo de $T_1$ da 1ª repetição desaparece. No cérebro ($N = 15$), o erro cai de $12{,}50\%$ para $0{,}0424\%$ em $T_1$ ($294{,}6\times$) e de $5{,}49\%$ para $0{,}0208\%$ em $T_2$ ($263{,}2\times$).
+> 2. **Item (1.f):** as médias medidas em `rec.image` no fantoma $9 \times 9$ coincidem com a fórmula exata de `(1.a)` dentro de $< 7 \times 10^{-5}$ em todos os 8 protocolos testados (chegando a $1{,}9 \times 10^{-6}$ em $T_E = 6\text{ ms}$, $\tau_{\text{Ro}} = 3\text{ ms}$). No cérebro ($N = 15$), os mapas evidenciam o parênquima e osso em DP (`26/4000`, $\text{SC} - \text{SB} = 0{,}1235$), o líquor e a lesão em $T_2$ (`140/4000` e `200/4000`, $\text{SC}/\text{SB} = 1{,}917\times$) e a inversão $\text{SB} > \text{SC}$ com gordura brilhante em $T_1$ (`22/300` e `6/315`).
+> 3. **Item (1.g):** o FSE linear acelera a aquisição em **$147{,}3\times$** para $N = 15$ ($\mathrm{ESP} = 26\text{ ms}$, $T_{E,\text{ef}} = 208\text{ ms}$, $434{,}5\text{ ms}$ contra $64{,}0\text{ s}$) e **$134{,}9\times$** para $N = 9$ ($\mathrm{ESP} = 28\text{ ms}$, $T_{E,\text{ef}} = 140\text{ ms}$ exatos, $296{,}5\text{ ms}$ contra $40{,}0\text{ s}$). Mesmo com $T_{E,\text{ef}} = 140\text{ ms}$, a imagem difere por dois mecanismos: ausência de saturação $T_1$ no disparo único (líquor sobe $+56\%$, de $0{,}577$ para $0{,}900$) e filtragem exponencial $W(k_y) = e^{-T_E(k_y)/T_2}$ que quebra a simetria hermitiana, gerando borramento em $y$ e elevando o resíduo de $0{,}019\%$ para $5{,}90\%$ ($N = 9$) e $9{,}99\%$ ($N = 15$).
+> 4. **Item (1.h):** adicionando ruído gaussiano complexo ($\sigma_k = 0{,}60$) em $T_{\text{total}} = 152\text{ s}$ ($500$ ensaios Monte Carlo no fantoma $9 \times 9$), apenas **$C_3 = |S_{\text{SC}} - S_{\text{SB}}|/\sqrt{T_R}$** prevê corretamente o ordenamento de $\text{CNR}$ obtido: Spearman **$\rho = 1{,}000$** e Pearson **$r = 0{,}9993$** (liderança de `26/4000` com $\text{CNR} = 5{,}27$, $T_1$ curto `6/315` com $4{,}47$, e $T_2$ `200/4000` em último com $2{,}24$), contra $\rho = 0{,}086$ para $C_1$ e $\rho = 0{,}543$ para $C_2$.
+>
+> A inspeção no navegador detectou inicialmente a ausência da propriedade `.N` no retorno de `renderPhantom`, corrigida em `sec1e.js` e `sec1f.js`; após recarregamento limpo, os quatro painéis renderizaram sem erros JavaScript, sem extravasamento de canvases e preservando todas as 9 animações anteriores pausadas (`"Reproduzir"`). `MRIsim/` segue intocado e o repositório aguarda autorização do usuário antes de `commit` e `push`.
+
+---
+
+## Interação 23 — Commit e push da conclusão da Seção 1 (`1.e`–`1.h`)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 23 (Usuário)
+> Faça o commit e push
+
+### Resposta 23 (Xamã)
+> Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), incluindo os arquivos portáteis `sequences/spin_echo_ss.json` e `phantoms/gm_wm_half_9x9.json`, o script `python/sec1_efgh.py` com as respectivas verificações em `python/out/` (`verificacao_1e.json` a `verificacao_1h.json` e as cinco figuras Matplotlib `fig_1e_residuo_ss.png` a `fig_1h_ruido_cnr.png`), os módulos JavaScript `js/mrisim_data.js`, `js/recon_utils.js`, `js/sec1e.js` a `js/sec1h.js`, o relatório completo em `index.html` (`?v=1h`, itens `0.a`–`0.g` e `1.a`–`1.h` ativos na barra lateral) e `Lore.md`. O diretório `MRIsim/` permaneceu intacto, a árvore de trabalho ficou limpa e a reconstrução do GitHub Pages foi disparada.
+

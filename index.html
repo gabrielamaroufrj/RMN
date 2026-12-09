@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=1d" />
+  <link rel="stylesheet" href="styles.css?v=1h" />
 </head>
 <body>
   <header class="site-header">
@@ -55,7 +55,10 @@
           <li class="nav-item active"><a href="#sec-1b"><span>1.b Curvas Mz e |M⊥|</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-1c"><span>1.c Mapas SC × SB</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-1d"><span>1.d Critérios de contraste</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>1.e – 1.h Imagens e FSE</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-1e"><span>1.e Estado estacionário</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-1f"><span>1.f Imagens SC/SB e cérebro</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-1g"><span>1.g Fast Spin Echo</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-1h"><span>1.h Ruído e CNR (opc.)</span><span class="nav-tag">pronto</span></a></li>
         </ul>
       </div>
 
@@ -2112,6 +2115,529 @@
           </div>
         </section>
       </article>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (1.e): PREPARAÇÃO ESTACIONÁRIA (N+1 SHOTS, ADC n>0)  -->
+      <!-- ========================================================= -->
+      <article id="sec-1e" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.e)</p>
+          <h2>Estado estacionário sem o artefato da 1ª repetição (<code>shots = N + 1</code>)</h2>
+          <p class="item-lead">
+            Para que todas as <code>N</code> linhas de fase compartilhadas pela imagem pertençam exatamente ao regime estacionário deduzido em <strong>(1.a)</strong> — sem a linha hiper-intensa da 1ª repetição descrita em <strong>(0.d)</strong> — acrescentamos em <a href="./sequences/spin_echo_ss.json"><code>sequences/spin_echo_ss.json</code></a> um disparo inicial de preparação sem aquisição (<code>"shots": "N + 1"</code>, <code>"if": "n &gt; 0"</code> no evento <code>adc</code> e tabela deslocada <code>pe[floor(max(0, n − 1))]</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-1e-1">
+          <h3 id="h-1e-1"><span class="sub-num">1.</span> Como o disparo inicial sem <code>adc</code> elimina a linha espúria de <code>(0.d)</code></h3>
+          <p>
+            No arquivo padrão <code>spin_echo.json</code>, o primeiro disparo (<code>n = 0</code>) parte do equilíbrio térmico <code>M_z = M₀</code>, enquanto os seguintes (<code>n ≥ 1</code>) partem de <code>M_z(T_R⁻) &lt; M₀</code>. Esse degrau de amplitude em uma única linha <code>k_y</code> viola a simetria hermitiana <code>S(−k) = S(k)*</code> e espalha uma onda senoidal espúria por toda a direção <code>y</code>. Ao executar o par <code>90°/180°</code> + <em>spoiler</em> em <code>n = 0</code> mantendo o conversor <code>adc</code> desligado, todas as <code>N</code> linhas efetivamente amostradas (<code>n = 1…N</code>) veem o <strong>mesmo <code>M_z(T_R⁻)</code></strong> desde <code>k_y = +(N−1)/2</code> até <code>−(N−1)/2</code>.
+          </p>
+
+          <div id="anim-1e" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Comparador 1.e · Spin Echo Original (<code>N</code> shots) vs. Estacionário (<code>N + 1</code> shots)</h4>
+                <p class="lab-sub">À esquerda, a sequência original com artefato horizontal; à direita, <code>spin_echo_ss.json</code> com queda do resíduo em até 3537×.</p>
+              </div>
+              <span id="e1-readout" class="time-readout">N = 5 · TE = 32 ms · TR = 200 ms</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group" aria-label="Fantoma">
+                <button type="button" class="ctrl-btn e1-phantom active" data-phantom="square5">Quadrado 5×5 (0.d)</button>
+                <button type="button" class="ctrl-btn e1-phantom" data-phantom="brain15">Cérebro 15×15</button>
+              </div>
+
+              <div class="btn-group" aria-label="Presets de TR">
+                <button type="button" class="ctrl-btn e1-tr active" data-tr="200">TR = 200 ms</button>
+                <button type="button" class="ctrl-btn e1-tr" data-tr="500">TR = 500 ms</button>
+                <button type="button" class="ctrl-btn e1-tr" data-tr="2000">TR = 2000 ms</button>
+              </div>
+
+              <label class="slider-field" for="e1-tr-slider">
+                <span>T_R:</span>
+                <input id="e1-tr-slider" type="range" min="100" max="4000" step="50" value="200" />
+              </label>
+
+              <div class="btn-group" aria-label="Ganho do mapa de resíduo">
+                <button type="button" class="ctrl-btn e1-gain active" data-gain="1">Resíduo ×1</button>
+                <button type="button" class="ctrl-btn e1-gain" data-gain="20">×20</button>
+                <button type="button" class="ctrl-btn e1-gain" data-gain="200">×200</button>
+              </div>
+            </div>
+
+            <div id="e1-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <canvas id="cv-1e-orig"></canvas>
+              </div>
+              <div class="canvas-box">
+                <canvas id="cv-1e-ss"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1e-2">
+          <h3 id="h-1e-2"><span class="sub-num">2.</span> Queda quantitativa do resíduo em dupla precisão (<code>float64</code>)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fantoma / Protocolo</th>
+                  <th class="num"><code>máx |res|</code> Original (<code>N</code> shots)</th>
+                  <th class="num"><code>máx |res|</code> Estacionário (<code>N+1</code> shots)</th>
+                  <th class="num"><code>RMS</code> Orig. → Estac.</th>
+                  <th class="num">Fator de redução</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-highlight">
+                  <td><strong>Quadrado 5×5 (<code>TE=32, TR=200 ms</code>)</strong></td>
+                  <td class="num"><code>91,129%</code> (<code>0,91129</code>)</td>
+                  <td class="num"><strong><code>0,0258%</code> (<code>0,00026</code>)</strong></td>
+                  <td class="num"><code>40,33% → 0,016%</code></td>
+                  <td class="num"><strong><code>3537,4×</code></strong></td>
+                </tr>
+                <tr>
+                  <td>Quadrado 5×5 (<code>TE=32, TR=500 ms</code>)</td>
+                  <td class="num"><code>32,494%</code></td>
+                  <td class="num"><code>0,0258%</code></td>
+                  <td class="num"><code>14,37% → 0,016%</code></td>
+                  <td class="num"><code>1261,3×</code></td>
+                </tr>
+                <tr>
+                  <td>Quadrado 5×5 (<code>TE=32, TR=2000 ms</code>)</td>
+                  <td class="num"><code>4,200%</code></td>
+                  <td class="num"><code>0,0258%</code></td>
+                  <td class="num"><code>1,85% → 0,016%</code></td>
+                  <td class="num"><code>163,0×</code></td>
+                </tr>
+                <tr>
+                  <td>Cérebro 15×15 (<code>T₁: 22/500 ms</code>)</td>
+                  <td class="num"><code>12,500%</code></td>
+                  <td class="num"><code>0,0424%</code></td>
+                  <td class="num"><code>4,39% → 0,012%</code></td>
+                  <td class="num"><code>294,6×</code></td>
+                </tr>
+                <tr>
+                  <td>Cérebro 15×15 (<code>T₂: 140/4000 ms</code>)</td>
+                  <td class="num"><code>5,485%</code></td>
+                  <td class="num"><code>0,0208%</code></td>
+                  <td class="num"><code>2,48% → 0,008%</code></td>
+                  <td class="num"><code>263,2×</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Observe que no quadrado 5×5 o resíduo final cai ao <strong>valor idêntico <code>0,0258%</code></strong> independentemente de <code>TR = 200, 500</code> ou <code>2000 ms</code>: toda dependência em <code>T₁</code> desapareceu e o resíduo desprezível remanescente decorre exclusivamente do decaimento <code>T₂</code> ao longo dos <code>12 ms</code> da janela de leitura. Figura Python: <a href="./python/out/fig_1e_residuo_ss.png" target="_blank" rel="noopener"><code>python/out/fig_1e_residuo_ss.png</code></a> (script <a href="./python/sec1_efgh.py"><code>python/sec1_efgh.py</code></a>).
+          </p>
+        </section>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (1.f): FANTOMA 9x9 SC/SB E CÉREBRO N=15             -->
+      <!-- ========================================================= -->
+      <article id="sec-1f" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.f)</p>
+          <h2>Imagens com Spin Echo estacionário: fantoma 9×9 (SC/SB) e Cérebro (<code>N = 15</code>)</h2>
+          <p class="item-lead">
+            Construímos o fantoma simétrico <a href="./phantoms/gm_wm_half_9x9.json"><code>phantoms/gm_wm_half_9x9.json</code></a> (<strong>4 col. SC | 1 col. ar | 4 col. SB</strong>, 36 pixels por tecido) e adquirimos imagens em regime estacionário (<strong>1.e</strong>) nas três ponderações de <strong>(0.g)</strong> e nos ótimos de <strong>(1.d)</strong>, confrontando <code>rec.image</code> com a fórmula de <strong>(1.a)</strong> e analisando o cérebro (<code>N = 15</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-1f-1">
+          <h3 id="h-1f-1"><span class="sub-num">1.</span> Galeria interativa de <code>rec.image</code>: 9×9 SC/SB vs. Cérebro (<code>N = 15</code>)</h3>
+          <div id="anim-1f" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Galeria 1.f · Comparação nas ponderações de 0.g e ótimos de 1.d (spin_echo_ss)</h4>
+                <p class="lab-sub">Médias reais de <code>rec.image</code> sobre as regiões SC/SB vs. fórmula analítica de 1.a, junto aos mapas do cérebro.</p>
+              </div>
+              <span id="f1-readout" class="time-readout">TE = 26 ms · TR = 4000 ms</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group" aria-label="Protocolos 0.g e 1.d">
+                <button type="button" class="ctrl-btn f1-proto" data-proto="0g_dp">0.g DP (22/4s)</button>
+                <button type="button" class="ctrl-btn f1-proto" data-proto="0g_t2">0.g T₂ (140/4s)</button>
+                <button type="button" class="ctrl-btn f1-proto" data-proto="0g_t1">0.g T₁ (22/500)</button>
+                <button type="button" class="ctrl-btn f1-proto" data-proto="1d_c1_t2">1.d C₁ T₂ (200/4s)</button>
+                <button type="button" class="ctrl-btn f1-proto active" data-proto="1d_c2c3_dp">1.d C₂/C₃ DP (26/4s)</button>
+                <button type="button" class="ctrl-btn f1-proto" data-proto="1d_c3_t1">1.d C₃ T₁ (22/300)</button>
+                <button type="button" class="ctrl-btn f1-proto" data-proto="1d_c2_t1">1.d C₂ T₁ (22/450)</button>
+                <button type="button" class="ctrl-btn f1-proto" data-proto="1d_c3_t1_short">1.d C₃ T₁ (6/315)</button>
+              </div>
+
+              <div class="btn-group" aria-label="Ganho do mapa de resíduo">
+                <button type="button" class="ctrl-btn f1-gain" data-gain="1">Resíduo ×1</button>
+                <button type="button" class="ctrl-btn f1-gain active" data-gain="50">×50</button>
+                <button type="button" class="ctrl-btn f1-gain" data-gain="500">×500</button>
+              </div>
+            </div>
+
+            <div id="f1-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <canvas id="cv-1f-half"></canvas>
+              </div>
+              <div class="canvas-box">
+                <canvas id="cv-1f-brain"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="cv-1f-bars"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1f-2">
+          <h3 id="h-1f-2"><span class="sub-num">2.</span> Medidas em <code>9×9</code> contra a fórmula de <code>(1.a)</code> e análise do Cérebro (<code>N = 15</code>)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Protocolo (<code>TE/TR</code>)</th>
+                  <th class="num"><code>rec.image</code> SC vs. (1.a)</th>
+                  <th class="num"><code>rec.image</code> SB vs. (1.a)</th>
+                  <th class="num"><code>máx |res|</code> (<code>9×9</code> / Cér.)</th>
+                  <th>Tecidos distinguidos no Cérebro (<code>N = 15</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong><code>0.g · DP</code> (22/4000)</strong></td>
+                  <td class="num"><code>0,65020</code> (Δ=<code>3,9e-5</code>)</td>
+                  <td class="num"><code>0,52684</code> (Δ=<code>7,0e-5</code>)</td>
+                  <td class="num"><code>6,7e-4</code> / <code>6,8e-4</code></td>
+                  <td>Separa bem parênquima (<code>SC 0,650 &gt; SB 0,527</code>) do osso (<code>0</code>); líquor (<code>0,623</code>) quase empata com SC e lesão (<code>0,749</code>) encosta na gordura (<code>0,760</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong><code>0.g · T₂</code> (140/4000)</strong></td>
+                  <td class="num"><code>0,19889</code> (Δ=<code>1,5e-5</code>)</td>
+                  <td class="num"><code>0,12037</code> (Δ=<code>1,3e-5</code>)</td>
+                  <td class="num"><code>5,8e-4</code> / <code>2,1e-4</code></td>
+                  <td>Líquor explode (<code>0,577</code>), destacando lesão (<code>0,413</code>), gordura (<code>0,307</code>), SC (<code>0,199</code>), SB (<code>0,120</code>, razão <code>1,65×</code>) e osso nulo.</td>
+                </tr>
+                <tr>
+                  <td><strong><code>0.g · T₁</code> (22/500)</strong></td>
+                  <td class="num"><code>0,20992</code> (Δ=<code>8,1e-6</code>)</td>
+                  <td class="num"><code>0,22879</code> (Δ=<code>3,4e-5</code>)</td>
+                  <td class="num"><code>7,4e-4</code> / <code>4,2e-4</code></td>
+                  <td>Inverte contraste: gordura muito brilhante (<code>0,544</code>), líquor bem escuro (<code>0,111</code>), <strong>SB &gt; SC</strong> (<code>0,229 vs 0,210</code>), mas lesão (<code>0,220</code>) quase se confunde com o córtex.</td>
+                </tr>
+                <tr>
+                  <td><strong><code>1.d · C₁</code> (200/4000)</strong></td>
+                  <td class="num"><code>0,10889</code> (Δ=<code>9,1e-6</code>)</td>
+                  <td class="num"><code>0,05682</code> (Δ=<code>5,6e-6</code>)</td>
+                  <td class="num"><code>5,4e-4</code> / <code>1,4e-4</code></td>
+                  <td>Máxima razão relativa <code>SC/SB = 1,917×</code> e altíssimo contraste líquido (<code>0,555</code> vs <code>0,109</code>), mas parênquima muito atenuado (<code>0,057</code> na SB).</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>1.d · C₂/C₃ DP</code> (26/4000)</strong></td>
+                  <td class="num"><code>0,62461</code> (Δ=<code>3,8e-5</code>)</td>
+                  <td class="num"><code>0,50112</code> (Δ=<code>6,6e-5</code>)</td>
+                  <td class="num"><code>6,7e-4</code> / <code>6,7e-4</code></td>
+                  <td>Maior diferença absoluta <code>SC − SB = +0,1235 M₀</code>, preservando sinal alto em todos os tecidos moles (<code>SC 0,625 &gt; Líq 0,621 &gt; SB 0,501</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong><code>1.d · C₃ T₁</code> (22/300)</strong></td>
+                  <td class="num"><code>0,13137</code> (Δ=<code>4,7e-6</code>)</td>
+                  <td class="num"><code>0,14841</code> (Δ=<code>2,2e-5</code>)</td>
+                  <td class="num"><code>7,3e-4</code> / <code>3,8e-4</code></td>
+                  <td>Supressão extrema do líquor (<code>0,066</code>), gordura isolada (<code>0,395</code>) e pico de eficiência temporal <code>T₁</code> em <code>TE ≥ 22</code> para <strong>SB &gt; SC</strong>.</td>
+                </tr>
+                <tr>
+                  <td><strong><code>1.d · C₃ T₁ TE=6</code> (6/315)</strong></td>
+                  <td class="num"><code>0,16935</code> (Δ=<code>3,4e-7</code>)</td>
+                  <td class="num"><code>0,19794</code> (Δ=<code>1,9e-6</code>)</td>
+                  <td class="num"><code>4,5e-5</code> / <code>2,6e-5</code></td>
+                  <td>Leitura rápida (<code>3 ms</code>) e <code>TE = 6 ms</code> quase dobram <code>SB − SC</code> pró-T₁ (<code>0,198 vs 0,169</code>), mantendo líquor escuro (<code>0,074</code>) e gordura destacada (<code>0,478</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <p style="margin: 0;"><strong>O que o resíduo mostra após 1.e?</strong> Sem artefato de 1ª repetição, <code>máx |res| ≤ 7,4 × 10⁻⁴</code> em todos os 8 protocolos — concentrado apenas nas bordas verticais (direção de leitura <code>kₓ</code>) devido à ponderação exponencial <code>e^(−t/T₂)</code> durante a janela <code>tauRo</code> (que cai de <code>12 ms</code> para <code>3 ms</code> no caso <code>TE = 6 ms</code>, derrubando o resíduo mais <code>15×</code> para <code>2,6 × 10⁻⁵</code>).</p>
+          </div>
+          <p style="margin-top: 12px;">
+            Figuras Matplotlib: <a href="./python/out/fig_1f_sc_sb_9x9.png" target="_blank" rel="noopener"><code>python/out/fig_1f_sc_sb_9x9.png</code></a> e <a href="./python/out/fig_1f_cerebro_n15.png" target="_blank" rel="noopener"><code>python/out/fig_1f_cerebro_n15.png</code></a> (dados em <a href="./python/out/verificacao_1f.json"><code>python/out/verificacao_1f.json</code></a>).
+          </p>
+        </section>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (1.g): FAST SPIN ECHO (T2) VS SPIN ECHO (T2)        -->
+      <!-- ========================================================= -->
+      <article id="sec-1g" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.g)</p>
+          <h2>Fast Spin Echo (<code>T₂</code>) vs. Spin Echo (<code>T₂</code>): <code>T_E</code> efetivo, borramento e velocidade</h2>
+          <p class="item-lead">
+            Refazemos a ponderação <code>T₂</code> com <a href="./MRIsim/MRI_sequencelab_py/sequences/fast_spin_echo.json"><code>fast_spin_echo.json</code></a> na ordem <code>linear</code> (<code>T_E,ef = ESP · (N + 1)/2</code>) em dois regimes complementares: <strong><code>N = 15</code></strong> (cérebro completo com osso, <code>ESP = 26 ms → T_E,ef = 208 ms</code> vs. SE <code>200/140 ms</code>) e <strong><code>N = 9</code></strong> (casamento exato <code>ESP = 28 ms → T_E,ef = 140 ms</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-1g-1">
+          <h3 id="h-1g-1"><span class="sub-num">1.</span> Comparador interativo Spin Echo vs. FSE (ordem de <code>k_y</code>, filtro <code>W(k_y)</code> e perfil em <code>y</code>)</h3>
+          <div id="anim-1g" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Comparador 1.g · Spin Echo estacionário (<code>T₂</code>) × Fast Spin Echo (<code>1 disparo CPMG</code>)</h4>
+                <p class="lab-sub">Veja o decaimento distinto por linha <code>k_y</code> virar um filtro espacial <code>W(k_y)</code> e alterne entre ordem <code>linear</code>, <code>centric</code> e <code>centerLast</code>.</p>
+              </div>
+              <span id="g1-readout" class="time-readout">N = 15 · ESP = 26 ms · TE_ef = 208 ms · 147,3× mais rápido</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group" aria-label="Matriz N">
+                <button type="button" class="ctrl-btn g1-n active" data-n="15">N = 15 (TE_ef = 208 ms)</button>
+                <button type="button" class="ctrl-btn g1-n" data-n="9">N = 9 (ESP=28 → TE_ef=140 ms exato)</button>
+              </div>
+
+              <div class="btn-group" aria-label="TE de referência no Spin Echo">
+                <button type="button" class="ctrl-btn g1-sete active" data-sete="200">SE TE = 200 ms</button>
+                <button type="button" class="ctrl-btn g1-sete" data-sete="140">SE TE = 140 ms</button>
+              </div>
+
+              <div class="btn-group" aria-label="Ordem k_y do FSE">
+                <button type="button" class="ctrl-btn g1-order active" data-order="linear">Linear</button>
+                <button type="button" class="ctrl-btn g1-order" data-order="centric">Centric (borramento)</button>
+                <button type="button" class="ctrl-btn g1-order" data-order="centerLast">Center-last (ringing)</button>
+              </div>
+
+              <label class="slider-field" for="g1-esp">
+                <span>ESP:</span>
+                <input id="g1-esp" type="range" min="26" max="60" step="2" value="26" />
+              </label>
+
+              <div class="btn-group" aria-label="Ganho resíduo FSE">
+                <button type="button" class="ctrl-btn g1-gain active" data-gain="1">Resíduo ×1</button>
+                <button type="button" class="ctrl-btn g1-gain" data-gain="5">×5</button>
+              </div>
+            </div>
+
+            <div id="g1-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <canvas id="cv-1g-imgs"></canvas>
+              </div>
+              <div class="canvas-box">
+                <canvas id="cv-1g-filter"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="cv-1g-profile"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1g-2">
+          <h3 id="h-1g-2"><span class="sub-num">2.</span> O contraste é o mesmo? O que muda, por quê e ganho de tempo</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cenário no Cérebro</th>
+                  <th class="num">Tempo de aquisição</th>
+                  <th class="num">Líquor (<code>T₁=4500, T₂=2000</code>)</th>
+                  <th class="num">Lesão / Gordura / SC / SB</th>
+                  <th class="num">Razão <code>SC/SB</code></th>
+                  <th class="num"><code>máx |res|</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>N = 15</code> · SE (<code>TE=200, TR=4000</code>)</td>
+                  <td class="num"><code>64,00 s</code> (16 shots)</td>
+                  <td class="num"><code>0,5551</code></td>
+                  <td class="num"><code>0,305 / 0,193 / 0,109 / 0,057</code></td>
+                  <td class="num"><code>1,917×</code></td>
+                  <td class="num"><code>0,014%</code></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>N = 15</code> · FSE linear (<code>ESP=26, TE_ef=208</code>)</strong></td>
+                  <td class="num"><strong><code>434,5 ms</code> (<code>147,3×</code>)</strong></td>
+                  <td class="num"><strong><code>0,8632</code> (+55%)</strong></td>
+                  <td class="num"><code>0,305 / 0,252 / 0,134 / 0,053</code></td>
+                  <td class="num"><code>2,521×</code></td>
+                  <td class="num"><strong><code>9,99%</code></strong></td>
+                </tr>
+                <tr>
+                  <td><code>N = 9</code> · SE (<code>TE=140, TR=4000</code>)</td>
+                  <td class="num"><code>40,00 s</code> (10 shots)</td>
+                  <td class="num"><code>0,5772</code></td>
+                  <td class="num"><code>0,413 / 0,307 / 0,199 / 0,120</code></td>
+                  <td class="num"><code>1,653×</code></td>
+                  <td class="num"><code>0,019%</code></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>N = 9</code> · FSE linear (<code>ESP=28, TE_ef=140</code>)</strong></td>
+                  <td class="num"><strong><code>296,5 ms</code> (<code>134,9×</code>)</strong></td>
+                  <td class="num"><strong><code>0,8997</code> (+56%)</strong></td>
+                  <td class="num"><code>0,411 / 0,312 / 0,227 / 0,123</code></td>
+                  <td class="num"><code>1,845×</code></td>
+                  <td class="num"><strong><code>5,90%</code></strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <ul class="key-points" style="margin-bottom: 0;">
+              <li><strong>Qualitativamente parecido, mas não idêntico:</strong> os tecidos mantêm a hierarquia clássica de <code>T₂</code> (líquor &gt; lesão &gt; gordura &gt; SC &gt; SB &gt; osso), porém há duas diferenças físicas fundamentais — visíveis inclusive em <code>N = 9</code> com <code>T_E,ef = 140 ms</code> exatos.</li>
+              <li><strong>1. Ausência de saturação <code>T₁</code> no FSE de 1 disparo (<code>shots = 1</code>):</strong> como todas as linhas são lidas após um único <code>90°</code> partindo de <code>M_z = M₀</code> (em vez de <code>M_z(4000⁻)</code>), o líquor (<code>T₁ = 4500 ms</code>) não sofre a atenuação <code>f₁ = 0,589</code> do Spin Echo e salta de <code>0,577</code> para <strong><code>0,900</code> (+56%)</strong>!</li>
+              <li><strong>2. Modulação exponencial <code>W(k_y) = e^(−T_E(k_y)/T₂)</code> e borramento em <code>y</code>:</strong> na ordem <code>linear</code>, os primeiros ecos (baixas e médias negativas) têm sinal maior e os finais (altas positivas) decaem muito mais rápido em SC/SB (<code>T₂ = 100/80 ms</code>) do que no líquor (<code>2000 ms</code>). Isso quebra <code>S(−k) = S(k)*</code>, espalha energia entre linhas adjacentes (convolução pela PSF em <code>y</code>, elevando <code>máx |res|</code> de <code>0,01%</code> para <code>5,9%–10,0%</code> e inflando o sinal aparente de SC/bordas sobre SB e osso). Em <code>centric</code> (<code>TE_ef = 26 ms</code>) a imagem vira quase DP com forte borramento pasa-baixa (resíduo <code>46,7%</code>); em <code>centerLast</code> (<code>TE_ef = 390 ms</code>) ocorre realce de bordas e <em>ringing</em> (resíduo <code>26,4%</code>).</li>
+              <li><strong>Tempo de aquisição:</strong> reduzido em <strong><code>147,3×</code></strong> em <code>N = 15</code> (de <code>64,00 s</code> para <code>434,5 ms</code>) e <strong><code>134,9×</code></strong> em <code>N = 9</code> (de <code>40,00 s</code> para <code>296,5 ms</code>).</li>
+            </ul>
+          </div>
+          <p style="margin-top: 12px;">
+            Figura Python/Matplotlib: <a href="./python/out/fig_1g_se_vs_fse.png" target="_blank" rel="noopener"><code>python/out/fig_1g_se_vs_fse.png</code></a> (dados completos em <a href="./python/out/verificacao_1g.json"><code>python/out/verificacao_1g.json</code></a>).
+          </p>
+        </section>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (1.h): RUÍDO NO ESPAÇO K E CNR A TEMPO FIXO (OPC.)   -->
+      <!-- ========================================================= -->
+      <article id="sec-1h" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.h) [Opcional]</p>
+          <h2>Ruído complexo no espaço <code>k</code> e validação empírica dos critérios de <code>(1.d)</code></h2>
+          <p class="item-lead">
+            Somando a cada amostra de espaço <code>k</code> do fantoma <code>9×9</code> SC/SB um ruído gaussiano complexo circular de desvio-padrão <code>σ_k</code> e tirando a média de <code>N_méd = ⌊(T_total − TR)/(N·TR)⌋</code> aquisições em regime estacionário dentro de um tempo total fixo (<code>T_total = 152 s</code>), testamos qual métrica de <strong>(1.d)</strong> — <code>C₁</code>, <code>C₂</code> ou <code>C₃ = |S_SC − S_SB| / √TR</code> — prevê corretamente o contraste-ruído real medido na imagem reconstruída.
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-1h-1">
+          <h3 id="h-1h-1"><span class="sub-num">1.</span> Definição de <code>CNR</code> na imagem e laboratório interativo com ruído ao vivo</h3>
+          <div class="equation-box">
+            CNR = |μ_SC − μ_SB| / √(½ (s²_SC + s²_SB)) &nbsp;|&nbsp; Teoria: σ_px = σ_k / (√(2 N_méd) · N) &nbsp;⇒&nbsp; CNR_teórico ∝ |S_SC − S_SB| / √TR = C₃
+          </div>
+          <div id="anim-1h" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Experimento 1.h · Fantoma <code>9×9</code> com ruído complexo <code>CN(0, σ_k²)</code> em tempo fixo</h4>
+                <p class="lab-sub">Compare um sorteio único ao vivo ou rode a média de 100 realizações Monte Carlo nos 6 protocolos.</p>
+              </div>
+              <span id="h1-readout" class="time-readout">σ_k = 0.60 · T_total = 152 s</span>
+            </div>
+
+            <div class="controls-bar">
+              <label class="slider-field" for="h1-sigma">
+                <span>σ_k:</span>
+                <input id="h1-sigma" type="range" min="0.10" max="1.20" step="0.05" value="0.60" />
+              </label>
+
+              <label class="slider-field" for="h1-ttotal">
+                <span>T_total (s):</span>
+                <input id="h1-ttotal" type="range" min="40" max="240" step="4" value="152" />
+              </label>
+
+              <button id="h1-redraw" type="button" class="ctrl-btn">Novo sorteio de ruído</button>
+              <button id="h1-mc" type="button" class="ctrl-btn primary">Rodar Monte Carlo (100×)</button>
+            </div>
+
+            <div id="h1-banner" class="stage-banner"></div>
+
+            <div class="canvas-box">
+              <canvas id="cv-1h-imgs"></canvas>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="cv-1h-corr"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1h-2">
+          <h3 id="h-1h-2"><span class="sub-num">2.</span> Veredito Monte Carlo (<code>500</code> ensaios em Python, <code>T_total = 152 s</code>, <code>σ_k = 0,60</code>)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Protocolo (<code>TE/TR ms</code>)</th>
+                  <th class="num"><code>N_méd</code> (<code>T_usado</code>)</th>
+                  <th class="num"><code>C₁</code></th>
+                  <th class="num"><code>C₂</code> (<code>M₀</code>)</th>
+                  <th class="num"><code>C₃</code> (<code>M₀/√s</code>)</th>
+                  <th class="num"><code>CNR_teor</code></th>
+                  <th class="num"><code>CNR_MC</code> (média ± σ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-highlight">
+                  <td><strong>DP ótimo <code>C₂/C₃</code> (26/4000)</strong></td>
+                  <td class="num"><code>4</code> (148 s)</td>
+                  <td class="num">1,246×</td>
+                  <td class="num">0,1235</td>
+                  <td class="num"><strong><code>0,0617</code> (1º)</strong></td>
+                  <td class="num">5,24</td>
+                  <td class="num"><strong><code>5,27 ± 0,51</code> (1º)</strong></td>
+                </tr>
+                <tr>
+                  <td>DP longo (26/8000)</td>
+                  <td class="num"><code>2</code> (152 s)</td>
+                  <td class="num">1,293×</td>
+                  <td class="num"><strong>0,1482</strong></td>
+                  <td class="num"><code>0,0524</code> (2º)</td>
+                  <td class="num">4,45</td>
+                  <td class="num"><code>4,48 ± 0,43</code> (2º)</td>
+                </tr>
+                <tr>
+                  <td>T₁ <code>T_E</code> curto <code>C₃</code> (6/315)</td>
+                  <td class="num"><code>53</code> (150,6 s)</td>
+                  <td class="num">1,169×</td>
+                  <td class="num">0,0286</td>
+                  <td class="num"><code>0,0509</code> (3º)</td>
+                  <td class="num">4,41</td>
+                  <td class="num"><code>4,47 ± 0,45</code> (3º)</td>
+                </tr>
+                <tr>
+                  <td>T₁ página <code>C₃</code> (22/300)</td>
+                  <td class="num"><code>56</code> (151,5 s)</td>
+                  <td class="num">1,130×</td>
+                  <td class="num">0,0170</td>
+                  <td class="num"><code>0,0311</code> (4º)</td>
+                  <td class="num">2,70</td>
+                  <td class="num"><code>2,73 ± 0,37</code> (4º)</td>
+                </tr>
+                <tr>
+                  <td>T₁ página <code>C₂</code> (22/450)</td>
+                  <td class="num"><code>37</code> (150,3 s)</td>
+                  <td class="num">1,099×</td>
+                  <td class="num">0,0190</td>
+                  <td class="num"><code>0,0284</code> (5º)</td>
+                  <td class="num">2,46</td>
+                  <td class="num"><code>2,49 ± 0,35</code> (5º)</td>
+                </tr>
+                <tr>
+                  <td>T₂ ótimo <code>C₁</code> (200/4000)</td>
+                  <td class="num"><code>4</code> (148 s)</td>
+                  <td class="num"><strong>1,917×</strong></td>
+                  <td class="num">0,0521</td>
+                  <td class="num"><code>0,0260</code> (6º)</td>
+                  <td class="num">2,21</td>
+                  <td class="num"><code>2,24 ± 0,31</code> (6º)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <ul class="key-points" style="margin-bottom: 0;">
+              <li><strong>Somente <code>C₃ = |S_SC − S_SB| / √TR</code> acerta a ordem completa:</strong> correlação de Spearman <strong><code>ρ = 1,000</code></strong> (e Pearson <strong><code>r = 0,9993</code></strong>) contra o <code>CNR</code> empírico, enquanto <code>C₁</code> falha completamente (<code>ρ = 0,086, r = −0,347</code> — seu “ótimo” <code>200/4000</code> fica em <strong>último lugar</strong>!) e <code>C₂</code> erra três inversões (<code>ρ = 0,543, r = 0,686</code> — põe <code>26/8000</code> na frente de <code>26/4000</code> e <code>22/450</code> na frente de <code>22/300</code>, além de subestimar o <code>T₁</code> curto <code>6/315</code>).</li>
+              <li>Figura Python/Matplotlib: <a href="./python/out/fig_1h_ruido_cnr.png" target="_blank" rel="noopener"><code>python/out/fig_1h_ruido_cnr.png</code></a> (dados completos em <a href="./python/out/verificacao_1h.json"><code>python/out/verificacao_1h.json</code></a>).</li>
+            </ul>
+          </div>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -2120,17 +2646,22 @@
     <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
   </footer>
 
-  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=1d"></script>
-  <script src="./js/mrisim_data.js?v=1d"></script>
-  <script src="./js/sec0a.js?v=1d"></script>
-  <script src="./js/sec0b.js?v=1d"></script>
-  <script src="./js/sec0c.js?v=1d"></script>
-  <script src="./js/sec0d.js?v=1d"></script>
-  <script src="./js/sec0e.js?v=1d"></script>
-  <script src="./js/sec0f.js?v=1d"></script>
-  <script src="./js/sec0g.js?v=1d"></script>
-  <script src="./js/sec1b.js?v=1d"></script>
-  <script src="./js/sec1c.js?v=1d"></script>
-  <script src="./js/sec1d.js?v=1d"></script>
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=1h"></script>
+  <script src="./js/mrisim_data.js?v=1h"></script>
+  <script src="./js/recon_utils.js?v=1h"></script>
+  <script src="./js/sec0a.js?v=1h"></script>
+  <script src="./js/sec0b.js?v=1h"></script>
+  <script src="./js/sec0c.js?v=1h"></script>
+  <script src="./js/sec0d.js?v=1h"></script>
+  <script src="./js/sec0e.js?v=1h"></script>
+  <script src="./js/sec0f.js?v=1h"></script>
+  <script src="./js/sec0g.js?v=1h"></script>
+  <script src="./js/sec1b.js?v=1h"></script>
+  <script src="./js/sec1c.js?v=1h"></script>
+  <script src="./js/sec1d.js?v=1h"></script>
+  <script src="./js/sec1e.js?v=1h"></script>
+  <script src="./js/sec1f.js?v=1h"></script>
+  <script src="./js/sec1g.js?v=1h"></script>
+  <script src="./js/sec1h.js?v=1h"></script>
 </body>
 </html>
