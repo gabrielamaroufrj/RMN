@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=0g" />
+  <link rel="stylesheet" href="styles.css?v=1c" />
 </head>
 <body>
   <header class="site-header">
@@ -51,7 +51,10 @@
       <div class="nav-group">
         <div class="nav-group-label">1. Contraste SC × SB</div>
         <ul class="nav-list">
-          <li class="nav-item pending"><span class="nav-row"><span>1.a – 1.h Análise e otimização</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-1a"><span>1.a Fórmula Spin Echo</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-1b"><span>1.b Curvas Mz e |M⊥|</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-1c"><span>1.c Mapas SC × SB</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item pending"><span class="nav-row"><span>1.d – 1.h Critérios e imagens</span><span class="nav-tag">em breve</span></span></li>
         </ul>
       </div>
 
@@ -1470,6 +1473,402 @@
           </div>
         </section>
       </article>
+
+      <div class="sec-divider" aria-label="Início da Seção 1">Seção 1 · Contraste entre Substâncias Cinzenta e Branca</div>
+
+      <!-- ===============================================================
+           ITEM (1.a)
+           =============================================================== -->
+      <article id="sec-1a" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.a)</p>
+          <h2>Sinal do Spin Echo repetido no estado estacionário e validação no MRIsim</h2>
+          <p class="item-lead">
+            Dedução analítica de <code>M_z(T_R⁻)</code> e <code>S</code> a partir da 2ª repetição, justificativa de por que o estado estacionário é atingido imediatamente, redução ao limite didático e verificação em precisão de máquina (<code>float64</code>) contra o pacote oficial <a href="./MRIsim/MRI_sequencelab_py/README.md">MRI_sequencelab_py</a>.
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-1a-1">
+          <h3 id="h-1a-1"><span class="sub-num">1.</span> Dedução de M_z(T_R⁻) e S a partir da 2ª repetição</h3>
+          <p>
+            Considere um pixel de parâmetros <code>(M₀, T₁, T₂)</code> em uma sequência Spin Echo de período <code>T_R</code>, com pulso de <code>90°</code> em <code>t = 0</code>, pulso de refocalização <code>180°</code> em <code>t = T_E/2</code>, eco em <code>t = T_E</code> e <em>spoiler</em> ideal ao fim de <code>T_R</code>:
+          </p>
+          <ul class="key-points">
+            <li><strong>Logo após o pulso de <code>90°</code> (<code>t = 0⁺</code>):</strong> toda a magnetização longitudinal prévia <code>M_z(T_R⁻)</code> é tombada ao plano transversal, zerando o eixo longitudinal: <code>M_z(0⁺) = 0</code> e <code>|M⊥(0⁺)| = M_z(T_R⁻)</code>.</li>
+            <li><strong>Recuperação longitudinal entre <code>0</code> e <code>T_E/2</code>:</strong> evoluindo a partir de <code>M_z(0⁺) = 0</code> pela equação de Bloch <code>M_z(t) = M₀(1 − e^(−t/T₁))</code>, imediatamente antes do <code>180°</code> temos <code>M_z(T_E/2⁻) = M₀[ 1 − e^(−T_E/(2T₁)) ]</code>.</li>
+            <li><strong>Inversão longitudinal pelo pulso de <code>180°</code> (<code>t = T_E/2</code>):</strong> além de refocalizar as isocromatas no plano <code>xy</code>, o pulso de <code>180°</code> inverte a componente <code>z</code> recém-recuperada:
+              <code>M_z(T_E/2⁺) = −M_z(T_E/2⁻) = −M₀[ 1 − e^(−T_E/(2T₁)) ]</code>.</li>
+            <li><strong>Recuperação restante até o próximo <code>90°</code> (<code>T_E/2 &lt; t &lt; T_R</code>):</strong> com intervalo decorrido <code>Δt = T_R − T_E/2</code>,
+              <code>M_z(T_R⁻) = M₀ + [ M_z(T_E/2⁺) − M₀ ] e^(−(T_R − T_E/2)/T₁)</code>. Substituindo <code>M_z(T_E/2⁺) − M₀ = M₀(−2 + e^(−T_E/(2T₁)))</code> obtém-se exatamente:</li>
+          </ul>
+          <div class="equation-box">
+            M_z(T_R⁻) = M₀ [ 1 − 2 e^(−(T_R − T_E/2)/T₁) + e^(−T_R/T₁) ], &nbsp;&nbsp;&nbsp; S = M_z(T_R⁻) · e^(−T_E/T₂)
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1a-2">
+          <h3 id="h-1a-2"><span class="sub-num">2.</span> Por que o estado estacionário é atingido já na 2ª repetição?</h3>
+          <ul class="key-points">
+            <li><strong>Reinicialização completa em <code>90°</code>:</strong> como o pulso de excitação é ideal (<code>90°</code> exato), ele zera completamente <code>M_z</code> em toda repetição (<code>M_z(0⁺) = 0</code>), apagando qualquer memória de quanto valia <code>M_z</code> imediatamente antes do pulso.</li>
+            <li><strong><em>Spoiler</em> ideal ao fim do <code>T_R</code>:</strong> como o módulo <code>M⊥</code> restante também é zerado antes do ciclo seguinte, o estado pós-<code>90°</code> do 1º ciclo (<code>M_z = 0</code>) evolui exatamente com a mesma trajetória de recuperação longitudinal de todos os ciclos futuros e entrega já ao final do 1º <code>T_R</code> o patamar estacionário definitivo <code>M_z(T_R⁻)</code> para o 2º eco.</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1a-3">
+          <h3 id="h-1a-3"><span class="sub-num">3.</span> Em que limite a fórmula se reduz à forma didática simples?</h3>
+          <div class="equation-box">
+            M_z(T_R⁻) / M₀ = 1 − e^(−T_R/T₁) · [ 2 e^(+T_E/(2T₁)) − 1 ] &nbsp;⟶&nbsp; 1 − e^(−T_R/T₁) &nbsp;quando&nbsp; T_E ≪ 2 T₁
+          </div>
+          <ul class="key-points">
+            <li><strong>Condição assintótica:</strong> quando <code>T_E ≪ 2T₁</code> (no caso usual em que <code>T_E ≪ T₁</code> e tipicamente <code>T_E ≪ T_R</code>), vale <code>e^(T_E/(2T₁)) ≈ 1 + T_E/(2T₁) ≈ 1</code>, tornando <code>2e^(T_E/(2T₁)) − 1 ≈ 1</code> e recuperando <code>S ≈ M₀(1 − e^(−T_R/T₁)) e^(−T_E/T₂)</code> (que equivale a desprezar o pequeno intervalo invertido entre <code>0</code> e <code>T_E/2</code>).</li>
+            <li><strong>Quando a correção importa na prática:</strong> em <code>T_E = 32 ms, T_R = 2000 ms</code>, o erro relativo da fórmula simplificada é de apenas <code>0,68%</code> (SC) e <code>0,40%</code> (SB); porém, ao combinar <code>T_R</code> curto com <code>T_E</code> moderado/longo (ex.: <code>T_E = 120 ms, T_R = 800 ms</code>), a inversão adicional em <code>T_E/2</code> derruba o sinal em <code>12,50%</code> (SC) e <code>10,33%</code> (SB) em relação à fórmula simples!</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1a-4">
+          <h3 id="h-1a-4"><span class="sub-num">4.</span> Teste de precisão de máquina contra o MRIsim oficial (Python float64)</h3>
+          <p>
+            Executado via <a href="./python/sec1_abc.py"><code>python/sec1_abc.py</code></a> sobre o pacote oficial <a href="./MRIsim/MRI_sequencelab_py/README.md"><code>mrisim</code></a> em <code>N = 5</code> (<a href="./python/out/verificacao_1a.json"><code>verificacao_1a.json</code></a>). Erro máximo global medido (tanto no eco quanto em toda a trajetória <code>sim.Mz</code> e <code>|M⊥|</code> fora das janelas de RF): <strong><code>4,80 × 10^(−15)</code></strong>.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Regime <code>(T_E, T_R)</code></th>
+                  <th class="num"><code>S_SC</code> fórmula</th>
+                  <th class="num"><code>|S_sim − S_fórm|</code> (SC)</th>
+                  <th class="num">Erro aprox. (SC)</th>
+                  <th class="num"><code>S_SB</code> fórmula</th>
+                  <th class="num"><code>|S_sim − S_fórm|</code> (SB)</th>
+                  <th class="num">Erro aprox. (SB)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>(32, 500)</code> ms</td>
+                  <td class="num">0,186667</td>
+                  <td class="num">3,91 × 10⁻¹⁵</td>
+                  <td class="num">5,57%</td>
+                  <td class="num">0,198759</td>
+                  <td class="num">9,99 × 10⁻¹⁶</td>
+                  <td class="num">4,98%</td>
+                </tr>
+                <tr>
+                  <td><code>(32, 2000)</code> ms</td>
+                  <td class="num">0,481419</td>
+                  <td class="num">2,05 × 10⁻¹⁵</td>
+                  <td class="num">0,68%</td>
+                  <td class="num">0,422910</td>
+                  <td class="num">3,89 × 10⁻¹⁵</td>
+                  <td class="num">0,40%</td>
+                </tr>
+                <tr>
+                  <td><code>(140, 4000)</code> ms</td>
+                  <td class="num">0,198875</td>
+                  <td class="num">1,94 × 10⁻¹⁶</td>
+                  <td class="num">0,54%</td>
+                  <td class="num">0,120353</td>
+                  <td class="num">9,44 × 10⁻¹⁶</td>
+                  <td class="num">0,16%</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><code>(22, 1050)</code> ms</td>
+                  <td class="num">0,372815</td>
+                  <td class="num">9,99 × 10⁻¹⁶</td>
+                  <td class="num">1,39%</td>
+                  <td class="num">0,373082</td>
+                  <td class="num">1,55 × 10⁻¹⁵</td>
+                  <td class="num">1,08%</td>
+                </tr>
+                <tr>
+                  <td><code>(100, 800)</code> ms</td>
+                  <td class="num">0,130453</td>
+                  <td class="num">6,38 × 10⁻¹⁶</td>
+                  <td class="num">10,16%</td>
+                  <td class="num">0,112822</td>
+                  <td class="num">9,44 × 10⁻¹⁶</td>
+                  <td class="num">8,40%</td>
+                </tr>
+                <tr>
+                  <td><code>(120, 800)</code> ms</td>
+                  <td class="num">0,104585</td>
+                  <td class="num">9,58 × 10⁻¹⁶</td>
+                  <td class="num">12,50%</td>
+                  <td class="num">0,086336</td>
+                  <td class="num">3,47 × 10⁻¹⁶</td>
+                  <td class="num">10,33%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </article>
+
+      <!-- ===============================================================
+           ITEM (1.b)
+           =============================================================== -->
+      <article id="sec-1b" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.b)</p>
+          <h2>Evolução temporal M_z(t) e |M⊥(t)| para SC e SB: fórmulas vs. simulação</h2>
+          <p class="item-lead">
+            Superposição das soluções analíticas por partes e dos arrays da simulação (<code>sim.Mz</code>, <code>sim.Mx</code>, <code>sim.My</code>) sobre um pixel de substância cinzenta (<code>DP = 0,85, T₁ = 1300, T₂ = 100 ms</code>) e um de substância branca (<code>DP = 0,70, T₁ = 850, T₂ = 80 ms</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-1b-1">
+          <h3 id="h-1b-1"><span class="sub-num">1.</span> Como as trajetórias analítica e numérica se comparam</h3>
+          <ul class="key-points">
+            <li><strong>Traços coincidentes à precisão de máquina:</strong> em todos os intervalos livres e de gradiente, as curvas teóricas (linhas contínuas) e os pontos simulados (círculos) sobrepõem-se com erro máximo de <code>4,80 × 10^(−15)</code> em Python (<code>float64</code>) e <code>~10^(−8)</code> em JavaScript (<code>Float32Array</code>).</li>
+            <li><strong>Janelas visuais de RF (<code>w = 5 ms</code>) e <em>spoiler</em> (<code>T_R − 4,5 ms</code>):</strong> no MRIsim, a rotação física é instantânea no centro do pulso (<code>t₉₀ = 4,5 ms</code> e <code>t₁₈₀ = 4,5 + T_E/2</code>), mas nos <code>±2,5 ms</code> da largura desenhada a simulação interpola visualmente a rotação do vetor entre o eixo transversal e o longitudinal (faixas cinzas nos gráficos); ao fim do <code>T_R</code>, o <em>spoiler</em> zera <code>|M⊥|</code> instantaneamente.</li>
+            <li><strong>Chegada ao estacionário no modo <code>1º TR → 2º TR</code>:</strong> ao alternar o ciclo na animação abaixo para <code>1º TR → 2º TR</code>, vê-se que no 1º ciclo <code>|M⊥(0⁺)|</code> ainda parte da magnetização cheia <code>M₀</code>, enquanto já em <code>τ = T_R</code> (2º pulso de <code>90°</code>) <code>M_z</code> atinge exatamente <code>M_z(T_R⁻)</code> e inicia o 2º ciclo em estado estacionário definitivo.</li>
+          </ul>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1b-2">
+          <h3 id="h-1b-2"><span class="sub-num">2.</span> Animação interativa: curvas M_z(t) e |M⊥(t)| superpostas ao SeqEngine</h3>
+
+          <!-- ANIMAÇÃO INTERATIVA 1.b -->
+          <div id="anim-1b" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Animação 9 · Fórmulas de Bloch por partes × Simulação SeqEngine (SC e SB)</h4>
+                <p class="lab-sub">Pixels de <code>brain.json</code> (<code>N = 5</code>) em <code>spin_echo.json</code> · linhas sólidas = fórmula, círculos = simulação.</p>
+              </div>
+              <span id="b1-readout" class="time-readout">TE = 100 ms · TR = 800 ms · τ = 100 ms · S_SC = 0.130 · S_SB = 0.113</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group">
+                <button id="b1-play" type="button" class="ctrl-btn primary">Reproduzir</button>
+                <button id="b1-reset" type="button" class="ctrl-btn">Reiniciar</button>
+                <button type="button" class="ctrl-btn b1-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="ctrl-btn b1-speed active" data-speed="1">1×</button>
+                <button type="button" class="ctrl-btn b1-speed" data-speed="2">2×</button>
+              </div>
+
+              <div class="btn-group" aria-label="Regimes pré-definidos">
+                <button type="button" class="ctrl-btn b1-preset active" data-te="100" data-tr="800">Didático (100/800)</button>
+                <button type="button" class="ctrl-btn b1-preset" data-te="22" data-tr="500">T₁ (22/500)</button>
+                <button type="button" class="ctrl-btn b1-preset" data-te="22" data-tr="1050">Iso SC=SB (22/1050)</button>
+                <button type="button" class="ctrl-btn b1-preset" data-te="32" data-tr="2000">Padrão (32/2000)</button>
+                <button type="button" class="ctrl-btn b1-preset" data-te="140" data-tr="4000">T₂ (140/4000)</button>
+              </div>
+
+              <label class="slider-field" for="b1-te">
+                <span>T_E:</span>
+                <input id="b1-te" type="range" min="22" max="200" step="2" value="100" />
+              </label>
+
+              <label class="slider-field" for="b1-tr">
+                <span>T_R:</span>
+                <input id="b1-tr" type="range" min="100" max="4000" step="50" value="800" />
+              </label>
+
+              <label class="ctrl-field" for="b1-cycle">
+                Janela:
+                <select id="b1-cycle" class="ctrl-select">
+                  <option value="ss" selected>2º TR (estacionário)</option>
+                  <option value="both">1º TR → 2º TR (chegada)</option>
+                </select>
+              </label>
+
+              <label class="ctrl-field" for="b1-zoom">
+                <input id="b1-zoom" type="checkbox" />
+                Zoom inicial [0, 2,4·T_E]
+              </label>
+            </div>
+
+            <div id="b1-banner" class="stage-banner"></div>
+
+            <div class="canvas-box" style="margin-bottom: 14px;">
+              <div class="canvas-box-title">
+                <span>Componente longitudinal M_z(t) (inversão negativa visível em τ = T_E/2)</span>
+                <span class="sub-hint">arraste sobre qualquer gráfico para mover o cursor τ</span>
+              </div>
+              <canvas id="cv-1b-mz" class="interactive-scrub"></canvas>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Componente transversal |M⊥(t)| e sinal no eco em τ = T_E</span>
+                <span class="sub-hint">losangos (◆) marcam o eco estacionário</span>
+              </div>
+              <canvas id="cv-1b-mperp" class="interactive-scrub"></canvas>
+            </div>
+          </div>
+
+          <p>
+            Figura estática gerada em Python/Matplotlib sobre os arrays em dupla precisão de <code>mrisim</code>: <a href="./python/out/fig_1b_curvas_mz_mperp.png" target="_blank" rel="noopener"><code>python/out/fig_1b_curvas_mz_mperp.png</code></a> (script reproduzível <a href="./python/sec1_abc.py"><code>python/sec1_abc.py</code></a>).
+          </p>
+        </section>
+      </article>
+
+      <!-- ===============================================================
+           ITEM (1.c)
+           =============================================================== -->
+      <article id="sec-1c" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.c)</p>
+          <h2>Mapas S_SC / S_SB e S_SC − S_SB no plano (T_E, T_R) e curva de contraste nulo</h2>
+          <p class="item-lead">
+            Mapeamento completo no domínio <code>T_E ∈ [0, 200] ms × T_R ∈ [100, 4000] ms</code> (mascarando a região inválida <code>T_R ≤ T_E</code> e marcando o limite <code>T_E,mín = 22 ms</code> da página) para localizar <code>S_SC = S_SB</code> e explicar o domínio de cada tecido pelas propriedades <code>(DP, T₁, T₂)</code>.
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-1c-1">
+          <h3 id="h-1c-1"><span class="sub-num">1.</span> Explorador 2D sincronizado e decomposição física em (DP, T₁, T₂)</h3>
+          <p>
+            Clique ou arraste a mira sincronizada em qualquer um dos dois mapas para comparar instantaneamente razão, diferença e contribuição individual dos três fatores de Bloch — e envie qualquer ponto diretamente para as curvas temporais do item <code>(1.b)</code>.
+          </p>
+
+          <!-- EXPLORADOR INTERATIVO 1.c -->
+          <div id="anim-1c" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Explorador 1.c · Mapas de contraste SC × SB e decomposição multiplicativa</h4>
+                <p class="lab-sub">Linha contínua escura = curva exata de contraste nulo <code>S_SC = S_SB</code> · tracejada vertical = limite <code>T_E = 22 ms</code> do MRIsim.</p>
+              </div>
+              <span id="c1-readout" class="time-readout">TE = 22 ms · TR = 1050 ms · SC/SB = 0.999 · Δ = −0.0003</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group" aria-label="Pontos notáveis">
+                <button type="button" class="ctrl-btn c1-preset active" data-te="22" data-tr="1050">Nulo T_E=22 (22/1050)</button>
+                <button type="button" class="ctrl-btn c1-preset" data-te="0" data-tr="1470">Nulo T_E=0 (0/1470)</button>
+                <button type="button" class="ctrl-btn c1-preset" data-te="26" data-tr="4000">Pico Δ (26/4000)</button>
+                <button type="button" class="ctrl-btn c1-preset" data-te="22" data-tr="450">T₁ página (22/450)</button>
+                <button type="button" class="ctrl-btn c1-preset" data-te="200" data-tr="4000">Razão máx (200/4000)</button>
+              </div>
+
+              <label class="slider-field" for="c1-te">
+                <span>T_E:</span>
+                <input id="c1-te" type="range" min="0" max="200" step="2" value="22" />
+              </label>
+
+              <label class="slider-field" for="c1-tr">
+                <span>T_R:</span>
+                <input id="c1-tr" type="range" min="100" max="4000" step="10" value="1050" />
+              </label>
+
+              <button id="c1-send-1b" type="button" class="ctrl-btn primary">Inspecionar em 1.b →</button>
+            </div>
+
+            <div id="c1-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Razão S_SC / S_SB (escala divergente em 1,00)</span>
+                  <span class="sub-hint">clique ou arraste a mira</span>
+                </div>
+                <canvas id="cv-1c-ratio" class="interactive-map"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Diferença S_SC − S_SB (unid. de M₀)</span>
+                  <span class="sub-hint">curva preta = Δ = 0</span>
+                </div>
+                <canvas id="cv-1c-diff" class="interactive-map"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Por que vence SC ou SB neste (T_E, T_R)? Fatores multiplicativos S = DP · f₁ · e^(−T_E/T₂)</span>
+                <span class="sub-hint">comparação direta termo a termo</span>
+              </div>
+              <canvas id="cv-1c-decomp"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1c-2">
+          <h3 id="h-1c-2"><span class="sub-num">2.</span> Curva exata de contraste nulo S_SC = S_SB</h3>
+          <p>
+            Igualando <code>S_SC(T_E, T_R) = S_SB(T_E, T_R)</code> no estado estacionário, para cada <code>T_E</code> entre <code>0</code> e <code>108 ms</code> existe um único <code>T_R,nulo</code> onde os dois tecidos têm brilho idêntico:
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num"><code>T_E</code> (ms)</th>
+                  <th class="num"><code>T_R,nulo</code> exato (ms)</th>
+                  <th class="num">Sinal igual <code>S_SC = S_SB</code></th>
+                  <th class="num">Fator <code>f₁(SC)</code> / <code>f₁(SB)</code></th>
+                  <th class="num">Razão <code>e^(−T_E/T₂)</code> (SC/SB)</th>
+                  <th>Observação no mapa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">0</td>
+                  <td class="num">1473,0</td>
+                  <td class="num">0,5763</td>
+                  <td class="num">0,678 / 0,823 = 0,824</td>
+                  <td class="num">1,000</td>
+                  <td>Equilíbrio puro entre <code>DP</code> (<code>0,85/0,70 = 1,214</code>) e recuperação <code>T₁</code></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td class="num"><strong>22</strong></td>
+                  <td class="num"><strong>1055,2</strong></td>
+                  <td class="num"><strong>0,3740</strong></td>
+                  <td class="num">0,548 / 0,703 = 0,780</td>
+                  <td class="num">1,057</td>
+                  <td><strong>Limite <code>T_E,mín</code> da página (cruzamento exato de 0.g e 1.b)</strong></td>
+                </tr>
+                <tr>
+                  <td class="num">32</td>
+                  <td class="num">890,5</td>
+                  <td class="num">0,2984</td>
+                  <td class="num">0,482 / 0,635 = 0,760</td>
+                  <td class="num">1,083</td>
+                  <td>Ponto de cruzamento para o <code>T_E</code> padrão do Spin Echo</td>
+                </tr>
+                <tr>
+                  <td class="num">50</td>
+                  <td class="num">623,3</td>
+                  <td class="num">0,1840</td>
+                  <td class="num">0,357 / 0,491 = 0,727</td>
+                  <td class="num">1,133</td>
+                  <td>Curva segue caindo quase linearmente com <code>T_E</code></td>
+                </tr>
+                <tr>
+                  <td class="num">80</td>
+                  <td class="num">250,1</td>
+                  <td class="num">0,0471</td>
+                  <td class="num">0,123 / 0,184 = 0,670</td>
+                  <td class="num">1,221</td>
+                  <td>Exige <code>T_R</code> muito curto e gera sinal já muito fraco</td>
+                </tr>
+                <tr>
+                  <td class="num">100</td>
+                  <td class="num">132,3</td>
+                  <td class="num">0,0081</td>
+                  <td class="num">0,026 / 0,041 = 0,636</td>
+                  <td class="num">1,284</td>
+                  <td>Encosta na fronteira física <code>T_R = T_E</code> em <code>T_E ≈ 108 ms</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-1c-3">
+          <h3 id="h-1c-3"><span class="sub-num">3.</span> Qual tecido é mais brilhante de cada lado e por quê?</h3>
+          <div class="callout">
+            <ul class="key-points" style="margin-bottom: 0;">
+              <li><strong>Abaixo e à esquerda da curva (<code>T_R</code> curto e <code>T_E</code> curto) — SB mais brilhante (<code>S_SC/S_SB &lt; 1</code>, <code>Δ &lt; 0</code>):</strong> a substância branca possui menor tempo longitudinal (<code>T₁ = 850 ms</code> contra <code>1300 ms</code> da SC), recuperando uma fração muito maior entre excitações. Como <code>T_E</code> é curto, o peso <code>T₂</code> ainda é pequeno, permitindo que a vantagem de <code>T₁</code> supere a desvantagem de <code>DP</code> (<code>0,70 vs. 0,85</code>). O mínimo da razão ocorre em <code>(T_E = 0, T_R = 100) ms</code> (<code>0,810×</code>; ou <code>0,852×</code> em <code>(22, 100) ms</code>), e o pico de diferença negativa ocorre em <code>(0, 570) ms</code> (<code>−0,0403</code>; ou <code>−0,0190</code> em <code>(22, 450) ms</code>).</li>
+              <li><strong>Acima e à direita da curva (<code>T_R</code> longo e/ou <code>T_E</code> longo) — SC mais brilhante (<code>S_SC/S_SB &gt; 1</code>, <code>Δ &gt; 0</code>):</strong> a substância cinzenta vence em <strong>ambas</strong> as outras propriedades físicas: tem maior densidade de prótons (<code>DP = 0,85 vs. 0,70</code>, fator <code>1,214×</code>) e <code>T₂</code> mais longo (<code>100 vs. 80 ms</code>, gerando vantagem exponencial crescente <code>e^(+T_E/400)</code>). Assim, o máximo de diferença absoluta <code>S_SC − S_SB = +0,1235</code> surge em <code>(T_E = 26, T_R = 4000) ms</code> (DP longo com mínima perda transversal), enquanto a máxima razão <code>S_SC/S_SB = 1,917×</code> ocorre no extremo superior direito <code>(200, 4000) ms</code>. Para <code>T_E &gt; 108 ms</code>, a SC é mais brilhante em todo o domínio válido <code>T_R &gt; T_E</code>.</li>
+              <li><strong>Por que a curva de contraste nulo desce com <code>T_E</code>:</strong> aumentar <code>T_E</code> amplia o fator <code>e^(+T_E/400)</code> em favor da SC; para devolver <code>S_SC / S_SB</code> a <code>1</code>, o protocolo precisa reduzir <code>T_R</code> progressivamente até amplificar na mesma proporção o contraste <code>T₁</code> pró-SB.</li>
+            </ul>
+          </div>
+          <p style="margin-top: 12px;">
+            Figura gerada em Python/Matplotlib: <a href="./python/out/fig_1c_mapas_contraste.png" target="_blank" rel="noopener"><code>python/out/fig_1c_mapas_contraste.png</code></a> (script reproduzível <a href="./python/sec1_abc.py"><code>python/sec1_abc.py</code></a>).
+          </p>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -1478,14 +1877,16 @@
     <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
   </footer>
 
-  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=0g"></script>
-  <script src="./js/mrisim_data.js?v=0g"></script>
-  <script src="./js/sec0a.js?v=0g"></script>
-  <script src="./js/sec0b.js?v=0g"></script>
-  <script src="./js/sec0c.js?v=0g"></script>
-  <script src="./js/sec0d.js?v=0g"></script>
-  <script src="./js/sec0e.js?v=0g"></script>
-  <script src="./js/sec0f.js?v=0g"></script>
-  <script src="./js/sec0g.js?v=0g"></script>
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=1c"></script>
+  <script src="./js/mrisim_data.js?v=1c"></script>
+  <script src="./js/sec0a.js?v=1c"></script>
+  <script src="./js/sec0b.js?v=1c"></script>
+  <script src="./js/sec0c.js?v=1c"></script>
+  <script src="./js/sec0d.js?v=1c"></script>
+  <script src="./js/sec0e.js?v=1c"></script>
+  <script src="./js/sec0f.js?v=1c"></script>
+  <script src="./js/sec0g.js?v=1c"></script>
+  <script src="./js/sec1b.js?v=1c"></script>
+  <script src="./js/sec1c.js?v=1c"></script>
 </body>
 </html>

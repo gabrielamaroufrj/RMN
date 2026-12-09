@@ -397,4 +397,65 @@
 ### Resposta 16 (Xamã)
 > Commit e push efetuados com sucesso para `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `styles.css`, `js/mrisim_data.js`, `js/sec0g.js` e `Lore.md` (já atualizado com esta interação). Todos os arquivos originais de `MRIsim/` permaneceram intocados, o diretório de trabalho ficou limpo e a recompilação do site no GitHub Pages foi disparada.
 
+---
+
+## Interação 17 — Planejamento estruturado e alinhamento de design para os itens (1.a), (1.b) e (1.c)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 17 (Usuário)
+> /plan /grill-me Elabore um plano para responder as questões (1.a), (1.b) e (1.c). Leia a seção 1 para endender do que se trata cada questão. Os valores de T1 e T2 estão na tabela 1 do markdown do projeto.
+
+### Resposta 17 (Xamã)
+> Realizei a leitura completa da Seção 1 e da Tabela 1 do enunciado (`SC`: $\text{DP}=0{,}85$, $T_1=1300\text{ ms}$, $T_2=100\text{ ms}$; `SB`: $\text{DP}=0{,}70$, $T_1=850\text{ ms}$, $T_2=80\text{ ms}$), executei uma pré-análise numérica sobre o pacote oficial `MRIsim/MRI_sequencelab_py` confirmando concordância em `float64` da ordem de $10^{-15}$ e alinhei cinco decisões de design com o usuário antes da implementação (`implementation_plan_sec1_abc.md`):
+> 1. Entregável híbrido combinando relatório interativo em `index.html` + módulos JavaScript (`SeqEngine`) e script reproduzível `python/sec1_abc.py` usando `MRI_sequencelab_py` com figuras em `python/out/`.
+> 2. Organização individual na barra lateral e na página (`#sec-1a`, `#sec-1b` e `#sec-1c`), mantendo `1.d – 1.h` como pendentes.
+> 3. Domínio dos mapas de `(1.c)` sobre $T_E \in [0, 200]\text{ ms} \times T_R \in [100, 4000]\text{ ms}$ (mascarando a região inválida $T_R \le T_E$ e destacando $T_{E,\text{mín}} = 22\text{ ms}$ de `spin_echo.json`).
+> 4. Dois módulos acoplados iniciando pausados: curvas $M_z(t)$ e $|M_\perp(t)|$ em `(1.b)` e mapas sincronizados de razão/diferença com transferência direta de $(T_E, T_R)$ em `(1.c)`.
+> 5. Armazenamento organizado do código Python em `python/` e das figuras geradas em `python/out/`.
+
+---
+
+## Interação 18 — Respostas, verificação em dupla precisão e módulos interativos de (1.a), (1.b) e (1.c)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 18 (Usuário)
+> Proceed. Lembre-se de atualizar o Lore.md também
+
+### Resposta 18 (Xamã)
+> Implementei integralmente os itens **(1.a)**, **(1.b)** e **(1.c)** no relatório interativo e no pacote de verificação em Python sobre `MRIsim/MRI_sequencelab_py` (sem commit/push nesta etapa).
+>
+> **Arquivos criados ou atualizados no repositório `RMN/`:**
+> - `python/sec1_abc.py`: script reproduzível que valida a fórmula de `(1.a)` e as séries `sim.Mz`, `sim.Mx` e `sim.My` de `(1.b)` contra `mrisim.simulate` em `float64` (no fantoma `brain.json`, $N = 5$) e gera as figuras Matplotlib e o relatório numérico de saída.
+> - `python/out/verificacao_1a.json`, `python/out/fig_1b_curvas_mz_mperp.png` e `python/out/fig_1c_mapas_contraste.png`: resultados e gráficos de dupla precisão com marcação das janelas visuais de RF de $5\text{ ms}$ e do *spoiler* em $T_R - 4{,}5\text{ ms}$.
+> - `js/sec1b.js`: **Animação 9** em `#sec-1b` superpondo fórmulas analíticas por partes e simulação ao vivo do `SeqEngine`, iniciando pausada em $T_E = 100\text{ ms}$, $T_R = 800\text{ ms}$, $\tau = 100\text{ ms}$, com alternância entre `2º TR (estacionário)` e `1º TR → 2º TR`, opção de zoom inicial e ponto de entrada para inspeção enviada de `(1.c)`.
+> - `js/sec1c.js`: explorador 2D sincronizado de $S_{\text{SC}}/S_{\text{SB}}$ e $S_{\text{SC}} - S_{\text{SB}}$ em $T_E \in [0, 200]\text{ ms} \times T_R \in [100, 4000]\text{ ms}$, curva exata $S_{\text{SC}} = S_{\text{SB}}$, reta $T_E = 22\text{ ms}$, painel de decomposição multiplicativa ($\text{DP} \cdot f_1 \cdot e^{-T_E/T_2}$) e transferência direta para `#sec-1b`.
+> - `index.html` e `styles.css`: divisória da Seção 1, ativação de `1.a`, `1.b` e `1.c` na barra lateral, inserção das três seções e atualização de cache-busting para `?v=1c`.
+> - `resposta_1abc_preview.html` e `walkthrough.md`: pré-visualização HTML autocontida das três seções e resumo visual com evidências.
+> - `Lore.md`: registro das interações 17 e 18.
+>
+> **Principais resultados obtidos:**
+> 1. **Fórmula estacionária em `(1.a)`:** a inversão de $M_z(T_E/2^-) = M_0(1 - e^{-T_E/(2T_1)})$ pelo pulso de $180^\circ$ conduz exatamente a $M_z(T_R^-) = M_0[1 - 2e^{-(T_R - T_E/2)/T_1} + e^{-T_R/T_1}]$ e $S = M_z(T_R^-)e^{-T_E/T_2}$; o estado estacionário é atingido já na 2ª repetição porque o pulso ideal de $90^\circ$ zera $M_z(0^+)$ em todo ciclo e o *spoiler* zera $M_\perp$; no limite $T_E \ll 2T_1$, a expressão reduz-se a $M_0(1 - e^{-T_R/T_1})e^{-T_E/T_2}$. A validação contra `mrisim` apresentou erro máximo global de **$4{,}802 \times 10^{-15}$**.
+> 2. **Curvas temporais em `(1.b)`:** fora das janelas visuais de $5\text{ ms}$ dos pulsos de RF e antes do *spoiler*, as curvas analíticas e os arrays `sim.Mz` e `hypot(sim.Mx, sim.My)` coincidem à precisão de máquina (`~10⁻¹⁵` em Python `float64` e `~10⁻⁸` em `Float32Array` no navegador).
+> 3. **Mapas e curva de contraste nulo em `(1.c)`:** a curva $S_{\text{SC}} = S_{\text{SB}}$ desce monotonicamente de $T_R = 1473{,}0\text{ ms}$ em $T_E = 0\text{ ms}$, passa por $T_R = 1055{,}2\text{ ms}$ no limite $T_E = 22\text{ ms}$ ($T_R = 890{,}5\text{ ms}$ em $T_E = 32\text{ ms}$; $623{,}3\text{ ms}$ em $50\text{ ms}$; $250{,}1\text{ ms}$ em $80\text{ ms}$) e encosta na fronteira $T_R \approx T_E$ em $T_E \approx 108\text{ ms}$. Abaixo da curva domina **SB** (menor $T_1 = 850\text{ ms}$); acima domina **SC** (maior $\text{DP} = 0{,}85$ e maior $T_2 = 100\text{ ms}$), com razão até $1{,}917\times$ em $(200, 4000)\text{ ms}$ e diferença máxima de $+0{,}1235$ em $(26, 4000)\text{ ms}$ (e mínima de $-0{,}0403$ em $(0, 570)\text{ ms}$).
+>
+> Os arquivos originais em `MRIsim/` permaneceram intocados, o verificador de navegador real confirmou zero erros JavaScript, todos os 9 botões de reprodução iniciando pausados e nenhum commit ou push foi realizado nesta etapa.
+
+---
+
+## Interação 19 — Commit e push das respostas dos itens (1.a), (1.b) e (1.c)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 19 (Usuário)
+> faça o commit e push
+
+### Resposta 19 (Xamã)
+> Commit e push realizados com sucesso para `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `styles.css`, `js/sec1b.js`, `js/sec1c.js`, `python/sec1_abc.py`, as saídas verificadas em `python/out/` (`verificacao_1a.json`, `fig_1b_curvas_mz_mperp.png`, `fig_1c_mapas_contraste.png`) e `Lore.md` (já atualizado com esta interação). Os arquivos originais de `MRIsim/` permaneceram intocados, o diretório de trabalho ficou limpo e a recompilação do GitHub Pages foi disparada para disponibilizar as seções `1.a`, `1.b` e `1.c` online.
+
+
 

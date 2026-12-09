@@ -628,6 +628,27 @@ table.data-table tr.row-highlight td {
   line-height: 1.55;
 }
 
+.sec-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 2px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sec-divider::before,
+.sec-divider::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--border-strong);
+}
+
 .site-footer {
   max-width: 1320px;
   margin: 0 auto;
