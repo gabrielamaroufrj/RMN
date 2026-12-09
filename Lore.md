@@ -457,5 +457,32 @@
 ### Resposta 19 (Xamã)
 > Commit e push realizados com sucesso para `gabrielamaroufrj/RMN` (branch `main`), publicando os arquivos `index.html`, `styles.css`, `js/sec1b.js`, `js/sec1c.js`, `python/sec1_abc.py`, as saídas verificadas em `python/out/` (`verificacao_1a.json`, `fig_1b_curvas_mz_mperp.png`, `fig_1c_mapas_contraste.png`) e `Lore.md` (já atualizado com esta interação). Os arquivos originais de `MRIsim/` permaneceram intocados, o diretório de trabalho ficou limpo e a recompilação do GitHub Pages foi disparada para disponibilizar as seções `1.a`, `1.b` e `1.c` online.
 
+---
 
+## Interação 20 — Resolução completa do item (1.d): critérios de contraste, máximos locais, redução de `T_E` e publicação
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 20 (Usuário)
+> Vamos partir agora para a resolução da questão (1.d). Caso haja dúvidas me pergunte antes de executar. Caso contrario retorne após atualizar a lore, commit e push
+
+### Resposta 20 (Xamã)
+> Implementei, validei numericamente e visualmente no navegador, e publiquei no repositório a resolução completa do item **(1.d)** na Seção 1 do relatório.
+>
+> **Arquivos criados ou atualizados no repositório `RMN/`:**
+> - `sequences/spin_echo_short_te.json`: variante de Spin Echo com constantes encurtadas ($w = 1{,}5\text{ ms}$, $t_{\text{Lead}} = 0{,}5\text{ ms}$, $\tau_{\text{Enc}} = 1{,}5\text{ ms}$ e $\tau_{\text{Ro}} = 3{,}0\text{ ms}$), reduzindo o $T_{E,\text{mín}}$ compilável de $2(w + \tau_{\text{Enc}}) = 22\text{ ms}$ para $6\text{ ms}$ (e exigindo $T_R \ge T_E + 2{,}75\text{ ms}$). Validada nos compiladores Python e JavaScript do `MRIsim`, que rejeitam $T_E = 4\text{ ms}$ e compilam a partir de $T_E = 6\text{ ms}$.
+> - `python/sec1_d.py`, `python/out/otimos_1d.json` e `python/out/fig_1d_criterios_contraste.png`: script reproduzível e figura Matplotlib de 3 painéis que comparam $C_1 = \text{máx}(S_{\text{SC}}/S_{\text{SB}}, S_{\text{SB}}/S_{\text{SC}})$, $C_2 = |S_{\text{SC}} - S_{\text{SB}}|$ e $C_3 = |S_{\text{SC}} - S_{\text{SB}}|/\sqrt{T_R}$ em precisão dupla (`float64`) contra `mrisim.simulate` (erro máximo absoluto global de **$4{,}108 \times 10^{-15}$**), mapeando ótimos globais, segundos máximos locais no ramo $T_1$ ($S_{\text{SB}} > S_{\text{SC}}$) e a varredura de $T_{E,\text{mín}}$ de $22$ até $0\text{ ms}$.
+> - `js/sec1d.js`: explorador interativo `#anim-1d` com mapa 2D sincronizado nos três critérios, véu dinâmico para $T_E < T_{E,\text{mín}}$ ($22\text{ ms}$, $6\text{ ms}$ ou $0\text{ ms}$), perfil 1D de corte em $T_R$ exibindo os dois picos separados pelo vale zero ($S_{\text{SC}} = S_{\text{SB}}$), botões de salto para ambos os extremos, gráfico de ganho percentual ao encurtar $T_{E,\text{mín}}$ e transferência direta para as curvas em `#sec-1b`.
+> - `index.html`: ativação de `1.d Critérios de contraste` no índice lateral, incremento de cache para `?v=1d`, inclusão de `sec1d.js` e inserção integral de `#sec-1d` (com derivação de $\text{CNR} \propto 1/\sqrt{T_R}$, tabela completa de ótimos globais/locais, requisitos físicos de hardware e veredito clínico).
+> - `resposta_1d_preview.html`: artefato HTML autocontido e validado da seção `(1.d)`.
+> - `Lore.md`: registro desta interação.
+>
+> **Principais conclusões físicas e numéricas obtidas:**
+> 1. **Justificativa de $C_3 = |S_{\text{SC}} - S_{\text{SB}}|/\sqrt{T_R}$:** mantendo fixos o ruído térmico $\sigma_0$ por leitura e o tempo total de exame $T_{\text{total}}$, reduzir $T_R$ permite acumular $N_{\text{médias}} \propto 1/T_R$ médias; como os sinais se mantêm e o ruído descorrelacionado cai com $\sigma_{\text{méd}} = \sigma_0/\sqrt{N_{\text{médias}}} \propto \sqrt{T_R}$, a razão contraste-ruído efetiva escala com $|S_{\text{SC}} - S_{\text{SB}}|/\sqrt{T_R}$.
+> 2. **Comparação dos ótimos, concordância e dois máximos locais:** os critérios **não concordam** globalmente porque o vale nulo $S_{\text{SC}} = S_{\text{SB}}$ separa a bacia $\text{SC} > \text{SB}$ (DP / $T_2$) da bacia $\text{SB} > \text{SC}$ ($T_1$), gerando sempre dois máximos locais distintos. Na grade da página ($T_E \ge 22\text{ ms}$, $T_R \in [100, 4000]\text{ ms}$, respeitando $T_R \ge T_E + 10{,}5\text{ ms}$): $C_1$ atinge o máximo global em **$(200, 4000)\text{ ms}$** ($1{,}917\times$, ponderação **$T_2$**) e 2º máximo em $(22, 100)\text{ ms}$ ($1{,}174\times$, $T_1$); $C_2$ atinge o máximo global em **$(26, 4000)\text{ ms}$** ($0{,}1235\,M_0$, ponderação **DP**) e 2º máximo em $(22, 450)\text{ ms}$ ($0{,}0190\,M_0$, $T_1$, contínuo em $453{,}3\text{ ms}$); e $C_3$ atinge o máximo na página em **$(26, 4000)\text{ ms}$** ($0{,}0618\,M_0/\sqrt{\text{s}}$, **DP**; pico irrestrito em $T_E = 22{,}8\text{ ms}, T_R = 4348\text{ ms}$ com $0{,}0620\,M_0/\sqrt{\text{s}}$) e 2º máximo local em **$(22, 300)\text{ ms}$** ($0{,}0311\,M_0/\sqrt{\text{s}}$, ponderação **$T_1$**, contínuo em $293{,}2\text{ ms}$).
+> 3. **Efeito de $T_{E,\text{mín}} = 6\text{ ms}$ e custos de hardware:** ao encurtar os pulsos e gradientes em `spin_echo_short_te.json`, o máximo global DP/$T_2$ ($\text{SC} > \text{SB}$) praticamente não muda, mas o 2º máximo local $T_1$ ($\text{SB} > \text{SC}$) salta em $C_2$ para $0{,}0333\,M_0$ ($6 / 535\text{ ms}$, $+75\%$) e em $C_3$ para **$0{,}0509\,M_0/\sqrt{\text{s}}$** ($6 / 315\text{ ms}$, $+64\%$, alcançando $82{,}5\%$ do pico global DP — e $97{,}7\%$ em $T_E = 0\text{ ms}$). Em um scanner real, isso exige maior amplitude $B_1$ (potência $\propto B_1^2$ e maior $\text{SAR}$), gradientes $4\times$ mais intensos ($G_{\text{máx}}$) e com *slew rate* elevado (risco de $\text{PNS}$), além de banda de leitura $\text{BW}$ $4\times$ maior, elevando o ruído amostrado em $\sigma \propto \sqrt{\text{BW}}$.
+> 4. **Critério clínico recomendado:** $C_3 = |S_{\text{SC}} - S_{\text{SB}}|/\sqrt{T_R}$ (combinado com um piso mínimo de contraste relativo $C_1$ e ajuste por $1/\sqrt{\text{BW}}$ quando $\tau_{\text{Ro}}$ varia), por maximizar a detectabilidade estatística ($\text{CNR}$) por unidade de tempo de exame, ao contrário de $C_1$ (que escolhe sinais minúsculos com péssima SNR) e de $C_2$ (que ignora a penalidade temporal de $T_R$ longos).
+>
+> Os arquivos de `MRIsim/` permaneceram intocados, a verificação em navegador headless confirmou zero erros JavaScript, enquadramento perfeito dos canvases e todos os 9 botões de animação existentes pausados na carga inicial, e todas as alterações foram enviadas com commit e push para `origin main`.
 

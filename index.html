@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=1c" />
+  <link rel="stylesheet" href="styles.css?v=1d" />
 </head>
 <body>
   <header class="site-header">
@@ -54,7 +54,8 @@
           <li class="nav-item active"><a href="#sec-1a"><span>1.a Fórmula Spin Echo</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-1b"><span>1.b Curvas Mz e |M⊥|</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-1c"><span>1.c Mapas SC × SB</span><span class="nav-tag">pronto</span></a></li>
-          <li class="nav-item pending"><span class="nav-row"><span>1.d – 1.h Critérios e imagens</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-1d"><span>1.d Critérios de contraste</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item pending"><span class="nav-row"><span>1.e – 1.h Imagens e FSE</span><span class="nav-tag">em breve</span></span></li>
         </ul>
       </div>
 
@@ -1869,6 +1870,248 @@
           </p>
         </section>
       </article>
+
+      <article id="sec-1d" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 1 · Item (1.d)</p>
+          <h2>Critérios de contraste (C₁, C₂, C₃), máximos locais e redução do TE mínimo</h2>
+          <p class="item-lead">
+            Comparando três métricas objetivas de contraste entre substância cinzenta (<code>SC</code>: <code>DP = 0,85</code>, <code>T₁ = 1300 ms</code>, <code>T₂ = 100 ms</code>) e substância branca (<code>SB</code>: <code>DP = 0,70</code>, <code>T₁ = 850 ms</code>, <code>T₂ = 80 ms</code>): (1) razão <code>máx(S_SC/S_SB, S_SB/S_SC)</code>, (2) diferença absoluta <code>|S_SC − S_SB|</code> e (3) eficiência temporal <code>|S_SC − S_SB| / √TR</code>.
+          </p>
+        </header>
+
+        <!-- PARTE 1: OS TRÊS CRITÉRIOS E A DEDUÇÃO DE C3 -->
+        <section class="sub-block" aria-labelledby="h-1d-1">
+          <h3 id="h-1d-1"><span class="sub-num">1.</span> Significado físico dos três critérios e origem de <code>|S_SC − S_SB| / √TR</code></h3>
+          <p>
+            Definimos sobre a amplitude exata do eco no estado estacionário (deduzida em <strong>1.a</strong>) as três funções-objetivo avaliadas em todo par compilável <code>(T_E, T_R)</code>:
+          </p>
+          <div class="equation-box">
+            C₁ = máx(S_SC / S_SB, S_SB / S_SC) &nbsp;|&nbsp; C₂ = |S_SC − S_SB| &nbsp;[unid. de M₀] &nbsp;|&nbsp; C₃ = |S_SC − S_SB| / √TR &nbsp;[unid. de M₀/√s]
+          </div>
+          <div class="callout">
+            <p style="margin: 0 0 8px 0;"><strong>Por que dividir por <code>√TR</code> mede a razão contraste-ruído por unidade de tempo?</strong></p>
+            <p style="margin: 0;">
+              Em um scanner real, o ruído térmico gaussiano da bobina/receptor em cada aquisição possui desvio-padrão fixo <code>σ₀</code> (independente de <code>T_R</code> se a banda de leitura for a mesma). Para um <strong>tempo total de exame fixo <code>T_total</code></strong> e matriz com <code>N</code> linhas de fase (cada média consome <code>T_img = N · T_R</code>), um <code>T_R</code> menor permite acumular <strong><code>N_médias = T_total / (N · T_R) ∝ 1/T_R</code></strong> repetições e tirar a média. Como os sinais dos tecidos somam de forma coerente (média invariante: <code>ΔS̄ = |S_SC − S_SB|</code>) enquanto o ruído não correlacionado soma em quadratura (<code>σ_méd = σ₀ / √N_médias ∝ √T_R</code>), a <strong>Razão Contraste-Ruído efetiva (<code>CNR</code>)</strong> satisfaz:
+            </p>
+            <div class="equation-box" style="margin: 10px 0 0 0;">
+              CNR = |S_SC − S_SB| / σ_méd = ( |S_SC − S_SB| / σ₀ ) · √(T_total / (N · T_R)) &nbsp;∝&nbsp; |S_SC − S_SB| / √T_R
+            </div>
+          </div>
+        </section>
+
+        <!-- PARTE 2: EXPLORADOR INTERATIVO DE 1.d -->
+        <section class="sub-block" aria-labelledby="h-1d-2">
+          <h3 id="h-1d-2"><span class="sub-num">2.</span> Explorador interativo: mapas <code>C₁</code>, <code>C₂</code> e <code>C₃</code>, dois máximos locais e redução de <code>T_E,mín</code></h3>
+          <p>
+            Alterne entre os três critérios e entre o hardware padrão (<code>T_E,mín = 22 ms</code>), nossa variante otimizada <code>sequences/spin_echo_short_te.json</code> (<code>T_E,mín = 6 ms</code>) e o limite teórico (<code>T_E,mín = 0 ms</code>). Use os botões de salto para comparar diretamente o <strong>máximo global (<code>SC &gt; SB</code>)</strong> e o <strong>2º máximo local (<code>SB &gt; SC</code>, ponderação <code>T₁</code>)</strong> separados pelo vale de contraste nulo.
+          </p>
+
+          <div id="anim-1d" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Explorador 1.d · Mapas C₁ / C₂ / C₃ e perfil 1D mostrando os dois máximos locais</h4>
+                <p class="lab-sub">Estrela (★) = máximo global (<code>SC &gt; SB</code>) · Losango azul (◆) = 2º máximo local (<code>SB &gt; SC</code>, <code>T₁</code>) · Linha preta = vale zero <code>S_SC = S_SB</code>.</p>
+              </div>
+              <span id="d1-readout" class="time-readout">TE = 26 ms · TR = 4000 ms · C₃ = 0,0618 M₀/√s</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group" aria-label="Critério de contraste">
+                <button type="button" class="ctrl-btn d1-crit" data-crit="c1">C₁: Razão máx(SC/SB, SB/SC)</button>
+                <button type="button" class="ctrl-btn d1-crit" data-crit="c2">C₂: Diferença |SC − SB|</button>
+                <button type="button" class="ctrl-btn d1-crit active" data-crit="c3">C₃: |SC − SB| / √TR</button>
+              </div>
+
+              <div class="btn-group" aria-label="Limite T_E mínimo">
+                <button type="button" class="ctrl-btn d1-temin active" data-temin="22">T_E,mín = 22 ms (página)</button>
+                <button type="button" class="ctrl-btn d1-temin" data-temin="6">T_E,mín = 6 ms (curto)</button>
+                <button type="button" class="ctrl-btn d1-temin" data-temin="0">T_E,mín = 0 ms (teórico)</button>
+              </div>
+
+              <div class="btn-group" aria-label="Salto para extremos">
+                <button type="button" class="ctrl-btn d1-jump" data-jump="global">★ Máx. global (SC&gt;SB)</button>
+                <button type="button" class="ctrl-btn d1-jump" data-jump="local_t1">◆ 2º máx. local (SB&gt;SC)</button>
+              </div>
+
+              <label class="slider-field" for="d1-te">
+                <span>T_E:</span>
+                <input id="d1-te" type="range" min="0" max="200" step="2" value="26" />
+              </label>
+
+              <label class="slider-field" for="d1-tr">
+                <span>T_R:</span>
+                <input id="d1-tr" type="range" min="50" max="4000" step="5" value="4000" />
+              </label>
+
+              <button id="d1-send-1b" type="button" class="ctrl-btn primary">Inspecionar em 1.b →</button>
+            </div>
+
+            <div id="d1-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Mapa 2D do critério selecionado no plano (T_E, T_R)</span>
+                  <span class="sub-hint">clique/arraste a mira · região escura = T_E &lt; T_E,mín</span>
+                </div>
+                <canvas id="cv-1d-map" class="interactive-map"></canvas>
+              </div>
+
+              <div class="canvas-box">
+                <div class="canvas-box-title">
+                  <span>Fatia 1D C_k(T_R) em T_E fixo: dois picos separados por zero</span>
+                  <span class="sub-hint">azul = SB &gt; SC (T₁) · carmesim = SC &gt; SB (DP/T₂)</span>
+                </div>
+                <canvas id="cv-1d-profile"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-box">
+              <div class="canvas-box-title">
+                <span>Resumo comparativo dos 3 critérios e escalada do pico T₁ (SB &gt; SC) ao encurtar T_E,mín</span>
+                <span class="sub-hint">valores exatos de python/out/otimos_1d.json</span>
+              </div>
+              <canvas id="cv-1d-compare"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- PARTE 3: CONCORDÂNCIA E MÚLTIPLOS MÁXIMOS LOCAIS -->
+        <section class="sub-block" aria-labelledby="h-1d-3">
+          <h3 id="h-1d-3"><span class="sub-num">3.</span> Os critérios concordam? Máximos globais, ponderações clássicas e 2ºs máximos locais</h3>
+          <p>
+            <strong>Não — os três critérios não apontam para o mesmo ótimo global nem têm o mesmo balanço entre ponderações.</strong> O domínio válido <code>T_R ≥ T_E + 10,5 ms</code> é dividido em <strong>duas bacias topográficas separadas por um vale de contraste exatamente zero</strong> ao longo da curva <code>S_SC = S_SB</code> (<code>T_R,nulo = 1055,2 ms</code> em <code>T_E = 22 ms</code>, chegando a <code>T_R = T_E</code> em <code>T_E ≈ 108 ms</code>). Como cada critério é módulo ou razão máxima simétrica, existem sempre <strong>dois máximos locais distintos</strong>: um no ramo <code>SC &gt; SB</code> (acima da curva, dominado por <code>DP</code> ou <code>T₂</code>) e outro no ramo <code>SB &gt; SC</code> (abaixo da curva, dominado por <code>T₁</code>):
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Critério</th>
+                  <th>Máximo global na página (<code>SC &gt; SB</code>)</th>
+                  <th>Ponderação clássica</th>
+                  <th>2º máximo local (<code>SB &gt; SC</code>, <code>T_E ≥ 22</code>)</th>
+                  <th>2º máx. c/ TE curto (<code>T_E = 6 ms</code>)</th>
+                  <th>Sinais <code>(S_SC, S_SB)</code> no global</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong><code>C₁ = máx(SC/SB, SB/SC)</code></strong></td>
+                  <td class="num"><code>(200, 4000) ms</code> → <strong><code>1,917×</code></strong></td>
+                  <td><strong>T₂</strong> (<code>T_E</code> e <code>T_R</code> máx.)</td>
+                  <td class="num"><code>(22, 100) ms</code> → <code>1,174×</code> (<code>T₁</code>)</td>
+                  <td class="num"><code>(6, 50) ms</code> → <code>1,230×</code></td>
+                  <td class="num"><code>(0,1089; 0,0568)</code></td>
+                </tr>
+                <tr>
+                  <td><strong><code>C₂ = |S_SC − S_SB|</code></strong></td>
+                  <td class="num"><code>(26, 4000) ms</code> → <strong><code>0,1235 M₀</code></strong></td>
+                  <td><strong>DP</strong> (<code>T_E</code> curto, <code>T_R</code> longo)</td>
+                  <td class="num"><code>(22, 450) ms</code> → <code>0,0190 M₀</code> (<code>T₁</code>)</td>
+                  <td class="num"><code>(6, 535) ms</code> → <code>0,0333 M₀</code></td>
+                  <td class="num"><code>(0,6246; 0,5011)</code></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>C₃ = |S_SC − S_SB| / √TR</code></strong></td>
+                  <td class="num"><code>(26, 4000) ms</code> → <strong><code>0,0618 M₀/√s</code></strong>*</td>
+                  <td><strong>DP</strong> (na página) · <strong>T₁</strong> em 50%</td>
+                  <td class="num"><code>(22, 300) ms</code> → <strong><code>0,0311 M₀/√s</code></strong> (<code>T₁</code>)</td>
+                  <td class="num"><code>(6, 315) ms</code> → <strong><code>0,0509 M₀/√s</code></strong></td>
+                  <td class="num"><code>(0,6246; 0,5011)</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--muted);">
+            *Nota de contorno: sem o teto de grade <code>T_R ≤ 4000 ms</code>, o pico irrestrito de <code>C₃</code> em <code>SC &gt; SB</code> ocorre logo além da borda, em <code>T_E = 22,8 ms, T_R = 4348 ms</code> (<code>0,0620 M₀/√s</code>); e na ponderação T₂ pura (<code>T_E = 100 ms</code>), <code>C₃</code> ainda alcança <code>0,0497 M₀/√s</code> em <code>T_R = 3497 ms</code>. Já os 2ºs máximos locais contínuos de <code>T_E = 22 ms</code> ocorrem em <code>T_R = 453,3 ms</code> (<code>C₂</code>) e <code>T_R = 293,2 ms</code> (<code>C₃</code>).
+          </p>
+          <p>
+            Figura 3-painéis gerada em Python/Matplotlib (validada contra <code>mrisim.simulate</code> em <code>float64</code> com erro máximo <code>4,11 × 10⁻¹⁵</code>): <a href="./python/out/fig_1d_criterios_contraste.png" target="_blank" rel="noopener"><code>python/out/fig_1d_criterios_contraste.png</code></a> (script <a href="./python/sec1_d.py"><code>python/sec1_d.py</code></a> e tabela JSON <a href="./python/out/otimos_1d.json"><code>python/out/otimos_1d.json</code></a>).
+          </p>
+        </section>
+
+        <!-- PARTE 4: ENCURTAMENTO DE PULSOS/GRADIENTES PARA TE < 22 MS E HARDWARE -->
+        <section class="sub-block" aria-labelledby="h-1d-4">
+          <h3 id="h-1d-4"><span class="sub-num">4.</span> Reduzindo pulsos e gradientes para <code>T_E &lt; 22 ms</code> e os limites de hardware</h3>
+          <p>
+            Na definição oficial <a href="./MRIsim/MRI_sequencelab_web/seq_spin_echo.json"><code>seq_spin_echo.json</code></a>, o pulso de <code>90°</code> dura <code>w = 5 ms</code> (após <code>tLead = 2 ms</code>), a codificação de fase e pré-fase ocorrem durante <code>tauEnc = 6 ms</code> logo em seguida, e o centro do pulso de <code>180°</code> fica em <code>t90 + T_E/2</code> (iniciando em <code>tLead + w/2 + T_E/2 − w/2 = tLead + T_E/2</code>). Evitar sobreposição entre o fim do gradiente (<code>tLead + w + tauEnc</code>) e o início do <code>180°</code> impõe a trava exata do compilador <code>T_E ≥ 2(w + tauEnc) = 22 ms</code> (junto com <code>T_E ≥ w + tauRo = 17 ms</code> e <code>T_R ≥ T_E + tLead + w/2 + tauRo/2 = T_E + 10,5 ms</code>).
+          </p>
+          <p>
+            Criamos a variante encurtada <a href="./sequences/spin_echo_short_te.json"><code>sequences/spin_echo_short_te.json</code></a> com <code>w = 1,5 ms</code>, <code>tLead = 0,5 ms</code>, <code>tauEnc = 1,5 ms</code> e <code>tauRo = 3,0 ms</code>. Verificada no compilador <code>mrisim</code>, ela rejeita <code>T_E = 4 ms</code> e compila a partir de <strong><code>T_E,mín = 6 ms</code></strong> (com <code>T_R ≥ T_E + 2,75 ms</code>). Enquanto o ótimo global de DP/T₂ (<code>SC &gt; SB</code>) já ocorre em <code>T_E ≥ 26 ms</code> e quase não muda, o <strong>2º máximo local (ponderação T₁, <code>SB &gt; SC</code>) cresce drasticamente à medida que <code>T_E,mín</code> cai</strong> porque reduz a perda <code>T₂</code> que antes punia fortemente a substância branca (<code>T₂ = 80 ms</code> vs <code>100 ms</code>):
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num"><code>T_E,mín</code> (ms)</th>
+                  <th class="num"><code>T_R,nulo</code> (ms)</th>
+                  <th class="num"><code>C₁</code> máx. <code>SB&gt;SC</code> (<code>T_R = 100 / 50</code>)</th>
+                  <th class="num"><code>C₂</code> máx. <code>SB&gt;SC</code> (<code>T_R</code>, <code>M₀</code>)</th>
+                  <th class="num"><code>C₃</code> máx. <code>SB&gt;SC</code> (<code>T_R</code>, <code>M₀/√s</code>)</th>
+                  <th class="num">% de <code>C₃</code> global DP (<code>0,0618</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">22 (página)</td>
+                  <td class="num">1055,2</td>
+                  <td class="num">1,174× / 1,187×</td>
+                  <td class="num"><code>453 ms</code> → 0,0190</td>
+                  <td class="num"><code>293 ms</code> → 0,0311</td>
+                  <td class="num">50,3%</td>
+                </tr>
+                <tr>
+                  <td class="num">14</td>
+                  <td class="num">1197,2</td>
+                  <td class="num">1,196× / 1,208×</td>
+                  <td class="num"><code>495 ms</code> → 0,0254</td>
+                  <td class="num"><code>306 ms</code> → 0,0401</td>
+                  <td class="num">65,0%</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td class="num"><strong>6 (<code>spin_echo_short_te.json</code>)</strong></td>
+                  <td class="num"><strong>1350,0</strong></td>
+                  <td class="num"><strong>1,218× / 1,230×</strong></td>
+                  <td class="num"><strong><code>536 ms</code> → 0,0333 (+75%)</strong></td>
+                  <td class="num"><strong><code>317 ms</code> → 0,0509 (+64%)</strong></td>
+                  <td class="num"><strong>82,5%</strong></td>
+                </tr>
+                <tr>
+                  <td class="num">0 (limite teórico)</td>
+                  <td class="num">1473,0</td>
+                  <td class="num">1,235× / 1,247×</td>
+                  <td class="num"><code>567 ms</code> → 0,0403</td>
+                  <td class="num"><code>323 ms</code> → 0,0603</td>
+                  <td class="num">97,7%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <p style="margin: 0 0 8px 0;"><strong>O que essa redução de <code>T_E</code> exige do hardware e qual o custo físico no ruído?</strong></p>
+            <ul class="key-points" style="margin-bottom: 0;">
+              <li><strong>Amplificador de RF, campo <code>B₁</code> e <code>SAR</code>:</strong> encurtar <code>w</code> de <code>5 ms</code> para <code>1,5 ms</code> (<code>3,33×</code>) mantendo os ângulos <code>90°</code>/<code>180°</code> exige aumentar a amplitude <code>B₁</code> em <code>3,33×</code> (pico de potência de RF <code>∝ B₁² ≈ 11×</code> maior) e eleva a taxa de absorção específica (<code>SAR ∝ B₁² · w ∝ 1/w ≈ 3,33×</code> no pulso), aproximando o protocolo do limite térmico regulatório em campo alto (ou exigindo reduzir o fator de aceleração / aumentar <code>T_R</code>).</li>
+              <li><strong>Amplitude máxima de gradiente (<code>G_máx</code>):</strong> para varrer a mesma resolução no espaço <em>k</em> (área <code>∫ G dt = N Δk / ɣ̄</code> invariante) em <code>tauEnc = 1,5 ms</code> e <code>tauRo = 3,0 ms</code> (<code>4×</code> mais curtos), os gradientes de codificação e leitura precisam de <strong>amplitude <code>4×</code> maior</strong>.</li>
+              <li><strong>Taxa de variação (<em>slew rate</em>) e <code>PNS</code>:</strong> subir e inverter gradientes <code>4×</code> mais fortes em frações de milissegundo exige <em>slew rates</em> muito mais altos das bobinas de gradiente, gerando campos elétricos induzidos (<code>dB/dt</code>) que podem disparar <strong>estimulação nervosa periférica (<code>PNS</code>)</strong> dolorosa no paciente ou aquecimento/correntes parasitas no criostato.</li>
+              <li><strong>Largura de banda (<code>BW</code>) e penalidade de ruído <code>σ ∝ √BW</code>:</strong> reduzir a janela de leitura <code>tauRo</code> de <code>12 ms</code> para <code>3,0 ms</code> mantendo <code>N</code> amostras multiplica a frequência de amostragem / banda por <code>4×</code>. Como o ruído térmico amostrado tem desvio-padrão <code>σ ∝ √BW</code>, cada eco passa a carregar <strong><code>2×</code> mais ruído</strong> (a eficiência efetiva cai à metade por esse termo, o que na prática só se justifica quando o ganho exponencial de sinal <code>T₂</code> compensa <code>√BW</code> ou mantendo <code>tauRo</code> assimétrica / banda intermediária!).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- PARTE 5: DEFESA DO MELHOR CRITÉRIO CLÍNICO -->
+        <section class="sub-block" aria-labelledby="h-1d-5">
+          <h3 id="h-1d-5"><span class="sub-num">5.</span> Veredito: qual é o melhor critério na prática clínica?</h3>
+          <div class="callout">
+            <ul class="key-points" style="margin-bottom: 0;">
+              <li><strong>Melhor critério objetivo: <code>C₃ = |S_SC − S_SB| / √TR</code></strong> (otimizando o <strong><code>CNR</code> por unidade de tempo de exame</strong>), sujeito a um <strong>piso mínimo de razão relativa</strong> (<code>C₁ ≳ 1,10–1,20</code>) para robustez visual contra não-uniformidades de bobina (<code>B₁⁻</code>).</li>
+              <li><strong>Por que <code>C₁ = máx(SC/SB, SB/SC)</code> falha sozinho:</strong> ignora completamente a amplitude absoluta e o ruído; manda operar em <code>(200, 4000) ms</code> onde <code>S_SC = 0,109</code> e <code>S_SB = 0,057</code> perderam cerca de 90% da magnetização — excelente contraste percentual em imagem sem ruído, mas imagem granulada e inutilizável na presença de ruído térmico real.</li>
+              <li><strong>Por que <code>C₂ = |S_SC − S_SB|</code> falha sozinho:</strong> maximiza a diferença bruta de um único disparo, ignorando que <code>T_R = 4000 ms</code> leva <strong><code>13,3×</code> mais tempo</strong> que um <code>T₁</code> em <code>T_R = 300 ms</code>; no tempo gasto para um único exame DP de <code>T_R = 4 s</code>, um protocolo <code>T₁</code> com <code>T_E</code> curto acumula 13 médias e entrega quase o mesmo <code>CNR</code> final!</li>
+              <li><strong>Por que <code>C₃</code> vence:</strong> mede diretamente a detectabilidade estatística real entre tecidos por minuto de máquina ocupado (<code>CNR ∝ C₃</code> em banda fixa). Apenas quando <code>T_E</code> e <code>T_R</code> se reduzem em hardware rápido (<code>tauRo</code> encurtado) é preciso multiplicar o critério por <code>1/√BW ∝ √tauRo</code> para não ignorar o ruído adicional da banda larga.</li>
+            </ul>
+          </div>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -1877,16 +2120,17 @@
     <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
   </footer>
 
-  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=1c"></script>
-  <script src="./js/mrisim_data.js?v=1c"></script>
-  <script src="./js/sec0a.js?v=1c"></script>
-  <script src="./js/sec0b.js?v=1c"></script>
-  <script src="./js/sec0c.js?v=1c"></script>
-  <script src="./js/sec0d.js?v=1c"></script>
-  <script src="./js/sec0e.js?v=1c"></script>
-  <script src="./js/sec0f.js?v=1c"></script>
-  <script src="./js/sec0g.js?v=1c"></script>
-  <script src="./js/sec1b.js?v=1c"></script>
-  <script src="./js/sec1c.js?v=1c"></script>
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=1d"></script>
+  <script src="./js/mrisim_data.js?v=1d"></script>
+  <script src="./js/sec0a.js?v=1d"></script>
+  <script src="./js/sec0b.js?v=1d"></script>
+  <script src="./js/sec0c.js?v=1d"></script>
+  <script src="./js/sec0d.js?v=1d"></script>
+  <script src="./js/sec0e.js?v=1d"></script>
+  <script src="./js/sec0f.js?v=1d"></script>
+  <script src="./js/sec0g.js?v=1d"></script>
+  <script src="./js/sec1b.js?v=1d"></script>
+  <script src="./js/sec1c.js?v=1d"></script>
+  <script src="./js/sec1d.js?v=1d"></script>
 </body>
 </html>
