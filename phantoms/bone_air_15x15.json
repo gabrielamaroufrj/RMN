@@ -1,0 +1,12 @@
+{
+  "format": "didactic-mri-phantom/1",
+  "id": "bone_air_15x15",
+  "name": { "pt": "Osso cortical vs. Ar (15×15)", "en": "Cortical bone vs. Air (15×15)" },
+  "background": "air",
+  "shapes": [
+    { "type": "disk", "tissue": "fat", "center": [0, 0], "r": 0.90, "note": "anel externo de gordura" },
+    { "type": "disk", "tissue": "gm", "center": [0, 0], "r": 0.78, "note": "tecido mole homogêneo" },
+    { "type": "disk", "tissue": "bone", "center": [-0.36, 0.0], "r": 0.27, "note": "inserto de osso cortical (14 px em N=15)" },
+    { "type": "disk", "tissue": "air", "center": [0.36, 0.0], "r": 0.27, "note": "cavidade de ar simétrica (14 px em N=15)" }
+  ]
+}

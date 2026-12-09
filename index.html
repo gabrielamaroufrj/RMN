@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=1h" />
+  <link rel="stylesheet" href="styles.css?v=2d" />
 </head>
 <body>
   <header class="site-header">
@@ -63,9 +63,12 @@
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-label">2. Sequência nova</div>
+        <div class="nav-group-label">2. Osso Cortical (UTE)</div>
         <ul class="nav-list">
-          <li class="nav-item pending"><span class="nav-row"><span>2.a – 2.d Projeto e análise</span><span class="nav-tag">em breve</span></span></li>
+          <li class="nav-item active"><a href="#sec-2a"><span>2.a Arquitetura UTE</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-2b"><span>2.b Validação física</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-2c"><span>2.c Imagens e gradientes</span><span class="nav-tag">pronto</span></a></li>
+          <li class="nav-item active"><a href="#sec-2d"><span>2.d Limitações do modelo</span><span class="nav-tag">pronto</span></a></li>
         </ul>
       </div>
     </aside>
@@ -2638,6 +2641,622 @@
           </div>
         </section>
       </article>
+
+      <div class="sec-divider" aria-label="Início da Seção 2">Seção 2 · Projeto de Sequência: Detecção de Osso Cortical (UTE)</div>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (2.a): ARQUITETURA DA SEQUÊNCIA UTE DUAL-ECHO         -->
+      <!-- ========================================================= -->
+      <article id="sec-2a" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 2 · Opção 6 · Item (2.a)</p>
+          <h2>Por que UTE Dual-Echo, diagrama de pulsos e trajetória no espaço <em>k</em></h2>
+          <p class="item-lead">
+            No dicionário de 3 T (<a href="./MRIsim/MRI_sequencelab_web/tissues.json"><code>tissues.json</code></a>), o osso cortical tem <code>PD = 0,20</code>, <code>T₁ = 250 ms</code> e <strong><code>T₂ = 0,4 ms</code></strong> (água ligada à matriz mineral), enquanto o ar tem <code>PD = 0,00</code>. Em qualquer Spin Echo convencional (<code>TE ≥ 22 ms</code>), <code>e<sup>−22/0,4</sup> ≈ 1,3 × 10⁻²⁴</code>: o sinal ósseo desaparece antes da leitura e fica indistinguível do ar (ambos pretos). Projetamos um <strong>eco de gradiente ultracurto de duplo eco unipolar (UTE Dual-Echo)</strong> em <a href="./sequences/ute_dual_echo.json"><code>sequences/ute_dual_echo.json</code></a> para capturar o osso no 1º eco e isolá-lo por subtração.
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-2a-1">
+          <h3 id="h-2a-1"><span class="sub-num">1.</span> O que o UTE faz que o Spin Echo não faz</h3>
+          <ul class="key-points">
+            <li><strong>Elimina o pulso de 180°:</strong> no Spin Echo, a necessidade de esperar <code>TE/2 = w + τ_enc</code> mais metade da leitura força <code>TE ≥ 22 ms</code> (ou <code>6 ms</code> mesmo no SE extremo de <code>1.d</code>, onde <code>e<sup>−6/0,4</sup> = 3,1 × 10⁻⁷</code> ainda apaga o osso). No GRE, apenas um pulso de RF curto (<code>w = 0,10 ms</code>) e o pré-fasador/codificador (<code>τ_pre = 0,15 ms</code>) precedem o 1º eco em <strong><code>TE₁ = 0,35 ms</code></strong>, preservando <strong><code>e<sup>−0,35/0,4</sup> = 41,69%</code></strong> do sinal transverso ósseo.</li>
+            <li><strong>Segundo eco unipolar com flyback (<code>TE₂ = 2,30 ms</code>):</strong> após a leitura rápida do 1º eco (<code>τ_Ro1 = 0,30 ms</code>), um lobo <em>flyback</em> de área <code>−N</code> (<code>τ_fly = 0,30 ms</code>) devolve <code>kₓ</code> de <code>+N/2</code> a <code>−N/2</code> para que o 2º eco (<code>τ_Ro2 = 0,60 ms</code>) varra o espaço <em>k</em> na mesma polaridade. Em <code>TE₂ = 2,30 ms</code> (água e gordura em fase a 3 T), o osso cai por um fator <strong><code>e<sup>−ΔTE/T₂</sup> = e<sup>−1,95/0,4</sup> = 7,635 × 10⁻³</code></strong> (<code>0,32%</code> do inicial), enquanto tecidos moles (<code>T₂ ≥ 80 ms</code>) decaem menos que <code>2,5%</code>.</li>
+            <li><strong>Isolamento por diferença e escolha do ângulo de Ernst:</strong> a diferença <code>Img₁ − Img₂</code> cancela o parênquima mole e a cavidade de ar (<code>0 − 0 = 0</code>), realçando seletivamente o osso cortical — exatamente o princípio de geração de mapas óssos e <em>CT sintéticas</em> para correção de atenuação em PET/RM e planejamento em radioterapia. Para <code>TR = 30 ms</code> e <code>T₁ = 250 ms</code>, escolhemos <code>α = 28° ≈ α_E,osso = arccos(e<sup>−30/250</sup>) = 27,51°</code>.</li>
+          </ul>
+          <div class="equation-box">
+            t_RF = 0,15 ms · t_Pre ∈ [0,20; 0,35] ms · UTE1 ∈ [0,35; 0,65] ms (TE₁ = 0,35 ms) · Fly (−N) ∈ [1,75; 2,05] ms · UTE2 ∈ [2,15; 2,75] ms (TE₂ = 2,30 ms)
+          </div>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-2a-2">
+          <h3 id="h-2a-2"><span class="sub-num">2.</span> Diagrama interativo (sub-ms vs. TR completo) e trajetória 2D no espaço <em>k</em></h3>
+          <div id="anim-2a" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Painel 2.a · Arquitetura temporal e trajetória k-space da sequência UTE Dual-Echo</h4>
+                <p class="lab-sub">Alterne entre a janela sub-ms ativa e o TR completo (30 ms com spoiler ideal), varra <code>k_y</code> e ajuste <code>TE₁</code> / <code>TE₂</code>.</p>
+              </div>
+              <span id="a2-readout" class="time-readout">TE₁=0,35 ms · TE₂=2,3 ms · t_active=2,75 ms</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group" aria-label="Escala temporal do diagrama">
+                <button type="button" class="ctrl-btn a2-zoom active" data-zoom="subms">Zoom janela ativa (0–3 ms)</button>
+                <button type="button" class="ctrl-btn a2-zoom" data-zoom="full">TR completo (0–30 ms + spoiler)</button>
+              </div>
+              <label class="slider-field" for="a2-ky">
+                <span>Linha <code>k_y</code>:</span>
+                <input id="a2-ky" type="range" min="-7" max="7" step="1" value="7" />
+              </label>
+              <label class="slider-field" for="a2-te1">
+                <span><code>TE₁</code> (ms):</span>
+                <input id="a2-te1" type="range" min="0.35" max="0.70" step="0.05" value="0.35" />
+              </label>
+              <label class="slider-field" for="a2-te2">
+                <span><code>TE₂</code> (ms):</span>
+                <input id="a2-te2" type="range" min="1.6" max="8.0" step="0.1" value="2.3" />
+              </label>
+            </div>
+
+            <div id="a2-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <canvas id="cv-2a-diag"></canvas>
+              </div>
+              <div class="canvas-box">
+                <canvas id="cv-2a-kspace"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bloco / Evento</th>
+                  <th>Janela temporal (ms)</th>
+                  <th>Duração (ms)</th>
+                  <th class="num">Área / Parâmetro</th>
+                  <th>Função física na sequência</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Pulso RF (<code>y</code>)</td>
+                  <td><code>0,10 → 0,20</code> (<code>t_RF = 0,15</code>)</td>
+                  <td><code>w = 0,10</code></td>
+                  <td class="num"><code>α = 28°</code></td>
+                  <td>Excitação rápida perto do ângulo de Ernst do osso (<code>27,51°</code>) sem 180°</td>
+                </tr>
+                <tr>
+                  <td>Pré-fase + Fase (<code>x, y</code>)</td>
+                  <td><code>0,20 → 0,35</code></td>
+                  <td><code>τ_pre = 0,15</code></td>
+                  <td class="num"><code>kₓ = −N/2</code>, <code>k_y ∈ [−7, +7]</code></td>
+                  <td>Deslocamento simultâneo até a borda esquerda da linha <code>k_y</code></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Eco 1 (<code>UTE1</code>)</strong></td>
+                  <td><code>0,35 → 0,65</code> (eco em <code>0,50</code>)</td>
+                  <td><code>τ_Ro1 = 0,30</code></td>
+                  <td class="num"><code>+N</code> · <strong><code>TE₁ = 0,35 ms</code></strong></td>
+                  <td>Varre <code>kₓ</code> de <code>−N/2</code> a <code>+N/2</code>; preserva <strong>41,7%</strong> do sinal ósseo</td>
+                </tr>
+                <tr>
+                  <td>Flyback (<code>x</code>)</td>
+                  <td><code>t_Ro2 − 0,40 → −0,10</code></td>
+                  <td><code>τ_fly = 0,30</code></td>
+                  <td class="num"><code>−N</code> (sem ADC)</td>
+                  <td>Retorna <code>kₓ</code> a <code>−N/2</code> para manter polaridade unipolar idêntica no 2º eco</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Eco 2 (<code>UTE2</code>)</strong></td>
+                  <td><code>2,15 → 2,75</code> (eco em <code>2,45</code>)</td>
+                  <td><code>τ_Ro2 = 0,60</code></td>
+                  <td class="num"><code>+N</code> · <strong><code>TE₂ = 2,30 ms</code></strong></td>
+                  <td>Varre <code>kₓ</code> após decaimento ósseo (<code>0,32%</code>); água/gordura em fase a 3 T</td>
+                </tr>
+                <tr>
+                  <td>Preparação + Spoiler</td>
+                  <td><code>n = 0..34</code> · <code>spoil @ 30 ms</code></td>
+                  <td><code>TR = 30,0 ms</code></td>
+                  <td class="num"><code>50</code> disparos (<code>1,50 s</code>)</td>
+                  <td>Zera <code>M⊥</code> ao fim de cada TR (FLASH ideal) e estabiliza <code>M_z</code> antes de <code>n = 35</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Figura em alta resolução gerada antes da implementação da página: <a href="./python/out/fig_2a_diagrama_ute.png" target="_blank" rel="noopener"><code>python/out/fig_2a_diagrama_ute.png</code></a>.
+          </p>
+        </section>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (2.b): ARQUIVO JSON, VALIDAÇÃO NO MRISIM E TEORIA     -->
+      <!-- ========================================================= -->
+      <article id="sec-2b" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 2 · Opção 6 · Item (2.b)</p>
+          <h2>Arquivo <code>.json</code> portável, validação no site do MRIsim e previsões quantitativas</h2>
+          <p class="item-lead">
+            Implementamos a sequência em <a href="./sequences/ute_dual_echo.json"><code>sequences/ute_dual_echo.json</code></a> com expressões portáveis idênticas nos motores Python e JavaScript: <code>shots = "N + nPrep"</code>, <code>step = pe[floor(max(0, n - nPrep))]</code> e aquisição condicional dupla (<code>UTE1</code> e <code>UTE2</code> para <code>n ≥ nPrep</code>) controlada pelo seletor <code>echoMode</code> (<code>dual</code>, <code>echo1</code>, <code>echo2</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-2b-1">
+          <h3 id="h-2b-1"><span class="sub-num">1.</span> Teste ao vivo no site oficial do MRIsim e checagem da trajetória/disparos</h3>
+          <div class="callout">
+            <strong>Validação ao vivo em <a href="https://w40n5k1.github.io/MRIsim/" target="_blank" rel="noopener"><code>https://w40n5k1.github.io/MRIsim/</code></a>:</strong> os dois arquivos (<a href="./sequences/ute_dual_echo.json"><code>ute_dual_echo.json</code></a> via <code>carregar sequência</code> e <a href="./phantoms/bone_air_15x15.json"><code>bone_air_15x15.json</code></a> via <code>carregar fantoma</code>) foram carregados e executados diretamente na página do Prof. Bruno com <code>N = 15</code> (<code>50</code> disparos = <code>35</code> de preparação sem ADC + <code>15</code> linhas <code>k_y</code> de <code>+7</code> a <code>−7</code>), obtendo <strong>zero erros de compilação ou simulação</strong>, <code>Shot 50/50 · k = (0,00, 0,00) · aquisição completa</code> e reconstrução completa dos <code>113/113</code> modos de Fourier.
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fantoma (<code>N = 15</code>)</th>
+                  <th><code>echoMode</code> no MRIsim Web</th>
+                  <th class="num">Amostras UTE1 / UTE2</th>
+                  <th class="num">Máx. |Δ| Web (<code>dt=0,1</code>)</th>
+                  <th class="num">Máx. |Δ| Python (<code>dt=0,1</code>)</th>
+                  <th>Comportamento observado na reconstrução</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>brain</code> (Cérebro)</td>
+                  <td><code>echo1</code> (Somente Eco 1)</td>
+                  <td class="num"><code>225 / 0</code></td>
+                  <td class="num"><strong><code>0,0028</code></strong></td>
+                  <td class="num"><code>0,0028</code></td>
+                  <td>Anel cortical ósseo nitidamente visível ao redor do encéfalo</td>
+                </tr>
+                <tr>
+                  <td><code>brain</code> (Cérebro)</td>
+                  <td><code>echo2</code> (Somente Eco 2)</td>
+                  <td class="num"><code>0 / 225</code></td>
+                  <td class="num"><strong><code>0,0017</code></strong></td>
+                  <td class="num"><code>0,0017</code></td>
+                  <td>Osso cortical escuro/zerado; parênquima e couro cabeludo preservados</td>
+                </tr>
+                <tr>
+                  <td><code>brain</code> (Cérebro)</td>
+                  <td><code>dual</code> (Ambos no visualizador único)</td>
+                  <td class="num"><code>225 / 225</code> (<code>450</code>)</td>
+                  <td class="num"><code>0,1174</code></td>
+                  <td class="num"><code>0,1174</code></td>
+                  <td><em>Insight:</em> o <code>Map(kx,ky)</code> único do visualizador sobrescreve UTE1 por UTE2 enquanto usa o ideal de UTE1 (daí o seletor <code>echoMode</code>)</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><code>bone_air_15x15</code></td>
+                  <td><code>echo1</code> (Somente Eco 1)</td>
+                  <td class="num"><code>225 / 0</code></td>
+                  <td class="num"><strong><code>0,0023</code></strong></td>
+                  <td class="num"><code>0,0023</code></td>
+                  <td>Disco de osso à esquerda visível; cavidade de ar à direita totalmente preta</td>
+                </tr>
+                <tr>
+                  <td><code>bone_air_15x15</code></td>
+                  <td><code>echo2</code> (Somente Eco 2)</td>
+                  <td class="num"><code>0 / 225</code></td>
+                  <td class="num"><strong><code>0,0005</code></strong></td>
+                  <td class="num"><code>0,0005</code></td>
+                  <td>Ambos os discos (osso e ar) pretos, comprovando ambiguidade do eco tardio</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Cada linha <code>k_y ∈ [−7, +7]</code> é adquirida exatamente <strong>1 vez por eco</strong> (total <code>225</code> amostras em <code>UTE1</code> + <code>225</code> em <code>UTE2</code> = <code>450</code> amostras em modo <code>dual</code>, e <code>0</code> amostras nos primeiros <code>35</code> disparos de preparação), coincidindo exatamente com o diagrama e a trajetória projetados em <strong>(2.a)</strong>. Em nossa página (Painel 2.c e script Python), separamos <code>sim.samples</code> por <code>label === "UTE1"</code> e <code>"UTE2"</code> antes de reconstruir para gerar <code>Img₁</code>, <code>Img₂</code> e <code>Img₁ − Img₂</code> simultaneamente.
+          </p>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-2b-2">
+          <h3 id="h-2b-2"><span class="sub-num">2.</span> Previsões quantitativas verificadas (Ernst, transiente GRE e razão <code>S₂/S₁ = e<sup>−ΔTE/T₂</sup></code>)</h3>
+          <div class="equation-box">
+            M_z,ss = M₀(1 − E₁) / (1 − r), &nbsp; r = e<sup>−TR/T₁</sup> cos α &nbsp;|&nbsp; M_z(n) = M_z,ss + r<sup>n</sup>(M₀ − M_z,ss) &nbsp;|&nbsp; α_E,osso = arccos(e<sup>−30/250</sup>) = 27,51° &nbsp;|&nbsp; S₂/S₁ = e<sup>−ΔTE/T₂</sup>
+          </div>
+          <p>
+            Em dupla precisão (<code>float64</code>, <a href="./python/out/verificacao_2b_ute.json"><code>verificacao_2b_ute.json</code></a>, passo <code>dt = 0,05 ms</code>), confrontamos a simulação completa de Bloch com três previsões fechadas:
+          </p>
+          <ul class="key-points">
+            <li><strong>Curva de Ernst e magnetização ideal no disparo central (<code>n_c = 42</code>):</strong> variando <code>α ∈ {5°, 15°, 28°, 45°, 70°, 90°}</code>, a magnitude transversa <code>rec.ideal</code> coincide com a fórmula exata do disparo <code>n_c = 42</code> com erro máximo global de <strong><code>8,29 × 10⁻¹⁵</code></strong> (Eco 1) e <strong><code>7,84 × 10⁻¹⁵</code></strong> (Eco 2).</li>
+            <li><strong>Convergência ao estado estacionário GRE com <code>nPrep = 35</code>:</strong> o acompanhamento de <code>M_z(n)</code> antes de cada pulso RF nos disparos <code>n = 0..49</code> bate com a progressão geométrica de razão <code>r = e<sup>−TR/T₁</sup> cos α</code> até <strong><code>2,05 × 10⁻¹⁴</code></strong>. Com <code>nPrep = 35</code>, o excesso transiente inicial <code>r³⁵</code> já decaiu abaixo de <code>1%</code> em todos os tecidos (mesmo no líquor, <code>r = 0,8764 ⇒ r³⁵ = 0,0099</code>). Relativamente a <code>M_z,ss</code> (onde o líquor parte de <code>M₀/M_z,ss = 16,55×</code>, exigindo <code>n₁% = 55,7</code> para <code>1%</code> de <code>M_z,ss</code>), o osso atinge <code>&lt; 1%</code> em apenas <code>n₁% = 18,5</code> disparos (desvio de <strong><code>0,003%</code></strong> no centro de <em>k</em>, <code>n = 42</code>) e a gordura em <code>24,4</code> disparos (<strong><code>0,028%</code></strong> em <code>n = 42</code>), mantendo o resíduo final abaixo de <code>0,0028</code>.</li>
+            <li><strong>Razão entre ecos <code>S₂ / S₁ = e<sup>−ΔTE/T₂</sup></code>:</strong> variando <code>TE₂ ∈ [1,6; 8,0] ms</code> com <code>TE₁ = 0,35 ms</code> fixo, a razão medida nos píxeis de osso cortical em <code>ideal</code> reproduz <code>e<sup>−ΔTE/0,4 ms</sup></code> com erro máximo de <strong><code>5,49 × 10⁻¹⁵</code></strong>.</li>
+          </ul>
+
+          <div id="anim-2b" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Painel 2.b · Verificador físico ao vivo (<code>SeqEngine</code> · cérebro <code>N = 15</code>)</h4>
+                <p class="lab-sub">Ajuste <code>α</code>, <code>TE₂</code> e <code>nPrep</code> para testar em tempo real a curva de Ernst, o transiente e o decaimento exponencial.</p>
+              </div>
+              <span id="b2-readout" class="time-readout">α = 28° · TE₂ = 2,3 ms · nPrep = 35</span>
+            </div>
+
+            <div class="controls-bar">
+              <label class="slider-field" for="b2-alpha">
+                <span><code>α</code> (°):</span>
+                <input id="b2-alpha" type="range" min="5" max="90" step="1" value="28" />
+              </label>
+              <label class="slider-field" for="b2-te2">
+                <span><code>TE₂</code> (ms):</span>
+                <input id="b2-te2" type="range" min="1.6" max="8.0" step="0.1" value="2.3" />
+              </label>
+              <div class="btn-group" aria-label="Disparos de preparação nPrep">
+                <button type="button" class="ctrl-btn b2-prep" data-prep="0">nPrep=0</button>
+                <button type="button" class="ctrl-btn b2-prep" data-prep="10">10</button>
+                <button type="button" class="ctrl-btn b2-prep" data-prep="20">20</button>
+                <button type="button" class="ctrl-btn b2-prep active" data-prep="35">35</button>
+                <button type="button" class="ctrl-btn b2-prep" data-prep="50">50</button>
+              </div>
+            </div>
+
+            <div id="b2-banner" class="stage-banner"></div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+              <div class="canvas-box"><canvas id="cv-2b-ernst"></canvas></div>
+              <div class="canvas-box"><canvas id="cv-2b-trans"></canvas></div>
+              <div class="canvas-box"><canvas id="cv-2b-decay"></canvas></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num"><code>TE₂</code> (ms)</th>
+                  <th class="num"><code>ΔTE</code> (ms)</th>
+                  <th class="num"><code>e<sup>−ΔTE/0,4</sup></code> (teoria)</th>
+                  <th class="num"><code>ideal E2/E1</code> (osso)</th>
+                  <th class="num">Erro absoluto</th>
+                  <th class="num">Osso em <code>Img₁ − Img₂</code></th>
+                  <th class="num">Razão Osso / Gordura</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num"><code>1,6</code></td>
+                  <td class="num"><code>1,25</code></td>
+                  <td class="num"><code>4,394 × 10⁻²</code></td>
+                  <td class="num"><code>4,394 × 10⁻²</code></td>
+                  <td class="num"><code>2,8 × 10⁻¹⁷</code></td>
+                  <td class="num"><code>+0,01982</code></td>
+                  <td class="num"><strong><code>12,35×</code></strong></td>
+                </tr>
+                <tr>
+                  <td class="num"><code>2,0</code></td>
+                  <td class="num"><code>1,65</code></td>
+                  <td class="num"><code>1,616 × 10⁻²</code></td>
+                  <td class="num"><code>1,616 × 10⁻²</code></td>
+                  <td class="num"><code>5,5 × 10⁻¹⁵</code></td>
+                  <td class="num"><code>+0,02043</code></td>
+                  <td class="num"><code>9,61×</code></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td class="num"><strong><code>2,3</code></strong> (em fase)</td>
+                  <td class="num"><strong><code>1,95</code></strong></td>
+                  <td class="num"><strong><code>7,635 × 10⁻³</code></strong></td>
+                  <td class="num"><strong><code>7,635 × 10⁻³</code></strong></td>
+                  <td class="num"><code>3,5 × 10⁻¹⁵</code></td>
+                  <td class="num"><strong><code>+0,02061</code></strong></td>
+                  <td class="num"><strong><code>8,18×</code></strong></td>
+                </tr>
+                <tr>
+                  <td class="num"><code>3,0</code></td>
+                  <td class="num"><code>2,65</code></td>
+                  <td class="num"><code>1,327 × 10⁻³</code></td>
+                  <td class="num"><code>1,327 × 10⁻³</code></td>
+                  <td class="num"><code>4,5 × 10⁻¹⁶</code></td>
+                  <td class="num"><code>+0,02075</code></td>
+                  <td class="num"><code>6,04×</code></td>
+                </tr>
+                <tr>
+                  <td class="num"><code>5,0</code></td>
+                  <td class="num"><code>4,65</code></td>
+                  <td class="num"><code>8,940 × 10⁻⁶</code></td>
+                  <td class="num"><code>8,940 × 10⁻⁶</code></td>
+                  <td class="num"><code>3,0 × 10⁻¹⁸</code></td>
+                  <td class="num"><code>+0,02078</code></td>
+                  <td class="num"><code>3,44×</code></td>
+                </tr>
+                <tr>
+                  <td class="num"><code>8,0</code></td>
+                  <td class="num"><code>7,65</code></td>
+                  <td class="num"><code>4,944 × 10⁻⁹</code></td>
+                  <td class="num"><code>4,944 × 10⁻⁹</code></td>
+                  <td class="num"><code>1,7 × 10⁻²¹</code></td>
+                  <td class="num"><code>+0,02078</code></td>
+                  <td class="num"><code>2,11×</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Nota de projeto: embora <code>TE₂ = 1,6 ms</code> dê razão osso/gordura ligeiramente maior (<code>12,35×</code>) porque a gordura decai ainda menos antes do 2º eco, <strong><code>TE₂ = 2,30 ms</code></strong> é a escolha clínica padrão em 3 T por colocar água e gordura em fase e ainda manter <code>99,24%</code> do sinal ósseo zerado entre os ecos com isolamento de <strong><code>8,18×</code></strong> sobre a gordura. Figura: <a href="./python/out/fig_2b_validacao_ute.png" target="_blank" rel="noopener"><code>python/out/fig_2b_validacao_ute.png</code></a>.
+          </p>
+        </section>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (2.c): FANTOMA DEDICADO, CÉREBRO N=15 E GRADIENTES    -->
+      <!-- ========================================================= -->
+      <article id="sec-2c" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 2 · Opção 6 · Item (2.c)</p>
+          <h2>Fantoma <code>bone_air_15x15</code>, Cérebro (<code>N = 15</code>), comparação com Spin Echo e gradientes em 20 cm</h2>
+          <p class="item-lead">
+            Para demonstrar que a sequência resolve exatamente a ambiguidade osso vs. ar em <code>N = 15</code>, usamos tanto o fantoma oficial <strong><code>brain</code></strong> (que exibe o anel craniano de osso cortical apenas a partir de <code>N ≥ 15</code>) quanto o fantoma simétrico <a href="./phantoms/bone_air_15x15.json"><code>phantoms/bone_air_15x15.json</code></a>: anel externo de gordura (<code>r = 0,90</code>), disco de tecido mole (<code>gm</code>, <code>r = 0,78</code>) e dois insertos idênticos lado a lado — <strong>osso cortical à esquerda</strong> (<code>x = −0,36</code>, <code>14 px</code>) e <strong>cavidade de ar à direita</strong> (<code>x = +0,36</code>, <code>14 px</code>).
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-2c-1">
+          <h3 id="h-2c-1"><span class="sub-num">1.</span> UTE Dual-Echo vs. Spin Echo lado a lado e calculadora de gradientes físicos</h3>
+          <div id="anim-2c" class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <h4 class="lab-title">Painel 2.c · Imagens UTE vs. Spin Echo e amplitudes físicas de gradiente</h4>
+                <p class="lab-sub">Compare cérebro e osso vs. ar, alterne <code>nPrep = 35</code> vs. <code>0</code> e calcule os gradientes para <code>N = 15</code> e <code>N = 256</code>.</p>
+              </div>
+              <span id="c2-readout" class="time-readout">FOV=20 cm · N=15 · G_máx=5,87 mT/m</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="btn-group" aria-label="Fantoma 15x15">
+                <button type="button" class="ctrl-btn c2-phantom active" data-phantom="brain">Cérebro (N=15)</button>
+                <button type="button" class="ctrl-btn c2-phantom" data-phantom="bone_air_15x15">bone_air_15x15</button>
+              </div>
+              <div class="btn-group" aria-label="Preparação estacionária">
+                <button type="button" class="ctrl-btn c2-prep active" data-n-prep="35">nPrep = 35</button>
+                <button type="button" class="ctrl-btn c2-prep" data-n-prep="0">nPrep = 0</button>
+              </div>
+              <div class="btn-group" aria-label="Campo de visão FOV">
+                <button type="button" class="ctrl-btn c2-fov" data-fov-cm="16">FOV 16 cm</button>
+                <button type="button" class="ctrl-btn c2-fov active" data-fov-cm="20">20 cm</button>
+                <button type="button" class="ctrl-btn c2-fov" data-fov-cm="24">24 cm</button>
+              </div>
+              <div class="btn-group" aria-label="Matriz para gradientes">
+                <button type="button" class="ctrl-btn c2-n active" data-grad-n="15">Grad. N=15</button>
+                <button type="button" class="ctrl-btn c2-n" data-grad-n="256">Grad. N=256</button>
+              </div>
+            </div>
+
+            <div id="c2-banner" class="stage-banner"></div>
+
+            <div class="grid-lab-top">
+              <div class="canvas-box">
+                <canvas id="cv-2c-imgs"></canvas>
+              </div>
+              <div class="canvas-box">
+                <canvas id="cv-2c-bars"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fantoma / Protocolo (<code>N = 15</code>)</th>
+                  <th class="num"><code>T_acq</code> (s)</th>
+                  <th class="num">Osso cort.</th>
+                  <th class="num">Gordura</th>
+                  <th class="num">Subst. cinz.</th>
+                  <th class="num">Líquor / Ar</th>
+                  <th>Achado quantitativo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cérebro · <code>SE (22/500)</code></td>
+                  <td class="num"><code>7,50</code></td>
+                  <td class="num"><code>−0,00807</code></td>
+                  <td class="num"><code>+0,53422</code></td>
+                  <td class="num"><code>+0,21005</code></td>
+                  <td class="num"><code>+0,12491</code> (CSF)</td>
+                  <td>Osso completamente ausente (artefato Gibbs negativo da gordura/crânio)</td>
+                </tr>
+                <tr>
+                  <td>Cérebro · <code>SE (22/4000)</code></td>
+                  <td class="num"><code>60,00</code></td>
+                  <td class="num"><code>−0,00259</code></td>
+                  <td class="num"><code>+0,75133</code></td>
+                  <td class="num"><code>+0,64815</code></td>
+                  <td class="num"><code>+0,63239</code> (CSF)</td>
+                  <td><code>40×</code> mais lento que a UTE e ainda assim cego ao osso cortical</td>
+                </tr>
+                <tr>
+                  <td>Cérebro · <code>UTE Eco 1 (0,35 ms)</code></td>
+                  <td class="num"><code>1,50</code></td>
+                  <td class="num"><strong><code>+0,02067</code></strong></td>
+                  <td class="num"><code>+0,17369</code></td>
+                  <td class="num"><code>+0,06675</code></td>
+                  <td class="num"><code>+0,03012</code> (CSF)</td>
+                  <td>Resíduo <code>0,0028</code>; anel craniano recuperado no 1º eco</td>
+                </tr>
+                <tr>
+                  <td>Cérebro · <code>UTE Eco 2 (2,30 ms)</code></td>
+                  <td class="num"><code>1,50</code></td>
+                  <td class="num"><code>+0,00006</code></td>
+                  <td class="num"><code>+0,17117</code></td>
+                  <td class="num"><code>+0,06548</code></td>
+                  <td class="num"><code>+0,03022</code> (CSF)</td>
+                  <td>Resíduo <code>0,0017</code>; osso cai <code>99,7%</code> enquanto tecidos moles mantêm sinal</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Cérebro · <code>UTE (Eco 1 − Eco 2)</code></strong></td>
+                  <td class="num"><strong><code>1,50</code></strong></td>
+                  <td class="num"><strong><code>+0,02061</code></strong></td>
+                  <td class="num"><code>+0,00252</code></td>
+                  <td class="num"><code>+0,00127</code></td>
+                  <td class="num"><code>−0,00010</code> (CSF)</td>
+                  <td><strong>Osso isolado com razão Osso/Gordura = <code>8,18×</code></strong> (<code>40×</code> mais rápido que SE DP)</td>
+                </tr>
+                <tr>
+                  <td><code>bone_air</code> · <code>SE (22/500)</code></td>
+                  <td class="num"><code>7,50</code></td>
+                  <td class="num"><code>−0,00791</code></td>
+                  <td class="num"><code>+0,54301</code></td>
+                  <td class="num"><code>+0,21302</code></td>
+                  <td class="num"><code>−0,00110</code> (Ar)</td>
+                  <td>Inserto ósseo à esquerda idêntico à cavidade de ar à direita</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>bone_air</code> · <code>UTE Diff (nPrep=35)</code></strong></td>
+                  <td class="num"><strong><code>1,50</code></strong></td>
+                  <td class="num"><strong><code>+0,02040</code></strong></td>
+                  <td class="num"><code>+0,00259</code></td>
+                  <td class="num"><code>+0,00126</code></td>
+                  <td class="num"><code>0,00000</code> (Ar)</td>
+                  <td><strong>Osso = <code>+0,02040</code> vs. Ar = <code>0</code></strong> (resíduo E1 cai <strong><code>25,8×</code></strong>: <code>0,0600 → 0,0023</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Figuras Python/Matplotlib completas: <a href="./python/out/fig_2c_ute_vs_se_cerebro.png" target="_blank" rel="noopener"><code>fig_2c_ute_vs_se_cerebro.png</code></a> e <a href="./python/out/fig_2c_osso_vs_ar.png" target="_blank" rel="noopener"><code>fig_2c_osso_vs_ar.png</code></a>.
+          </p>
+        </section>
+
+        <section class="sub-block" aria-labelledby="h-2c-2">
+          <h3 id="h-2c-2"><span class="sub-num">2.</span> Cálculo exato dos gradientes exigidos em <code>FOV = 20 cm</code> (<code>N = 15</code> e <code>N = 256</code>)</h3>
+          <p>
+            Na parametrização do MRIsim, cada lobo possui área adimensional <code>A = ɣ̄ · G · τ · FOV</code> em ciclos, com <code>ɣ̄ = 42,577478518 MHz/T = 42,577478518 ciclos/(ms · mT)</code> e <code>FOV = 0,20 m</code>. Portanto, a amplitude física de cada lobo retangular de duração <code>τ</code> (ms) é dada exatamente por:
+          </p>
+          <div class="equation-box">
+            G [mT/m] = |A| / (ɣ̄ · τ [ms] · FOV [m]) = |A| / (42,577478518 · τ [ms] · 0,20)
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Lobo de gradiente</th>
+                  <th>Duração <code>τ</code> (ms)</th>
+                  <th>Área adimensional <code>|A|</code></th>
+                  <th class="num"><code>G</code> para <code>N = 15</code> (<code>mT/m</code>)</th>
+                  <th class="num"><code>G</code> para <code>N = 256</code> (<code>mT/m</code>)</th>
+                  <th>Exequibilidade em hardware clínico (<code>40–80 mT/m</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Pré-fasador <code>G_pre</code> (<code>x</code>)</td>
+                  <td><code>0,15</code></td>
+                  <td><code>N / 2</code> (<code>7,5</code> vs. <code>128</code>)</td>
+                  <td class="num"><strong><code>5,87</code></strong> (<code>5,8716</code>)</td>
+                  <td class="num"><strong><code>100,21</code></strong> (<code>100,2095</code>)</td>
+                  <td><code>N=15</code>: trivial · <code>N=256</code>: excede gradiente clínico padrão</td>
+                </tr>
+                <tr>
+                  <td>Codificação <code>G_pe,máx</code> (<code>y</code>)</td>
+                  <td><code>0,15</code></td>
+                  <td><code>(N−1)/2</code> (<code>7</code> vs. <code>127</code>)</td>
+                  <td class="num"><strong><code>5,48</code></strong> (<code>5,4802</code>)</td>
+                  <td class="num"><strong><code>99,43</code></strong> (<code>99,4266</code>)</td>
+                  <td><code>N=15</code>: trivial · <code>N=256</code>: excede gradiente clínico padrão</td>
+                </tr>
+                <tr>
+                  <td>Leitura Eco 1 <code>G_ro1</code> (<code>x</code>)</td>
+                  <td><code>0,30</code></td>
+                  <td><code>N</code> (<code>15</code> vs. <code>256</code>)</td>
+                  <td class="num"><strong><code>5,87</code></strong> (<code>5,8716</code>)</td>
+                  <td class="num"><strong><code>100,21</code></strong> (<code>100,2095</code>)</td>
+                  <td>Exige bobinas especiais (p.ex. Cima.X / Connectom) ou <code>τ_Ro1</code> mais longo</td>
+                </tr>
+                <tr>
+                  <td>Flyback <code>G_fly</code> (<code>x</code>)</td>
+                  <td><code>0,30</code></td>
+                  <td><code>N</code> (<code>15</code> vs. <code>256</code>)</td>
+                  <td class="num"><strong><code>5,87</code></strong> (<code>5,8716</code>)</td>
+                  <td class="num"><strong><code>100,21</code></strong> (<code>100,2095</code>)</td>
+                  <td>Idêntico em magnitude a <code>G_ro1</code> (sinal invertido)</td>
+                </tr>
+                <tr>
+                  <td>Leitura Eco 2 <code>G_ro2</code> (<code>x</code>)</td>
+                  <td><code>0,60</code></td>
+                  <td><code>N</code> (<code>15</code> vs. <code>256</code>)</td>
+                  <td class="num"><strong><code>2,94</code></strong> (<code>2,9358</code>)</td>
+                  <td class="num"><strong><code>50,10</code></strong> (<code>50,1047</code>)</td>
+                  <td>Dentro da faixa clínica de <code>45–80 mT/m</code> mesmo em <code>N = 256</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Nota física crítica revelada pelo cálculo: em matriz didática <code>N = 15</code>, <code>5,87 mT/m</code> é extremamente suave; já em matriz clínica <strong><code>N = 256</code></strong> no mesmo <code>FOV = 20 cm</code> (resolução submilimétrica de <code>0,78 mm</code>, com <code>T_acq = (256 + 35) · 30 ms = 8,73 s</code>), manter o pré-fasador cartesiano em <code>0,15 ms</code> exige <strong><code>100,21 mT/m</code></strong> — acima dos <code>40–80 mT/m</code> típicos de scanners clínicos de corpo inteiro (a menos que se abandone o pré-fasador cartesiano usando aquisição radial a partir do centro <em>k = 0</em>!). Dados completos em <a href="./python/out/verificacao_2c_ute.json"><code>python/out/verificacao_2c_ute.json</code></a>.
+          </p>
+        </section>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- ITEM (2.d): LIMITAÇÕES FÍSICAS E EXTENSÕES DO MODELO       -->
+      <!-- ========================================================= -->
+      <article id="sec-2d" class="section-card">
+        <header class="item-header">
+          <p class="item-eyebrow">Seção 2 · Opção 6 · Item (2.d)</p>
+          <h2>O que o MRIsim não mostra sobre a UTE e o que precisaria ser acrescentado ao modelo</h2>
+          <p class="item-lead">
+            Como todo modelo didático de Bloch com 1 isocromato por pixel, pulsos duros e gradientes retangulares ideais, o MRIsim captura com exatidão didática a física de <code>T₁</code>/<code>T₂</code> e o espaço <em>k</em>, mas omite seis fenômenos determinantes na UTE clínica real:
+          </p>
+        </header>
+
+        <section class="sub-block" aria-labelledby="h-2d-1">
+          <h3 id="h-2d-1"><span class="sub-num">1.</span> Fenômenos físicos e limitações de hardware omitidos + como modelá-los</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Aspecto físico / Hardware</th>
+                  <th>Simplificação atual no MRIsim</th>
+                  <th>Impacto real na UTE clínica</th>
+                  <th>O que acrescentar ao simulador</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Relaxação <code>T₂*</code> e suscetibilidade (<code>Δχ</code>)</strong></td>
+                  <td>1 único isocromato na frequência de Larmor (<code>Δω = 0</code>); logo, no modelo atual, um GRE tem decaimento puramente <code>T₂</code>, idêntico ao de um Spin Echo de mesmo <code>TE</code>.</td>
+                  <td>Interfaces osso/ar (seios da face, mastoide, traqueia) têm <code>Δχ ≈ 9 ppm</code> (<code>Δν ≈ 1,1 kHz</code> a 3 T), encurtando <code>T₂* &lt; T₂</code>, gerando perda de sinal adicional e distorções geométricas fora de ressonância.</td>
+                  <td>Múltiplos isocromatos <code>M</code> por voxel com distribuição de frequências <code>Δω_m</code> (Lorentziana para <code>R₂' = 1/T₂* − 1/T₂</code>) + mapa macroscópico <code>ΔB₀(r)</code> na precessão de <code>simulate()</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. <em>Slew rate</em> finito e trajetórias radiais/ZTE</strong></td>
+                  <td>Gradientes são degraus retangulares instantâneos (<em>slew rate</em> infinito): em <code>N=256</code>, salta para <code>100,2 mT/m</code> em <code>0 ns</code> durante <code>0,15 ms</code>.</td>
+                  <td>Com <code>SR = 200 T/m/s</code>, subir a <code>100 mT/m</code> leva <code>0,50 ms</code> só de rampa — já maior que <code>T₂ = 0,4 ms</code> do osso! Por isso a UTE clínica <strong>não usa pré-fasador cartesiano</strong>: adquire radialmente do centro (<code>k = 0 → k_máx</code>) amostrando já na rampa de subida (<em>ramp sampling</em>) ou mantém gradiente ligado durante o RF (ZTE/PETRA).</td>
+                  <td>Suportar gradientes trapezoidais/arbitrários <code>Gₓ(t), G_y(t)</code> por amostra temporal com integração explícita de <code>k(t)</code> não-cartesiana e reconstrução por <em>gridding</em> / NUFFT com compensação de densidade.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Pulso de RF finito e seleção de fatia</strong></td>
+                  <td>Excitação instantânea no centro <code>t_RF</code> sem relaxação interna (<code>T₂</code>) durante <code>w = 0,10 ms</code> e sem gradiente <code>G_z</code> (fatia já selecionada).</td>
+                  <td>Como <code>w/T₂ = 0,10/0,40 = 0,25</code>, spins ósseos decaem e desfasam durante o próprio pulso (reduzindo o ângulo efetivo e alargando a PSF); além disso, pulsos seletivos padrão exigem refasamento em <code>z</code> que atrasaria <code>TE</code> — UTE 2D real usa pares de pulsos <em>half-RF</em> com <code>±G_z</code>, ou adquire 3D não-seletivo (<em>hard pulse</em>).</td>
+                  <td>Integrar equações de Bloch subpasso a subpasso durante <code>B₁(t)</code> com <code>T₁, T₂</code> ativos e acrescentar eixo <code>z</code> (espessura finita com perfil de fatia e <em>half-RF</em>).</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Deslocamento químico (água–gordura)</strong></td>
+                  <td>Todas as espécies têm mesma frequência central; apenas as fases dos gradientes diferenciam pixels.</td>
+                  <td>A 3 T, a gordura precessa a <code>Δf ≈ −440 Hz</code> relativo à água (oposição de fase em <code>1,15 ms</code>, em fase em <strong><code>2,30 ms</code></strong>). Se <code>TE₁ = 0,35 ms</code> e <code>TE₂ ≠ 2,3 ms</code>, gordura e água se subtraem destrutivamente em pixels parciais, simulando osso falso na interface músculo/gordura ou borrando bordas por <em>chemical shift</em>!</td>
+                  <td>Termo de frequência específica por tecido <code>ω_cs</code> na matriz do fantoma, permitindo reproduzir a batida em fase (<code>2,3 ms</code>) vs. oposição (<code>1,15 ms</code>) e o deslocamento espacial em <code>G_fe</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>5. Tempo morto de T/R, correntes parasitas (<em>eddy</em>) e <em>spoiling</em> real</strong></td>
+                  <td>ADC abre no instante exato em que o pré-fasador fecha (folga nula) e <code>spoiler: true</code> aniquila instantaneamente <code>M⊥ → 0</code> ao fim de cada TR.</td>
+                  <td>Em hardware real, comutar TX→RX exige <code>50–100 µs</code> de tempo morto, e gradientes ultrarrápidos induzem <em>eddy currents</em> que deslocam <code>k(t)</code> e distorcem o ponto zero do eco. Ademais, <em>RF/gradient spoiling</em> imperfeito deixa caminhos de coerência (ecos estimulados / SSFP) quando <code>TR ≪ T₂</code> dos tecidos moles.</td>
+                  <td>Definir <code>t_dead</code> mínimo entre RF e ADC, convolver <code>G(t)</code> com funções resposta exponenciais (<code>τ_eddy</code>), e modelar fase RF quadrática <code>φ_n = φ₀ + ½ Ψ n(n+1)</code> com <em>spoiler</em> real por gradiente de desfasamento intravoxel.</td>
+                </tr>
+                <tr>
+                  <td><strong>6. Água ligada vs. água livre no osso e ruído/SNRs em 3D</strong></td>
+                  <td>Osso modelado por um único <code>T₂ = 0,4 ms</code> sem ruído térmico ou volume parcial de córtex fino (<code>2–4 mm</code>).</td>
+                  <td>O osso cortical real é bi-exponencial: ~75–80% água ligada ao colágeno/hidroxiapatita (<code>T₂* ≈ 0,3–0,4 ms</code>) e ~20% água livre em poros de Havers (<code>T₂ ≈ 1–5 ms</code>, biomarcador de porosidade/osteoporose); além disso, <code>PD = 0,20</code> com <code>α = 28°</code> resulta em sinal absoluto baixo (<code>0,0206 M₀</code>), exigindo atenção rigorosa a ruído (<strong>1.h</strong>) e <em>averaging</em> 3D.</td>
+                  <td>Permitir múltiplos compartimentos sub-voxel no arquivo de tecidos (<code>f_bound, f_pore</code>) e adicionar ruído gaussiano complexo proporcional a <code>√BW</code> na leitura UTE1 (cuja banda <code>1/τ_Ro1</code> é o dobro da de UTE2).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>Conclusão integrada do projeto (Seção 2):</strong> O protocolo <strong>UTE Dual-Echo</strong> cumpriu integralmente todos os critérios físicos e computacionais: captura o osso cortical em <code>TE₁ = 0,35 ms</code> onde o Spin Echo é cego (<code>−0,008</code>), suprime o osso em <code>TE₂ = 2,30 ms</code> em exato acordo com <code>e<sup>−ΔTE/T₂</sup></code> (<code>7,635 × 10⁻³</code>, erro <code>3,5 × 10⁻¹⁵</code>), isola osso de ar e gordura (<code>8,18×</code> no cérebro, <code>0,00000</code> no ar em <a href="./phantoms/bone_air_15x15.json"><code>bone_air_15x15</code></a>), valida-se ao vivo em <a href="https://w40n5k1.github.io/MRIsim/" target="_blank" rel="noopener"><code>MRIsim Web</code></a> com zero erros e evidencia com clareza numérica (<code>100,21 mT/m</code> em <code>N = 256</code>) por que sistemas clínicos migram do pré-fasador cartesiano para aquisição radial a partir do centro do espaço <em>k</em>.
+          </div>
+        </section>
+      </article>
     </main>
   </div>
 
@@ -2646,22 +3265,25 @@
     <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
   </footer>
 
-  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=1h"></script>
-  <script src="./js/mrisim_data.js?v=1h"></script>
-  <script src="./js/recon_utils.js?v=1h"></script>
-  <script src="./js/sec0a.js?v=1h"></script>
-  <script src="./js/sec0b.js?v=1h"></script>
-  <script src="./js/sec0c.js?v=1h"></script>
-  <script src="./js/sec0d.js?v=1h"></script>
-  <script src="./js/sec0e.js?v=1h"></script>
-  <script src="./js/sec0f.js?v=1h"></script>
-  <script src="./js/sec0g.js?v=1h"></script>
-  <script src="./js/sec1b.js?v=1h"></script>
-  <script src="./js/sec1c.js?v=1h"></script>
-  <script src="./js/sec1d.js?v=1h"></script>
-  <script src="./js/sec1e.js?v=1h"></script>
-  <script src="./js/sec1f.js?v=1h"></script>
-  <script src="./js/sec1g.js?v=1h"></script>
-  <script src="./js/sec1h.js?v=1h"></script>
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=2d"></script>
+  <script src="./js/mrisim_data.js?v=2d"></script>
+  <script src="./js/recon_utils.js?v=2d"></script>
+  <script src="./js/sec0a.js?v=2d"></script>
+  <script src="./js/sec0b.js?v=2d"></script>
+  <script src="./js/sec0c.js?v=2d"></script>
+  <script src="./js/sec0d.js?v=2d"></script>
+  <script src="./js/sec0e.js?v=2d"></script>
+  <script src="./js/sec0f.js?v=2d"></script>
+  <script src="./js/sec0g.js?v=2d"></script>
+  <script src="./js/sec1b.js?v=2d"></script>
+  <script src="./js/sec1c.js?v=2d"></script>
+  <script src="./js/sec1d.js?v=2d"></script>
+  <script src="./js/sec1e.js?v=2d"></script>
+  <script src="./js/sec1f.js?v=2d"></script>
+  <script src="./js/sec1g.js?v=2d"></script>
+  <script src="./js/sec1h.js?v=2d"></script>
+  <script src="./js/sec2a.js?v=2d"></script>
+  <script src="./js/sec2b.js?v=2d"></script>
+  <script src="./js/sec2c.js?v=2d"></script>
 </body>
 </html>

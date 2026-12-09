@@ -547,3 +547,59 @@
 ### Resposta 23 (Xamã)
 > Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), incluindo os arquivos portáteis `sequences/spin_echo_ss.json` e `phantoms/gm_wm_half_9x9.json`, o script `python/sec1_efgh.py` com as respectivas verificações em `python/out/` (`verificacao_1e.json` a `verificacao_1h.json` e as cinco figuras Matplotlib `fig_1e_residuo_ss.png` a `fig_1h_ruido_cnr.png`), os módulos JavaScript `js/mrisim_data.js`, `js/recon_utils.js`, `js/sec1e.js` a `js/sec1h.js`, o relatório completo em `index.html` (`?v=1h`, itens `0.a`–`0.g` e `1.a`–`1.h` ativos na barra lateral) e `Lore.md`. O diretório `MRIsim/` permaneceu intacto, a árvore de trabalho ficou limpa e a reconstrução do GitHub Pages foi disparada.
 
+---
+
+## Interação 24 — Planejamento (`/plan /grill-me`) da Seção 2: Detecção de Osso (UTE) e pedido de validação no MRIsim Web
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 24 (Usuário)
+> /plan /grill-me Vamos avançar para a seção 2. Eu quero que faça sobre o item 6 "Detecção de osso (UTE)". Respoda todas as 4 questões.
+> faça tabém testes usando o site do Bruno https://w40n5k1.github.io/MRIsim/ usando o nosso .json para validar o que faremos no que será produzido para a nossa página.
+
+### Resposta 24 (Xamã)
+> Estruturei o plano completo da **Seção 2 — Opção 6 (Detecção de Osso Cortical por UTE)** após alinhar todas as decisões de arquitetura e física com o usuário:
+> 1. **Arquitetura da sequência (`sequences/ute_dual_echo.json`):** GRE/FLASH com spoiler e duplo eco unipolar via lobo *flyback* ($-N$), eliminando o pulso de $180^\circ$ ($w = 0{,}10\text{ ms}$, $t_{\text{Lead}} = 0{,}10\text{ ms}$, $\tau_{\text{Pre}} = 0{,}15\text{ ms}$, $\tau_{\text{Ro1}} = 0{,}30\text{ ms}$, $\tau_{\text{Fly}} = 0{,}30\text{ ms}$, $\tau_{\text{Ro2}} = 0{,}60\text{ ms}$), com $T_{E,1} = 0{,}35\text{ ms}$, $T_{E,2} = 2{,}30\text{ ms}$ (em fase água/gordura a $3\text{ T}$, $\Delta T_E = 1{,}95\text{ ms}$), $T_R = 30\text{ ms}$, $\alpha = 28^\circ$ (ângulo de Ernst do osso cortical em $27{,}51^\circ$), $n_{\text{Prep}} = 35$ repetições iniciais sem aquisição e seletor `echoMode` (`dual`, `echo1`, `echo2`).
+> 2. **Fantomas:** validação tanto no cérebro padrão em $N = 15$ (única resolução com osso cortical no fantoma original) quanto no fantoma simétrico dedicado `phantoms/bone_air_15x15.json` opondo um disco de osso cortical à esquerda e uma cavidade de ar à direita.
+> 3. **Validação cruzada externa e interna:** carregamento direto dos dois arquivos `.json` no site oficial do Prof. Bruno (`w40n5k1.github.io/MRIsim/`), comparação em precisão `float64` em Python (`python/sec2_ute.py`), construção dos módulos interativos (`js/sec2a.js` a `js/sec2c.js`) no relatório (`index.html`), auditoria visual em navegador real e atualização de `Lore.md` antes de `commit`/`push`.
+
+---
+
+## Interação 25 — Implementação, testes no site oficial MRIsim e verificação completa da Seção 2 (`2.a`–`2.d`)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 25 (Usuário)
+> (Continuação automática da execução do plano aprovado da Seção 2 — Detecção de Osso UTE.)
+
+### Resposta 25 (Xamã)
+> Concluí integralmente a **Seção 2 — Opção 6 (Detecção de Osso Cortical — UTE Dual-Echo)**, validando nossos `.json` ao vivo no site oficial do Prof. Bruno (`w40n5k1.github.io/MRIsim/`), em dupla precisão (`float64`) no `MRIsim` Python e no relatório web interativo (pausando antes de `commit` e `push` para revisão).
+>
+> **Arquivos criados ou atualizados no repositório `RMN/`:**
+> - `sequences/ute_dual_echo.json` e `phantoms/bone_air_15x15.json`: sequência portável GRE-UTE dual-echo unipolar com faixas seguras ($T_{E,1} \in [0{,}35;\, 0{,}70]\text{ ms}$, $T_{E,2} \in [1{,}6;\, 10{,}0]\text{ ms}$, garantindo ausência de sobreposição de gradientes) e fantoma simétrico osso vs. ar ($14\text{ px}$ cada).
+> - `python/sec2_ute.py` e saídas `python/out/verificacao_2b_ute.json`, `verificacao_2c_ute.json`, `fig_2a_diagrama_ute.png`, `fig_2b_validacao_ute.png`, `fig_2c_ute_vs_se_cerebro.png` e `fig_2c_osso_vs_ar.png`.
+> - `js/mrisim_data.js`, `js/sec2a.js`, `js/sec2b.js` e `js/sec2c.js`: inclusão dos dados portáteis e dos três módulos sob demanda (`#anim-2a`, `#anim-2b` e `#anim-2c`).
+> - `index.html`: ativação de `2.a`–`2.d` na barra lateral (todos os 19 itens prontos, zero pendentes), redação completa dos itens `(2.a)` a `(2.d)` e atualização de cache para `?v=2d`.
+> - `resposta_sec2_ute_preview.html` e `walkthrough.md` na pasta de artefatos; registro em `Lore.md`.
+>
+> **Principais resultados obtidos e verificações realizadas:**
+> 1. **Validação ao vivo em `w40n5k1.github.io/MRIsim/` (`N = 15`):** zero erros de compilação ou simulação após carregar ambos os arquivos `.json`, completando todos os `50/50` disparos e `113/113` modos de Fourier. Em `brain`, `echo1` preservou o crânio ósseo (resíduo máximo `0,0028`), `echo2` anulou o osso (`0,0017`) e `dual` revelou o comportamento do visualizador único ao sobrescrever `UTE1` por `UTE2` em `(kx, ky)` (`0,1174`), justificando o seletor `echoMode`. Em `bone_air_15x15`, `echo1` exibiu o osso à esquerda contra o ar preto à direita (`0,0023`), enquanto `echo2` tornou ambos pretos (`0,0005`). Todos os valores coincidiram com Python a 4 casas decimais.
+> 2. **Item (2.b) — Física GRE-UTE em `float64` (`dt = 0,05 ms`):** ângulo de Ernst do osso cortical em $\alpha_E = 27{,}51^\circ$ ($T_R = 30\text{ ms}$, $T_1 = 250\text{ ms}$), erro máximo contra a expressão exata do disparo central ($n_c = 42$) de **$8{,}29 \times 10^{-15}$**, aderência do transiente $M_z(n)$ à lei geométrica $r = e^{-T_R/T_1}\cos\alpha$ dentro de **$2{,}05 \times 10^{-14}$** e razão entre ecos $S_2/S_1 = e^{-\Delta T_E/T_2} = 7{,}635 \times 10^{-3}$ ($\Delta T_E = 1{,}95\text{ ms}$) com erro **$5{,}49 \times 10^{-15}$**.
+> 3. **Item (2.c) — Imagens e gradientes físicos em $\text{FOV} = 20\text{ cm}$:** no cérebro ($N = 15$), a UTE em $T_{\text{acq}} = 1{,}50\text{ s}$ ($40\times$ mais rápida que Spin Echo $22/4000$) isola o osso por diferença com sinal $+0{,}02061$ e razão osso/gordura de **$8{,}18\times$**; em `bone_air_15x15`, entrega $+0{,}02040$ no osso contra $0{,}00000$ no ar e reduz o resíduo em $25{,}8\times$ ($0{,}0600 \to 0{,}0023$) ao ligar $n_{\text{Prep}} = 35$. Para $\text{FOV} = 20\text{ cm}$, o gradiente máximo necessário é de **$5{,}87\text{ mT/m}$** em $N = 15$ e **$100{,}21\text{ mT/m}$** em $N = 256$ (ultrapassando os $40\text{–}80\text{ mT/m}$ clínicos devido ao pré-fasador de $0{,}15\text{ ms}$).
+> 4. **Item (2.d) — Limites do modelo MRIsim:** discussão detalhada de $T_2^*$ e suscetibilidade osso/ar ($\Delta\chi \approx 9\text{ ppm}$), *slew rate* finito motivando trajetória radial a partir do centro *k* ou ZTE, decaimento $T_2$ durante o pulso RF e seleção *half-RF*, deslocamento químico água–gordura a $3\text{ T}$, tempo morto T/R, *eddy currents*, *spoiling* real, componente bi-exponencial da água livre/ligada no osso e SNR térmica em banda alargada.
+> 5. **Verificação visual no relatório web:** zero erros JavaScript, 19 itens ativos, todas as 9 animações anteriores pausadas (`"Reproduzir"`) na carga inicial e canvases enquadrados em `#anim-2a`, `#anim-2b` e `#anim-2c`. O diretório `MRIsim/` segue intacto e aguardando autorização para `commit` e `push`.
+
+---
+
+## Interação 26 — Commit e push da Seção 2 (`2.a`–`2.d`: Detecção de Osso Cortical — UTE)
+
+- **Data:** 2026-12-09
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 26 (Usuário)
+> Sim
+
+### Resposta 26 (Xamã)
+> Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), contemplando os arquivos portáteis `sequences/ute_dual_echo.json` e `phantoms/bone_air_15x15.json`, o script `python/sec2_ute.py` e seus respectivos artefatos em `python/out/` (`verificacao_2b_ute.json`, `verificacao_2c_ute.json`, `fig_2a_diagrama_ute.png`, `fig_2b_validacao_ute.png`, `fig_2c_ute_vs_se_cerebro.png` e `fig_2c_osso_vs_ar.png`), os módulos JavaScript `js/mrisim_data.js`, `js/sec2a.js`, `js/sec2b.js` e `js/sec2c.js`, a Seção 2 completa em `index.html` (`?v=2d`, todos os 19 itens ativos na barra lateral) e `Lore.md`. O diretório `MRIsim/` permaneceu intocado, a árvore de trabalho ficou limpa e a implantação no GitHub Pages foi disparada.

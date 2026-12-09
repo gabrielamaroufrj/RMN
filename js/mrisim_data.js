@@ -1,4 +1,4 @@
-// Dados originais do MRIsim (Prof. Bruno Mota) embutidos para compatibilidade offline e GitHub Pages.
+// Dados originais do MRIsim (Prof. Bruno Mota) e extensões didáticas da Seção 1 e Seção 2 para compatibilidade offline e GitHub Pages.
 window.MRISIM_DATA = {
   "tissues": {
     "format": "didactic-mri-tissues/1",
@@ -911,6 +911,322 @@ window.MRISIM_DATA = {
           "Sequence: 90° about y; simultaneous readout prephaser (+N/2 Δk) and phase encoding before 180°; 180° about x (k → −k); readout (+N Δk, kₓ from −N/2 to +N/2) with echo at the center."
         ]
       }
+    },
+    "ute_dual_echo": {
+      "id": "ute_dual_echo",
+      "format": "didactic-mri-sequence/1",
+      "name": {
+        "pt": "UTE Dual-Echo (Detecção de Osso)",
+        "en": "Dual-Echo UTE (Bone Detection)"
+      },
+      "subtitle": {
+        "pt": "eco de gradiente ultracurto + 2º eco com flyback unipolar para isolar o osso cortical",
+        "en": "ultrashort gradient echo + 2nd echo with unipolar flyback to isolate cortical bone"
+      },
+      "lead": {
+        "pt": "Pulso RF curto de ângulo α (sem 180°), pré-fasador/fase de 0,15 ms, 1º eco em TE₁ = 0,35 ms (osso cortical com T₂ = 0,4 ms preservado), lobo flyback (−N) e 2º eco em TE₂ = 2,3 ms (osso zerado; tecidos moles preservados). Inclui nPrep disparos de preparação sem ADC para atingir o estado estacionário GRE antes da linha central.",
+        "en": "Short α RF pulse (no 180°), 0.15 ms prephaser/phase-encode, 1st echo at TE₁ = 0.35 ms (cortical bone T₂ = 0.4 ms preserved), flyback lobe (−N), and 2nd echo at TE₂ = 2.3 ms (bone decayed; soft tissues preserved). Includes nPrep dummy shots without ADC to reach GRE steady state."
+      },
+      "relax": {
+        "T1": 250,
+        "T2": 0.4
+      },
+      "phantom": "brain",
+      "params": [
+        {
+          "id": "alpha",
+          "label": "α",
+          "min": 5,
+          "max": 90,
+          "step": 1,
+          "default": 28,
+          "unit": "°",
+          "title": {
+            "pt": "ângulo de flip (Ernst do osso em TR=30 ms é 27,5°)",
+            "en": "flip angle (bone Ernst angle at TR=30 ms is 27.5°)"
+          }
+        },
+        {
+          "id": "TE1",
+          "label": "TE₁",
+          "min": 0.35,
+          "max": 0.7,
+          "step": 0.05,
+          "default": 0.35,
+          "unit": "ms",
+          "title": {
+            "pt": "tempo do 1º eco ultracurto (comparável a T₂ = 0,4 ms do osso)",
+            "en": "1st ultrashort echo time (comparable to bone T₂ = 0.4 ms)"
+          }
+        },
+        {
+          "id": "TE2",
+          "label": "TE₂",
+          "min": 1.6,
+          "max": 10,
+          "step": 0.1,
+          "default": 2.3,
+          "unit": "ms",
+          "title": {
+            "pt": "tempo do 2º eco tardio (2,3 ms = água/gordura em fase a 3 T)",
+            "en": "2nd late echo time (2.3 ms = water/fat in-phase at 3 T)"
+          }
+        },
+        {
+          "id": "TR",
+          "label": "TR",
+          "min": 12,
+          "max": 100,
+          "step": 2,
+          "default": 30,
+          "unit": "ms"
+        },
+        {
+          "id": "nPrep",
+          "label": "nPrep",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "default": 35,
+          "unit": "",
+          "title": {
+            "pt": "repetições iniciais sem ADC para atingir o estado estacionário GRE",
+            "en": "dummy shots without ADC to reach GRE steady state"
+          }
+        },
+        {
+          "id": "echoMode",
+          "type": "select",
+          "default": "dual",
+          "label": {
+            "pt": "ecos adquiridos (ADC)",
+            "en": "acquired echoes (ADC)"
+          },
+          "options": [
+            {
+              "value": "dual",
+              "label": {
+                "pt": "Ambos os ecos (UTE1 + UTE2)",
+                "en": "Both echoes (UTE1 + UTE2)"
+              },
+              "values": {
+                "useE1": 1,
+                "useE2": 1
+              }
+            },
+            {
+              "value": "echo1",
+              "label": {
+                "pt": "Somente Eco 1 (UTE — osso visível)",
+                "en": "Echo 1 only (UTE — bone visible)"
+              },
+              "values": {
+                "useE1": 1,
+                "useE2": 0
+              }
+            },
+            {
+              "value": "echo2",
+              "label": {
+                "pt": "Somente Eco 2 (tardio — osso some)",
+                "en": "Echo 2 only (late — bone dark)"
+              },
+              "values": {
+                "useE1": 0,
+                "useE2": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "spoiler",
+          "type": "checkbox",
+          "default": true,
+          "label": {
+            "pt": "zerar M⊥ ao fim do TR (spoiler ideal FLASH)",
+            "en": "zero M⊥ at end of TR (ideal FLASH spoiler)"
+          }
+        }
+      ],
+      "constants": {
+        "w": 0.1,
+        "tLead": 0.1,
+        "tauPre": 0.15,
+        "tauRo1": 0.3,
+        "tauFly": 0.3,
+        "tauRo2": 0.6
+      },
+      "tables": {
+        "pe": "range(HALF, -HALF, -1)"
+      },
+      "shots": "N + nPrep",
+      "TR": "TR",
+      "vars": {
+        "Apre": "-N/2",
+        "tRF": "tLead + w/2",
+        "tPre": "tLead + w",
+        "tEcho1": "tRF + TE1",
+        "tRo1": "tEcho1 - tauRo1/2",
+        "tEcho2": "tRF + TE2",
+        "tRo2": "tEcho2 - tauRo2/2",
+        "tFly": "tRo2 - tauFly - 0.10"
+      },
+      "shotVars": {
+        "step": "pe[floor(max(0, n - nPrep))]"
+      },
+      "shotLabel": "Shot ${n+1}/${N+nPrep} · G_pe = ${+step} → k_y = ${+step}",
+      "events": [
+        {
+          "type": "rf",
+          "t": "tLead",
+          "dur": "w",
+          "flip": "alpha",
+          "axis": "y",
+          "desc": {
+            "pt": "pulso de RF de ${alpha}° (rotação em torno de y)",
+            "en": "${alpha}° RF pulse (rotation about y)"
+          }
+        },
+        {
+          "type": "grad",
+          "axis": "x",
+          "t": "tPre",
+          "dur": "tauPre",
+          "area": "Apre",
+          "desc": {
+            "pt": "pré-fase de leitura (Gfe): kₓ vai a −${N/2}",
+            "en": "readout prephaser (Gfe): kₓ goes to −${N/2}"
+          }
+        },
+        {
+          "type": "grad",
+          "axis": "y",
+          "t": "tPre",
+          "dur": "tauPre",
+          "area": "step",
+          "label": "${+step}",
+          "ghost": "pe",
+          "desc": {
+            "pt": "codificação de fase (Gpe): k_y vai a ${+step}",
+            "en": "phase encoding (Gpe): k_y goes to ${+step}"
+          }
+        },
+        {
+          "type": "grad",
+          "axis": "x",
+          "t": "tRo1",
+          "dur": "tauRo1",
+          "area": "N",
+          "desc": {
+            "pt": "leitura Eco 1 (UTE): Gfe varre kₓ de −${N/2} a +${N/2}",
+            "en": "Echo 1 readout (UTE): Gfe sweeps kₓ from −${N/2} to +${N/2}"
+          }
+        },
+        {
+          "type": "adc",
+          "t": "tRo1",
+          "dur": "tauRo1",
+          "n": "N",
+          "if": "(n >= nPrep) * useE1",
+          "label": "UTE1",
+          "desc": {
+            "pt": "amostras UTE1 em TE₁ = ${TE1} ms",
+            "en": "UTE1 samples at TE₁ = ${TE1} ms"
+          }
+        },
+        {
+          "type": "grad",
+          "axis": "x",
+          "t": "tFly",
+          "dur": "tauFly",
+          "area": "-N",
+          "desc": {
+            "pt": "flyback (Gfe = −N): retorna kₓ de +${N/2} a −${N/2}",
+            "en": "flyback (Gfe = −N): returns kₓ from +${N/2} to −${N/2}"
+          }
+        },
+        {
+          "type": "grad",
+          "axis": "x",
+          "t": "tRo2",
+          "dur": "tauRo2",
+          "area": "N",
+          "desc": {
+            "pt": "leitura Eco 2 (tardio): Gfe varre kₓ de −${N/2} a +${N/2}",
+            "en": "Echo 2 readout (late): Gfe sweeps kₓ from −${N/2} to +${N/2}"
+          }
+        },
+        {
+          "type": "adc",
+          "t": "tRo2",
+          "dur": "tauRo2",
+          "n": "N",
+          "if": "(n >= nPrep) * useE2",
+          "label": "UTE2",
+          "desc": {
+            "pt": "amostras UTE2 em TE₂ = ${TE2} ms",
+            "en": "UTE2 samples at TE₂ = ${TE2} ms"
+          }
+        },
+        {
+          "type": "spoil",
+          "t": "TR",
+          "if": "spoiler"
+        },
+        {
+          "type": "arrow",
+          "t": "tRF",
+          "to": "tEcho1",
+          "label": "T_{E,1}",
+          "style": "te",
+          "level": 0
+        },
+        {
+          "type": "arrow",
+          "t": "tRF",
+          "to": "tEcho2",
+          "label": "T_{E,2}",
+          "style": "esp",
+          "level": 1
+        },
+        {
+          "type": "arrow",
+          "t": "tRF",
+          "to": "TR + tRF",
+          "label": "T_R",
+          "style": "tr",
+          "level": 1
+        },
+        {
+          "type": "mark",
+          "t": "tRF",
+          "style": "te"
+        },
+        {
+          "type": "mark",
+          "t": "tEcho1",
+          "label": "TE₁",
+          "style": "te"
+        },
+        {
+          "type": "mark",
+          "t": "tEcho2",
+          "label": "TE₂",
+          "style": "esp"
+        }
+      ],
+      "notes": {
+        "pt": [
+          "Detecção de osso cortical (UTE dual-echo): o osso cortical possui T₂ ≈ 0,4 ms no dicionário de 3 T (PD = 0,20, T₁ = 250 ms), zerando completamente antes de TE ≥ 20 ms do Spin Echo. Encurtando o pulso de RF (0,10 ms) e o pré-fasador/fase (0,15 ms) em um GRE com spoiler, o 1º eco ocorre em TE₁ = 0,35 ms (retendo e^{−0,35/0,4} ≈ 41,7% do sinal transverso ósseo).",
+          "Um lobo flyback (−N Δk) retorna kₓ a −N/2 para adquirir o 2º eco unipolar em TE₂ = 2,3 ms (ΔTE = 1,95 ms ⇒ fator e^{−ΔTE/T₂} = 7,635 × 10⁻³ no osso, enquanto gordura, SC, SB e líquor decaem < 2,5%). A diferença (Img₁ − Img₂) suprime os tecidos moles e isola o osso, princípio das CTs sintéticas para PET/RM e radioterapia.",
+          "No GRE repetido com α < 90°, a magnetização longitudinal converge ao estado estacionário M_{z,ss} com razão geométrica r = e^{−TR/T₁} cos(α); nPrep = 35 repetições iniciais sem ADC levam todos os tecidos (até líquor com T₁ = 4000 ms) a < 1% de erro transiente. Escolha echoMode = 'echo1' ou 'echo2' no MRIsim Web para inspecionar cada eco isoladamente na reconstrução."
+        ],
+        "en": [
+          "Cortical bone detection (dual-echo UTE): cortical bone has T₂ ≈ 0.4 ms at 3 T (PD = 0.20, T₁ = 250 ms), decaying completely before standard Spin Echo TEs. Shortening the RF pulse (0.10 ms) and prephaser/PE (0.15 ms) in a spoiled GRE places Echo 1 at TE₁ = 0.35 ms.",
+          "A flyback lobe (−N Δk) resets kₓ to −N/2 to acquire unipolar Echo 2 at TE₂ = 2.3 ms (ΔTE = 1.95 ms ⇒ e^{−ΔTE/T₂} = 7.635e-3 in bone, while soft tissues decay < 2.5%). Subtracting (Echo 1 − Echo 2) isolates bone for synthetic CT in PET/MRI.",
+          "Repeating α pulses converges M_z with geometric factor r = e^{−TR/T₁} cos(α); nPrep = 35 dummy shots bring all tissues below 1% transient error. Select echoMode = 'echo1' or 'echo2' in the MRIsim Web page to inspect each echo separately."
+        ]
+      }
     }
   },
   "phantoms": {
@@ -1182,6 +1498,57 @@ window.MRISIM_DATA = {
           ]
         ]
       }
+    },
+    "bone_air_15x15": {
+      "format": "didactic-mri-phantom/1",
+      "id": "bone_air_15x15",
+      "name": {
+        "pt": "Osso cortical vs. Ar (15×15)",
+        "en": "Cortical bone vs. Air (15×15)"
+      },
+      "background": "air",
+      "shapes": [
+        {
+          "type": "disk",
+          "tissue": "fat",
+          "center": [
+            0,
+            0
+          ],
+          "r": 0.9,
+          "note": "anel externo de gordura"
+        },
+        {
+          "type": "disk",
+          "tissue": "gm",
+          "center": [
+            0,
+            0
+          ],
+          "r": 0.78,
+          "note": "tecido mole homogêneo"
+        },
+        {
+          "type": "disk",
+          "tissue": "bone",
+          "center": [
+            -0.36,
+            0
+          ],
+          "r": 0.27,
+          "note": "inserto de osso cortical (14 px em N=15)"
+        },
+        {
+          "type": "disk",
+          "tissue": "air",
+          "center": [
+            0.36,
+            0
+          ],
+          "r": 0.27,
+          "note": "cavidade de ar simétrica (14 px em N=15)"
+        }
+      ]
     }
   }
 };
