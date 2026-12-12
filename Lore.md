@@ -728,4 +728,51 @@
 ### Resposta 34 (Xamã)
 > Alterações consolidadas e enviadas para `gabrielamaroufrj/RMN` (branch `main`), contemplando o des-ignoramento dos arquivos originais intactos de `MRIsim/MRI_sequencelab_py/` necessários para reprodução em clone limpo e links sem erro 404, `requirements.txt`, atualização de `README.md` e `MRIsim/ORIGEM_PROF_BRUNO.md`, justificativa de registro no `Lore.md`, correção de escala de ruído `σ ∝ √BW` com `C₃'` e verificação Riciana em baixo SNR (`python/sec1_d.py`, `python/sec1_efgh.py`, `python/out/otimos_1d.json`, `python/out/verificacao_1h.json`, `python/out/fig_1h_ruido_cnr.png`, `js/sec1h.js`), correção dinâmica de `T₁ = 4000 ms` e `f₁` em `js/sec1g.js`, ajustes conceituais e visuais em `index.html` (`?v=2g`) e o registro completo em `Lore.md`. Árvore de trabalho limpa após o `push`.
 
+---
+
+## Interação 35 — Correção de atribuição bibliográfica da nota terminológica de UTE no item (2.a)
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 35 (Usuário)
+> Xamã, preciso de uma correção pontual no item 2.a do index.html (seção "Por que UTE Dual-Echo…").
+>
+> Problema: o parágrafo "Nota terminológica (Nishimura, cap. 7): …" atribui ao Nishimura a definição de UTE como aquisição radial center-out. Isso está errado: o Nishimura (Principles of MRI) não trata de UTE, e o capítulo 7 dele cobre off-resonance, ecos, T₂*, contraste e ruído.
+>
+> O que fazer:
+> 1. Remover a referência "(Nishimura, cap. 7)" dessa nota.
+> 2. Atribuir a definição de UTE a uma fonte adequada. Use Bernstein, King & Zhou, Handbook of MRI Pulse Sequences (Elsevier, 2004), que já está na lista de referências do enunciado. Se não tiver certeza da seção exata, cite só o livro, sem número de capítulo ou página.
+> 3. Manter o restante do conteúdo da nota: o termo "UTE" costuma designar trajetórias radiais a partir de k = 0, e nossa versão é um GRE cartesiano de TE ultracurto, com os limites discutidos em 2.d.
+> 4. Procurar em todo o projeto (index.html, js/*.js, README.md, python/*.py) outras citações do Nishimura ligadas a UTE, osso cortical, ZTE ou leitura radial, e aplicar a mesma correção. As citações do Nishimura sobre T₂, ruído, Rice, SNR, Ernst, spin echo e espaço k estão corretas e devem ser mantidas.
+> 5. Não alterar nenhum outro texto, número, código ou figura.
+> 6. Registrar este prompt e sua resposta no Lore.md, seguindo as regras do arquivo (sem trechos de código, indicando o modelo/executor).
+>
+> Ao terminar, liste exatamente quais arquivos e trechos foram alterados.
+
+### Resposta 35 (Xamã)
+> Realizada a busca completa em todo o repositório (`index.html`, `js/*.js`, `README.md`, `python/*.py` e `MRIsim/ORIGEM_PROF_BRUNO.md`) por ocorrências de `Nishimura`:
+>
+> - **Único trecho incorreto encontrado:** linha 2683 de `index.html`, no parágrafo introdutório da seção `#sec-2a` (*Por que UTE Dual-Echo, diagrama de pulsos e trajetória no espaço k*), substituído exclusivamente o marcador `Nota terminológica (Nishimura, cap. 7):` por `Nota terminológica (Bernstein, King & Zhou, Handbook of MRI Pulse Sequences, Elsevier, 2004):`, preservando todo o restante da frase e do documento sem alterar textos, números, códigos ou figuras.
+> - **Citações corretas preservadas sem alteração:**
+>   - `index.html` (item `1.h`, seção de ruído em baixo SNR): `Regime de baixo SNR e distribuição de Rice (Nishimura, sec. 7.5.1)`.
+>   - `index.html` (item `2.d`, linha 7 sobre decaimento `T₂` durante `UTE1` e dualidade de Fourier / PSF Lorentziana): `Pela dualidade de Fourier (Nishimura, sec. 7.2)`.
+>   - `python/sec1_efgh.py` (comentário da função `verify_1h`): referência a `Rician, Nishimura 7.5.1`.
+> - **`Lore.md`:** registrada esta Interação 35 sem blocos de código e indicando `orchestrator (Neon)`.
+
+---
+
+## Interação 36 — Commit e push da correção bibliográfica no item (2.a)
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 36 (Usuário)
+> Faça o commit e push Oh Xamã
+
+### Resposta 36 (Xamã)
+> Alterações enviadas para `gabrielamaroufrj/RMN` (branch `main`), contemplando a correção pontual da citação bibliográfica da nota terminológica de UTE no item `(2.a)` de `index.html` (`Bernstein, King & Zhou, Handbook of MRI Pulse Sequences, Elsevier, 2004`) e o registro completo em `Lore.md`. Árvore de trabalho limpa após o `push`.
+
+
+
 
