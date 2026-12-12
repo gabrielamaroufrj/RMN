@@ -297,8 +297,10 @@
     const speedup = d.sSE.tEnd / d.sFSE.tEnd;
     readout.textContent =
       `N = ${d.N} · SE(TE=${state.seTE}, TR=4000: ${(d.sSE.tEnd / 1000).toFixed(1)} s) vs FSE(${state.order}, ESP=${state.ESP}, TE_ef=${d.teEff}: ${d.sFSE.tEnd.toFixed(1)} ms) · ${speedup.toFixed(1)}× mais rápido`;
+    const t1Csf = TISSUES.csf.T1;
+    const f1Csf = 1 - 2 * Math.exp(-(4000 - state.seTE / 2) / t1Csf) + Math.exp(-4000 / t1Csf);
     banner.innerHTML =
-      `<strong>Por que muda mesmo com T_E,ef ≈ T_E?</strong> (1) No FSE de disparo único não há recuperação parcial entre repetições — o líquor (<code>T₁ = 4500 ms</code>) parte de <code>M₀</code> inteiro em vez de <code>f₁ ≈ 0,59</code>, saltando de <code>${d.meansSE.csf.toFixed(3)}</code> para <code>${d.meansFSE.csf.toFixed(3)}</code>. (2) O decaimento <code>T₂</code> ao longo dos <code>${d.N}</code> ecos aplica o filtro <code>W(k_y)</code>, quebrando a simetria conjugada e gerando borramento em <code>y</code> (resíduo <code>${(d.recFSE.maxAbsRes * 100).toFixed(2)}%</code> vs <code>${(d.recSE.maxAbsRes * 100).toFixed(3)}%</code>).`;
+      `<strong>Por que muda mesmo com T_E,ef ≈ T_E?</strong> (1) No FSE de disparo único (<code>M_z = M₀</code> sem repetições anteriores) não há saturação parcial entre <code>T_R</code>s — o líquor (<code>T₁ = ${t1Csf} ms</code>) parte de <code>M₀</code> inteiro em vez do estado estacionário <code>f₁ ≈ ${f1Csf.toFixed(3).replace(".", ",")}</code> do SE, saltando de <code>${d.meansSE.csf.toFixed(3)}</code> para <code>${d.meansFSE.csf.toFixed(3)}</code>. (2) O decaimento <code>T₂</code> ao longo dos <code>${d.N}</code> ecos aplica o filtro <code>W(k_y)</code>, quebrando a simetria conjugada e gerando borramento em <code>y</code> (resíduo <code>${(d.recFSE.maxAbsRes * 100).toFixed(2)}%</code> vs <code>${(d.recSE.maxAbsRes * 100).toFixed(3)}%</code>).`;
 
     nBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.n) === state.N));
     seteBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.sete) === state.seTE));

@@ -539,13 +539,49 @@ def plot_1g(cache: dict, out_path: Path) -> None:
 # (1.h) Opcional: ruído complexo no espaço k e validação empírica de C3
 # ==============================================================================
 PROTOCOLS_1H = [
-    ("dp_opt", "DP ótimo C₂/C₃ (26/4000)", "se_ss", 26, 4000),
-    ("dp_long", "DP longo TR=8s (26/8000)", "se_ss", 26, 8000),
-    ("t1_short", "T₁ curto C₃ (6/315)", "se_short_ss", 6, 315),
-    ("t1_c3", "T₁ pág. C₃ (22/300)", "se_ss", 22, 300),
-    ("t1_c2", "T₁ pág. C₂ (22/450)", "se_ss", 22, 450),
-    ("t2_c1", "T₂ ótimo C₁ (200/4000)", "se_ss", 200, 4000),
+    ("dp_opt", "DP ótimo C₂/C₃ (26/4000)", "se_ss", 26, 4000, 12.0),
+    ("dp_long", "DP longo TR=8s (26/8000)", "se_ss", 26, 8000, 12.0),
+    ("t1_short", "T₁ curto C₃ (6/315)", "se_short_ss", 6, 315, 3.0),
+    ("t1_c3", "T₁ pág. C₃ (22/300)", "se_ss", 22, 300, 12.0),
+    ("t1_c2", "T₁ pág. C₂ (22/450)", "se_ss", 22, 450, 12.0),
+    ("t2_c1", "T₂ ótimo C₁ (200/4000)", "se_ss", 200, 4000, 12.0),
 ]
+
+
+def _idft_basis(sim, N: int) -> tuple[np.ndarray, np.ndarray, complex]:
+    s00 = next((s for s in sim.samples if s["kx"] == 0 and s["ky"] == 0), None)
+    phase0 = float(np.angle(s00["S"])) if s00 is not None and abs(s00["S"]) > 1e-12 * max(sim.Smax, 1e-300) else 0.0
+    unwind = np.exp(-1j * phase0)
+    X, Y = mrisim.recon.pixel_xy(N)
+    kxs = np.array([s["kx"] for s in sim.samples], dtype=float)
+    kys = np.array([s["ky"] for s in sim.samples], dtype=float)
+    E = np.exp(2j * np.pi * (np.outer(X, kxs) + np.outer(Y, kys)) / N) / (N * N)
+    s_vec = np.array([s["S"] for s in sim.samples], dtype=np.complex128)
+    return E, s_vec, unwind
+
+
+def _run_mc_fast(E: np.ndarray, s_vec: np.ndarray, unwind: complex, gm_m: np.ndarray, wm_m: np.ndarray,
+                 sig_eff: float, n_trials: int, rng: np.random.Generator) -> tuple[float, float, float, float, np.ndarray]:
+    n_k = len(s_vec)
+    noise_re = rng.normal(0.0, sig_eff / np.sqrt(2.0), size=(n_k, n_trials))
+    noise_im = rng.normal(0.0, sig_eff / np.sqrt(2.0), size=(n_k, n_trials))
+    noisy_u = (s_vec[:, None] + noise_re + 1j * noise_im) * unwind
+    imgs_c = E @ noisy_u  # (N^2, n_trials)
+
+    def _stats(imgs: np.ndarray) -> tuple[float, float]:
+        mu_gm = np.mean(imgs[gm_m, :], axis=0)
+        mu_wm = np.mean(imgs[wm_m, :], axis=0)
+        var_gm = np.var(imgs[gm_m, :], axis=0, ddof=1)
+        var_wm = np.var(imgs[wm_m, :], axis=0, ddof=1)
+        pooled_std = np.sqrt(0.5 * (var_gm + var_wm))
+        cnrs = np.abs(mu_gm - mu_wm) / pooled_std
+        return float(np.mean(cnrs)), float(np.std(cnrs))
+
+    imgs_re = np.real(imgs_c)
+    imgs_mag = np.abs(imgs_c)
+    re_mean, re_std = _stats(imgs_re)
+    mag_mean, mag_std = _stats(imgs_mag)
+    return re_mean, re_std, mag_mean, mag_std, imgs_re[:, 0]
 
 
 def verify_1h(data: dict, out_dir: Path | None = None) -> tuple[dict, dict]:
@@ -556,37 +592,48 @@ def verify_1h(data: dict, out_dir: Path | None = None) -> tuple[dict, dict]:
 
     T_total_ms = 152_000.0
     sigma_k = 0.60
+    tau_ro_ref = 12.0
     n_trials = 500
-    rng = np.random.default_rng(42)
+    rng_bw = np.random.default_rng(42)
+    rng_fixed = np.random.default_rng(142)
+    rng_rice = np.random.default_rng(242)
+    sigma_low_snr = 3.0
 
     results = []
     sample_imgs = []
+    rice_protocols = []
 
-    for pid, label, seq_key, TE, TR in PROTOCOLS_1H:
+    for pid, label, seq_key, TE, TR, tau_ro_ms in PROTOCOLS_1H:
         S = mrisim.compile_sequence(data[seq_key], {"TE": TE, "TR": TR, "spoiler": True}, lang="pt", N=9)
         sim = mrisim.simulate(S, half9.M0, half9.T1, half9.T2)
         rec0 = mrisim.reconstruct(sim)
+        E, s_vec, unwind = _idft_basis(sim, N=9)
+        assert np.max(np.abs(np.real(E @ (s_vec * unwind)) - rec0.image)) < 1e-12
+
         sc0 = float(np.mean(rec0.image[gm_m]))
         sb0 = float(np.mean(rec0.image[wm_m]))
 
         c1 = max(sc0 / sb0, sb0 / sc0)
         c2 = abs(sc0 - sb0)
         c3 = c2 / np.sqrt(TR / 1000.0)
+        c3_bw = c3 * np.sqrt(tau_ro_ms / tau_ro_ref)
 
         # 1 disparo dummy inicial (1*TR) + n_avg imagens completas (N*TR cada) <= T_total_ms
         n_avg = max(1, int((T_total_ms - TR) // (9 * TR)))
         t_used_s = (TR + n_avg * 9 * TR) / 1000.0
-        sig_eff = sigma_k / np.sqrt(n_avg)
-        # No IDFT com parte real de ruído circular complexo CN(0, sig_eff^2), variância por pixel = sig_eff^2 / (2 N^2)
-        pixel_noise_th = sig_eff / (np.sqrt(2.0) * 9.0)
-        cnr_th = c2 / pixel_noise_th
 
+        # Modelo realista com ruído proporcional a sqrt(BW) = sigma_0 * sqrt(tau_ro_ref / tau_ro)
+        sig_eff_bw = sigma_k * np.sqrt(tau_ro_ref / tau_ro_ms) / np.sqrt(n_avg)
+        pixel_noise_th_bw = sig_eff_bw / (np.sqrt(2.0) * 9.0)
+        cnr_th_bw = c2 / pixel_noise_th_bw
+
+        # Usa mrisim.reconstruct no modelo principal para validar o pipeline de reconstrução ponta a ponta
         cnrs = np.empty(n_trials, dtype=float)
         rep_img = None
         for tr_i in range(n_trials):
             noisy_samples = []
             for s in sim.samples:
-                noise = rng.normal(0.0, sig_eff / np.sqrt(2.0)) + 1j * rng.normal(0.0, sig_eff / np.sqrt(2.0))
+                noise = rng_bw.normal(0.0, sig_eff_bw / np.sqrt(2.0)) + 1j * rng_bw.normal(0.0, sig_eff_bw / np.sqrt(2.0))
                 ns = dict(s)
                 ns["S"] = s["S"] + noise
                 noisy_samples.append(ns)
@@ -600,46 +647,93 @@ def verify_1h(data: dict, out_dir: Path | None = None) -> tuple[dict, dict]:
 
         cnr_mean = float(np.mean(cnrs))
         cnr_std = float(np.std(cnrs))
+
+        # Referência idealizada com largura de banda fixa (sigma_k independente de tau_ro)
+        sig_eff_fixed = sigma_k / np.sqrt(n_avg)
+        cnr_th_fixed = c2 / (sig_eff_fixed / (np.sqrt(2.0) * 9.0))
+        cnr_fixed_mean, cnr_fixed_std, _, _, _ = _run_mc_fast(
+            E, s_vec, unwind, gm_m, wm_m, sig_eff_fixed, n_trials, rng_fixed
+        )
+
+        # Regime de baixo SNR (sigma_0 = 3.0): parte real (Gaussiana) vs magnitude (Rician, Nishimura 7.5.1) sobre o mesmo ruído
+        sig_eff_low = sigma_low_snr * np.sqrt(tau_ro_ref / tau_ro_ms) / np.sqrt(n_avg)
+        cnr_low_real, _, cnr_low_mag, _, _ = _run_mc_fast(
+            E, s_vec, unwind, gm_m, wm_m, sig_eff_low, n_trials, rng_rice
+        )
+
         results.append({
             "id": pid,
             "label": label,
             "TE": TE,
             "TR": TR,
+            "tau_ro_ms": tau_ro_ms,
+            "bw_rel": tau_ro_ref / tau_ro_ms,
             "n_avg": n_avg,
             "t_used_s": t_used_s,
             "C1": c1,
             "C2": c2,
             "C3": c3,
-            "CNR_theory": float(cnr_th),
+            "C3_bw": c3_bw,
+            "CNR_theory": float(cnr_th_bw),
             "CNR_MC_mean": cnr_mean,
             "CNR_MC_std": cnr_std,
+            "CNR_theory_fixed_bw": float(cnr_th_fixed),
+            "CNR_MC_fixed_bw_mean": cnr_fixed_mean,
+            "CNR_MC_fixed_bw_std": cnr_fixed_std,
         })
         sample_imgs.append({
             "label": label,
             "n_avg": n_avg,
             "C3": c3,
+            "C3_bw": c3_bw,
             "CNR_MC": cnr_mean,
             "img": rep_img,
         })
+        rice_protocols.append({
+            "id": pid,
+            "label": label,
+            "CNR_low_real_MC": cnr_low_real,
+            "CNR_low_mag_rice_MC": cnr_low_mag,
+            "rice_drop_pct": 100.0 * (cnr_low_real - cnr_low_mag) / max(cnr_low_real, 1e-12),
+        })
 
     arr_cnr = np.array([r["CNR_MC_mean"] for r in results])
+    arr_cnr_fixed = np.array([r["CNR_MC_fixed_bw_mean"] for r in results])
     arr_c1 = np.array([r["C1"] for r in results])
     arr_c2 = np.array([r["C2"] for r in results])
     arr_c3 = np.array([r["C3"] for r in results])
+    arr_c3_bw = np.array([r["C3_bw"] for r in results])
 
     corrs = {
         "C1": {"spearman": spearman_rho(arr_cnr, arr_c1), "pearson": pearson_r(arr_cnr, arr_c1)},
         "C2": {"spearman": spearman_rho(arr_cnr, arr_c2), "pearson": pearson_r(arr_cnr, arr_c2)},
         "C3": {"spearman": spearman_rho(arr_cnr, arr_c3), "pearson": pearson_r(arr_cnr, arr_c3)},
+        "C3_bw": {"spearman": spearman_rho(arr_cnr, arr_c3_bw), "pearson": pearson_r(arr_cnr, arr_c3_bw)},
     }
-    assert abs(corrs["C3"]["spearman"] - 1.0) < 1e-12, f"Ranking Spearman com C3 inesperado: {corrs['C3']}"
+    corrs_fixed = {
+        "C1": {"spearman": spearman_rho(arr_cnr_fixed, arr_c1), "pearson": pearson_r(arr_cnr_fixed, arr_c1)},
+        "C2": {"spearman": spearman_rho(arr_cnr_fixed, arr_c2), "pearson": pearson_r(arr_cnr_fixed, arr_c2)},
+        "C3": {"spearman": spearman_rho(arr_cnr_fixed, arr_c3), "pearson": pearson_r(arr_cnr_fixed, arr_c3)},
+        "C3_bw": {"spearman": spearman_rho(arr_cnr_fixed, arr_c3_bw), "pearson": pearson_r(arr_cnr_fixed, arr_c3_bw)},
+    }
+    if corrs["C3_bw"]["pearson"] <= 0.99:
+        print(f"  [Aviso 1.h] Correlação Pearson com C3' abaixo de 0,99: {corrs['C3_bw']}")
 
     res = {
         "T_total_s": T_total_ms / 1000.0,
-        "sigma_k": sigma_k,
+        "sigma_k_ref": sigma_k,
+        "tau_ro_ref_ms": tau_ro_ref,
+        "noise_model": "sigma_k = sigma_k_ref * sqrt(tau_ro_ref / tau_ro_ms) [sigma proportional to sqrt(BW)]",
         "n_trials": n_trials,
         "protocols": results,
         "correlations_with_CNR_MC": corrs,
+        "fixed_bw_reference": {
+            "correlations_with_CNR_MC": corrs_fixed,
+        },
+        "low_snr_rice_check": {
+            "sigma_k_ref_low_snr": sigma_low_snr,
+            "protocols": rice_protocols,
+        },
     }
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -650,19 +744,19 @@ def verify_1h(data: dict, out_dir: Path | None = None) -> tuple[dict, dict]:
 
 
 def plot_1h(res: dict, samples: list, out_path: Path) -> None:
-    fig = plt.figure(figsize=(15.0, 7.8))
-    gs = fig.add_gridspec(2, 6, hspace=0.40, wspace=0.25)
+    fig = plt.figure(figsize=(16.0, 8.2))
+    gs = fig.add_gridspec(2, 12, hspace=0.45, wspace=0.40)
 
-    # Linha 1: 6 reconstruções representativas (em ordem decrescente de C3 / CNR)
+    # Linha 1: 6 reconstruções representativas (colunas de largura 2 em grid 12)
     for i, s in enumerate(samples):
-        ax = fig.add_subplot(gs[0, i])
+        ax = fig.add_subplot(gs[0, i * 2 : (i + 1) * 2])
         vmax = max(0.08, float(np.percentile(np.maximum(0.0, s["img"]), 98)))
         ax.imshow(np.maximum(0.0, s["img"]), cmap="gray", vmin=0.0, vmax=vmax, origin="upper")
-        ax.set_title(f"{s['label']}\nN_méd = {s['n_avg']}", fontsize=8.4, fontweight="bold")
-        ax.set_xlabel(f"C₃={s['C3']:.4f}\nCNR={s['CNR_MC']:.2f}", fontsize=8.2)
+        ax.set_title(f"{s['label']}\nN_méd = {s['n_avg']}", fontsize=8.2, fontweight="bold")
+        ax.set_xlabel(f"C₃'={s['C3_bw']:.4f}\nCNR={s['CNR_MC']:.2f}", fontsize=8.0)
         ax.set_xticks([]); ax.set_yticks([])
 
-    # Linha 2: Dispersão / Ranking de CNR_MC contra C1, C2, C3
+    # Linha 2: Dispersão / Ranking de CNR_MC contra C1, C2, C3 (banda fixa) e C3' (sigma prop sqrt(BW))
     prots = res["protocols"]
     cnr = np.array([p["CNR_MC_mean"] for p in prots])
     cnr_err = np.array([p["CNR_MC_std"] for p in prots])
@@ -671,46 +765,49 @@ def plot_1h(res: dict, samples: list, out_path: Path) -> None:
     panels = [
         ("C1", r"$C_1 = \max(SC/SB, SB/SC)$", "#64748b"),
         ("C2", r"$C_2 = |S_{\mathrm{SC}} - S_{\mathrm{SB}}|$ ($M_0$)", "#d97706"),
-        ("C3", r"$C_3 = |S_{\mathrm{SC}} - S_{\mathrm{SB}}| / \sqrt{T_R}$ ($M_0/\sqrt{\mathrm{s}}$)", "#0284c7"),
+        ("C3", r"$C_3 = |S_{\mathrm{SC}} - S_{\mathrm{SB}}|/\sqrt{T_R}$ (banda fixa)", "#9333ea"),
+        ("C3_bw", r"$C_3' = C_3\sqrt{\tau_{\mathrm{Ro}}/12}$ ($\sigma\propto\sqrt{\mathrm{BW}}$)", "#0284c7"),
     ]
     # Ordem: dp_opt, dp_long, t1_short, t1_c3, t1_c2, t2_c1
     short_names = ["DP 26/4s", "DP 26/8s", "T₁ 6/315", "T₁ 22/300", "T₁ 22/450", "T₂ 200/4s"]
     label_offsets = {
-        "C1": [(6, 4, "left"), (6, -6, "left"), (-6, 4, "right"), (6, 5, "left"), (6, -9, "left"), (-6, 5, "right")],
-        "C2": [(-6, 5, "right"), (-6, 4, "right"), (6, 4, "left"), (6, 6, "left"), (6, -9, "left"), (6, 5, "left")],
-        "C3": [(-6, 4, "right"), (6, -8, "left"), (-6, 5, "right"), (6, 5, "left"), (6, -5, "left"), (-5, 8, "right")],
+        "C1": [(6, 4, "left"), (6, -6, "left"), (6, -9, "left"), (6, 8, "left"), (-6, -1, "right"), (-6, 7, "right")],
+        "C2": [(-6, 5, "right"), (-6, 4, "right"), (0, -13, "center"), (4, 8, "left"), (6, 1, "left"), (6, 4, "left")],
+        "C3": [(-6, 4, "right"), (6, -6, "left"), (-6, 4, "right"), (6, 5, "left"), (6, -6, "left"), (6, -9, "left")],
+        "C3_bw": [(-6, 4, "right"), (6, -8, "left"), (-6, 11, "right"), (6, 5, "left"), (6, -4, "left"), (5, -12, "left")],
     }
     for idx, (ck, xlabel, col) in enumerate(panels):
-        ax = fig.add_subplot(gs[1, idx * 2 : (idx + 1) * 2])
+        ax = fig.add_subplot(gs[1, idx * 3 : (idx + 1) * 3])
         xvals = np.array([p[ck] for p in prots])
-        ax.errorbar(xvals, cnr, yerr=cnr_err, fmt="o", color=col, ecolor="#94a3b8", capsize=3, ms=6.8, zorder=4)
+        ax.errorbar(xvals, cnr, yerr=cnr_err, fmt="o", color=col, ecolor="#94a3b8", capsize=3, ms=6.2, zorder=4)
         for j, txt in enumerate(short_names):
             dx, dy, ha = label_offsets[ck][j]
             ax.annotate(
                 txt, (xvals[j], cnr[j]), xytext=(dx, dy), textcoords="offset points",
-                fontsize=7.3, fontweight="bold", ha=ha,
-                bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.82),
+                fontsize=6.9, fontweight="bold", ha=ha,
+                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.84),
             )
-        if ck == "C3":
+        if ck == "C3_bw":
             slope = float(np.sum(xvals * cnr) / np.sum(xvals ** 2))
             xx = np.linspace(0.0, float(np.max(xvals)) * 1.06, 50)
-            ax.plot(xx, slope * xx, "--", color="#be185d", lw=1.4, label="Proporcional a C₃")
-            ax.legend(fontsize=7.8, loc="upper left")
-        ax.margins(x=0.18, y=0.16)
-        ax.set_xlabel(xlabel, fontsize=9.2, fontweight="bold")
+            ax.plot(xx, slope * xx, "--", color="#be185d", lw=1.4, label="Proporcional a C₃'")
+            ax.legend(fontsize=7.3, loc="upper left")
+        ax.margins(x=0.28, y=0.22)
+        ax.set_xlabel(xlabel, fontsize=8.4, fontweight="bold")
         if idx == 0:
-            ax.set_ylabel(r"CNR Monte Carlo ($T_{\mathrm{total}}=152\text{ s}$)", fontsize=9.2)
+            ax.set_ylabel(r"CNR Monte Carlo ($T_{\mathrm{total}}=152\text{ s}$)", fontsize=8.8)
+        title_col = "#065f46" if ck == "C3_bw" else ("#b45309" if ck == "C3" else "#991b1b")
         ax.set_title(
-            f"Spearman ρ = {corrs[ck]['spearman']:.3f} · Pearson r = {corrs[ck]['pearson']:.3f}",
-            fontsize=9.2,
+            f"Spearman ρ = {corrs[ck]['spearman']:.3f}\nPearson r = {corrs[ck]['pearson']:.3f}",
+            fontsize=8.6,
             fontweight="bold",
-            color="#065f46" if ck == "C3" else "#991b1b",
+            color=title_col,
         )
         ax.grid(alpha=0.25)
 
     fig.suptitle(
-        r"Item (1.h) — Ruído complexo no espaço $k$ a tempo fixo ($T_{\mathrm{total}} = 152\text{ s}$): apenas $C_3$ prevê o ranking real de CNR",
-        fontsize=11.5, fontweight="bold", y=0.99
+        r"Item (1.h) — Ruído complexo no espaço $k$ com $\sigma\propto\sqrt{\mathrm{BW}}$ ($T_{\mathrm{total}} = 152\text{ s}$): $C_3'$ prevê o CNR real",
+        fontsize=11.4, fontweight="bold", y=0.985
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=200, bbox_inches="tight")
@@ -741,10 +838,19 @@ def main():
         print(f"  {lbl} | speedup={item['speedup']:.1f}x | SC/SB: {item['SC_over_SB_se']:.3f}->{item['SC_over_SB_fse']:.3f} | CSF: {item['means_se']['csf']:.3f}->{item['means_fse']['csf']:.3f} | maxRes FSE={item['FSE_max_abs_res']:.4f}")
 
     r1h, _ = verify_1h(data, out_dir)
-    print("[1.h] Monte Carlo CNR a T_total = 152 s (500 ensaios):")
+    print("[1.h] Monte Carlo CNR a T_total = 152 s (500 ensaios, sigma prop sqrt(BW)):")
     for p in r1h["protocols"]:
-        print(f"  {p['label']:26s} | Navg={p['n_avg']:2d} | C1={p['C1']:.3f} C2={p['C2']:.4f} C3={p['C3']:.4f} | CNR_th={p['CNR_theory']:.2f} CNR_MC={p['CNR_MC_mean']:.2f}±{p['CNR_MC_std']:.2f}")
-    print("  Correlacoes com CNR_MC:", r1h["correlations_with_CNR_MC"])
+        print(
+            f"  {p['label']:26s} | tau={p['tau_ro_ms']:4.1f}ms Navg={p['n_avg']:2d} | "
+            f"C1={p['C1']:.3f} C2={p['C2']:.4f} C3={p['C3']:.4f} C3'={p['C3_bw']:.4f} | "
+            f"CNR_th={p['CNR_theory']:.2f} CNR_MC={p['CNR_MC_mean']:.2f}±{p['CNR_MC_std']:.2f} "
+            f"(fixBW={p['CNR_MC_fixed_bw_mean']:.2f})"
+        )
+    print("  Correlacoes com CNR_MC (BW):", r1h["correlations_with_CNR_MC"])
+    print("  Correlacoes com CNR_MC (banda fixa):", r1h["fixed_bw_reference"]["correlations_with_CNR_MC"])
+    print("  Teste Rician baixo SNR (sigma_0=3.0):")
+    for rp in r1h["low_snr_rice_check"]["protocols"]:
+        print(f"    {rp['label']:26s} | Re[IDFT]={rp['CNR_low_real_MC']:.3f} | |IDFT|(Rician)={rp['CNR_low_mag_rice_MC']:.3f} (queda={rp['rice_drop_pct']:.1f}%)")
 
 
 if __name__ == "__main__":

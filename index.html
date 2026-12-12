@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=2f" />
+  <link rel="stylesheet" href="styles.css?v=2g" />
 </head>
 <body>
   <header class="site-header">
@@ -1491,7 +1491,7 @@
             <ul class="key-points" style="margin-bottom: 0;">
               <li><strong>Líquor é o mais brilhante — Ponderação em T₂:</strong> <code>T_E longo</code> e <code>T_R longo</code>, por exemplo <code>(T_E = 140 ms, T_R = 4000 ms)</code>. Como <code>T₂ = 2000 ms</code> do líquor é muito maior que os demais (<code>80–200 ms</code>), ele preserva <code>93,2%</code> do sinal enquanto parênquima e gordura já decaíram.</li>
               <li><strong>Líquor é o mais escuro — Ponderação em T₁:</strong> <code>T_E curto</code> e <code>T_R curto</code>, por exemplo <code>(T_E = 22 ms, T_R = 500 ms)</code> (excluindo ar e osso cortical que têm sinal nulo). Com <code>T₁ = 4000 ms</code>, o líquor recupera apenas <code>11,3%</code> entre pulsos, ficando bem abaixo de gordura (<code>71,6%</code>), SB (<code>43,0%</code>) e SC (<code>30,8%</code>).</li>
-              <li><strong>SC e SB quase indistinguíveis — Ponderação em DP (Densidade de Prótons) e fronteira de contraste nulo:</strong> <code>T_E curto</code> e <code>T_R</code> moderado a longo reduzem a separação entre os tecidos. Na faixa clínica de DP (<code>T_E = 22 ms</code>, <code>T_R ≈ 1500–2500 ms</code>), SC e SB ficam próximas e claras (<code>SC/SB ≈ 1,06–1,16</code>); levando <code>T_R</code> até o cruzamento exato <code>(T_E = 22 ms, T_R = 1050 ms)</code> — na transição entre as ponderações <strong>T₁</strong> e <strong>DP</strong> — os dois sinais igualam-se perfeitamente (<code>SC/SB = 0,999</code>, contraste nulo), assunto que será generalizado na curva <code>S_SC = S_SB</code> do item <code>1.c</code>.</li>
+              <li><strong>SC e SB quase indistinguíveis — Cruzamento de contraste (<em>contrast crossover</em> <code>T₁ ↔ DP</code>) vs. ponderação em DP clássica:</strong> na <strong>ponderação em DP clássica</strong> (<code>T_E = 22 ms, T_R = 4000 ms</code>), a razão <code>SC/SB = 1,234</code> é inclusive maior que na ponderação <code>T₁</code> típica (<code>1/0,918 = 1,09×</code>), pois SC tem maior <code>DP</code> e maior <code>T₂</code>. Por outro lado, como SC também tem <code>T₁</code> maior que SB, reduzir <code>T_R</code> do regime DP para o regime <code>T₁</code> cria um ponto exato de <strong>cruzamento de contraste na transição <code>T₁ ↔ DP</code></strong> — para <code>T_E = 22 ms</code>, em <code>T_R ≈ 1050 ms</code> (<code>SC/SB = 0,999</code>, contraste nulo), onde a desvantagem de recuperação <code>T₁</code> da SC cancela exatamente sua vantagem de <code>DP/T₂</code> sobre SB (assunto generalizado pela curva <code>S_SC = S_SB</code> no item <code>1.c</code>).</li>
             </ul>
           </div>
         </section>
@@ -1551,7 +1551,7 @@
         <section class="sub-block" aria-labelledby="h-1a-4">
           <h3 id="h-1a-4"><span class="sub-num">4.</span> Teste de precisão de máquina contra o MRIsim oficial (Python float64)</h3>
           <p>
-            Executado via <a href="./python/sec1_abc.py"><code>python/sec1_abc.py</code></a> sobre o pacote oficial <a href="./MRIsim/MRI_sequencelab_py/README.md"><code>mrisim</code></a> em <code>N = 5</code> (<a href="./python/out/verificacao_1a.json"><code>verificacao_1a.json</code></a>). Erro máximo global medido (tanto no eco quanto em toda a trajetória <code>sim.Mz</code> e <code>|M⊥|</code> fora das janelas de RF): <strong><code>4,80 × 10^(−15)</code></strong>.
+            Executado via <a href="./python/sec1_abc.py"><code>python/sec1_abc.py</code></a> sobre o pacote oficial <a href="./MRIsim/MRI_sequencelab_py/README.md"><code>mrisim</code></a> em <code>N = 5</code> (<a href="./python/out/verificacao_1a.json"><code>verificacao_1a.json</code></a>). Erro máximo global medido (tanto no eco quanto em toda a trajetória <code>sim.Mz</code> e <code>|M⊥|</code> fora das janelas de RF): <strong><code>4,80 × 10^(−15)</code></strong> <em>(valores na ordem de <code>10⁻¹⁵</code> — como <code>4,80–5,58 × 10⁻¹⁵</code> — refletem apenas arredondamento IEEE 754 em <code>float64</code> e podem variar ligeiramente entre arquiteturas de CPU e versões do NumPy sem alterar nenhuma conclusão)</em>.
           </p>
           <div class="table-wrap">
             <table class="data-table">
@@ -2003,7 +2003,7 @@
         <section class="sub-block" aria-labelledby="h-1d-3">
           <h3 id="h-1d-3"><span class="sub-num">3.</span> Os critérios concordam? Máximos globais, ponderações clássicas e 2ºs máximos locais</h3>
           <p>
-            <strong>Não — os três critérios não apontam para o mesmo ótimo global nem têm o mesmo balanço entre ponderações.</strong> O domínio válido <code>T_R ≥ T_E + 10,5 ms</code> é dividido em <strong>duas bacias topográficas separadas por um vale de contraste exatamente zero</strong> ao longo da curva <code>S_SC = S_SB</code> (<code>T_R,nulo = 1055,2 ms</code> em <code>T_E = 22 ms</code>, chegando a <code>T_R = T_E</code> em <code>T_E ≈ 108 ms</code>). Como cada critério é módulo ou razão máxima simétrica, existem sempre <strong>dois máximos locais distintos</strong>: um no ramo <code>SC &gt; SB</code> (acima da curva, dominado por <code>DP</code> ou <code>T₂</code>) e outro no ramo <code>SB &gt; SC</code> (abaixo da curva, dominado por <code>T₁</code>):
+            <strong>Parcialmente — <code>C₂</code> e <code>C₃</code> concordam no ótimo global da grade da página (<code>(26, 4000) ms</code>, ponderação DP), mas ambos divergem de <code>C₁</code> (<code>(200, 4000) ms</code>, ponderação <code>T₂</code>) e também diferem entre si no 2º máximo local (<code>T₁</code>) e fora do teto <code>T_R = 4000 ms</code>.</strong> O domínio válido <code>T_R ≥ T_E + 10,5 ms</code> é dividido em <strong>duas bacias topográficas separadas por um vale de contraste exatamente zero</strong> ao longo da curva <code>S_SC = S_SB</code> (<code>T_R,nulo = 1055,2 ms</code> em <code>T_E = 22 ms</code>, chegando a <code>T_R = T_E</code> em <code>T_E ≈ 108 ms</code>). Como cada critério é módulo ou razão máxima simétrica, existem sempre <strong>dois máximos locais distintos</strong>: um no ramo <code>SC &gt; SB</code> (acima da curva, dominado por <code>DP</code> ou <code>T₂</code>) e outro no ramo <code>SB &gt; SC</code> (abaixo da curva, dominado por <code>T₁</code>):
           </p>
           <div class="table-wrap">
             <table class="data-table">
@@ -2037,9 +2037,9 @@
                 <tr class="row-highlight">
                   <td><strong><code>C₃ = |S_SC − S_SB| / √TR</code></strong></td>
                   <td class="num"><code>(26, 4000) ms</code> → <strong><code>0,0618 M₀/√s</code></strong>*</td>
-                  <td><strong>DP</strong> (na página) · <strong>T₁</strong> em 50%</td>
+                  <td><strong>DP</strong> (na página) · <strong>T₁</strong> em <code>50,3%</code> (<code>22/300</code>) / <code>41,2%</code> (<code>C₃'</code> em <code>6/315</code>)</td>
                   <td class="num"><code>(22, 300) ms</code> → <strong><code>0,0311 M₀/√s</code></strong> (<code>T₁</code>)</td>
-                  <td class="num"><code>(6, 315) ms</code> → <strong><code>0,0509 M₀/√s</code></strong></td>
+                  <td class="num"><code>(6, 315) ms</code> → <code>0,0509</code> (fixa) / <strong><code>0,0255 M₀/√s</code></strong> (<code>C₃'</code>)</td>
                   <td class="num"><code>(0,6246; 0,5011)</code></td>
                 </tr>
               </tbody>
@@ -2057,10 +2057,10 @@
         <section class="sub-block" aria-labelledby="h-1d-4">
           <h3 id="h-1d-4"><span class="sub-num">4.</span> Reduzindo pulsos e gradientes para <code>T_E &lt; 22 ms</code> e os limites de hardware</h3>
           <p>
-            Na definição oficial <a href="./MRIsim/MRI_sequencelab_web/seq_spin_echo.json"><code>seq_spin_echo.json</code></a>, o pulso de <code>90°</code> dura <code>w = 5 ms</code> (após <code>tLead = 2 ms</code>), a codificação de fase e pré-fase ocorrem durante <code>tauEnc = 6 ms</code> logo em seguida, e o centro do pulso de <code>180°</code> fica em <code>t90 + T_E/2</code> (iniciando em <code>tLead + w/2 + T_E/2 − w/2 = tLead + T_E/2</code>). Evitar sobreposição entre o fim do gradiente (<code>tLead + w + tauEnc</code>) e o início do <code>180°</code> impõe a trava exata do compilador <code>T_E ≥ 2(w + tauEnc) = 22 ms</code> (junto com <code>T_E ≥ w + tauRo = 17 ms</code> e <code>T_R ≥ T_E + tLead + w/2 + tauRo/2 = T_E + 10,5 ms</code>).
+            Na definição oficial <a href="./MRIsim/MRI_sequencelab_py/sequences/spin_echo.json"><code>MRIsim/MRI_sequencelab_py/sequences/spin_echo.json</code></a>, o pulso de <code>90°</code> dura <code>w = 5 ms</code> (após <code>tLead = 2 ms</code>), a codificação de fase e pré-fase ocorrem durante <code>tauEnc = 6 ms</code> logo em seguida, e o centro do pulso de <code>180°</code> fica em <code>t90 + T_E/2</code> (iniciando em <code>tLead + w/2 + T_E/2 − w/2 = tLead + T_E/2</code>). Evitar sobreposição entre o fim do gradiente (<code>tLead + w + tauEnc</code>) e o início do <code>180°</code> impõe a trava exata do compilador <code>T_E ≥ 2(w + tauEnc) = 22 ms</code> (junto com <code>T_E ≥ w + tauRo = 17 ms</code> e <code>T_R ≥ T_E + tLead + w/2 + tauRo/2 = T_E + 10,5 ms</code>).
           </p>
           <p>
-            Criamos a variante encurtada <a href="./sequences/spin_echo_short_te.json"><code>sequences/spin_echo_short_te.json</code></a> com <code>w = 1,5 ms</code>, <code>tLead = 0,5 ms</code>, <code>tauEnc = 1,5 ms</code> e <code>tauRo = 3,0 ms</code>. Verificada no compilador <code>mrisim</code>, ela rejeita <code>T_E = 4 ms</code> e compila a partir de <strong><code>T_E,mín = 6 ms</code></strong> (com <code>T_R ≥ T_E + 2,75 ms</code>). Enquanto o ótimo global de DP/T₂ (<code>SC &gt; SB</code>) já ocorre em <code>T_E ≥ 26 ms</code> e quase não muda, o <strong>2º máximo local (ponderação T₁, <code>SB &gt; SC</code>) cresce drasticamente à medida que <code>T_E,mín</code> cai</strong> porque reduz a perda <code>T₂</code> que antes punia fortemente a substância branca (<code>T₂ = 80 ms</code> vs <code>100 ms</code>):
+            Criamos a variante encurtada <a href="./sequences/spin_echo_short_te.json"><code>sequences/spin_echo_short_te.json</code></a> com <code>w = 1,5 ms</code>, <code>tLead = 0,5 ms</code>, <code>tauEnc = 1,5 ms</code> e <code>tauRo = 3,0 ms</code>. Verificada no compilador <code>mrisim</code>, ela rejeita <code>T_E = 4 ms</code> e compila a partir de <strong><code>T_E,mín = 6 ms</code></strong> (com <code>T_R ≥ T_E + 2,75 ms</code>). Enquanto o ótimo global de DP/T₂ (<code>SC &gt; SB</code>) já ocorre em <code>T_E ≥ 26 ms</code> e quase não muda, o <strong>2º máximo local (ponderação T₁, <code>SB &gt; SC</code>) cresce à medida que <code>T_E,mín</code> cai</strong> a banda fixa — mas sofre a penalidade <code>√(τ_Ro/12 ms)</code> no ruído real quando <code>τ_Ro</code> encolhe:
           </p>
           <div class="table-wrap">
             <table class="data-table">
@@ -2071,7 +2071,8 @@
                   <th class="num"><code>C₁</code> máx. <code>SB&gt;SC</code> (<code>T_R = 100 / 50</code>)</th>
                   <th class="num"><code>C₂</code> máx. <code>SB&gt;SC</code> (<code>T_R</code>, <code>M₀</code>)</th>
                   <th class="num"><code>C₃</code> máx. <code>SB&gt;SC</code> (<code>T_R</code>, <code>M₀/√s</code>)</th>
-                  <th class="num">% de <code>C₃</code> global DP (<code>0,0618</code>)</th>
+                  <th class="num">% de <code>C₃</code> DP (banda fixa)</th>
+                  <th class="num"><code>C₃' = C₃√(τ_Ro/12)</code> (<code>σ ∝ √BW</code>)</th>
                 </tr>
               </thead>
               <tbody>
@@ -2082,6 +2083,7 @@
                   <td class="num"><code>453 ms</code> → 0,0190</td>
                   <td class="num"><code>293 ms</code> → 0,0311</td>
                   <td class="num">50,3%</td>
+                  <td class="num"><code>0,0311</code> (<strong>50,3%</strong>)</td>
                 </tr>
                 <tr>
                   <td class="num">14</td>
@@ -2090,14 +2092,16 @@
                   <td class="num"><code>495 ms</code> → 0,0254</td>
                   <td class="num"><code>306 ms</code> → 0,0401</td>
                   <td class="num">65,0%</td>
+                  <td class="num">— (depende de <code>τ_Ro</code>)</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td class="num"><strong>6 (<code>spin_echo_short_te.json</code>)</strong></td>
+                  <td class="num"><strong>6 (<code>spin_echo_short_te.json</code>, <code>τ_Ro = 3 ms</code>)</strong></td>
                   <td class="num"><strong>1350,0</strong></td>
                   <td class="num"><strong>1,218× / 1,230×</strong></td>
                   <td class="num"><strong><code>536 ms</code> → 0,0333 (+75%)</strong></td>
                   <td class="num"><strong><code>317 ms</code> → 0,0509 (+64%)</strong></td>
                   <td class="num"><strong>82,5%</strong></td>
+                  <td class="num"><strong><code>0,0255</code> (<code>41,2%</code>)</strong></td>
                 </tr>
                 <tr>
                   <td class="num">0 (limite teórico)</td>
@@ -2106,6 +2110,7 @@
                   <td class="num"><code>567 ms</code> → 0,0403</td>
                   <td class="num"><code>323 ms</code> → 0,0603</td>
                   <td class="num">97,7%</td>
+                  <td class="num">— (limite ideal)</td>
                 </tr>
               </tbody>
             </table>
@@ -2116,7 +2121,7 @@
               <li><strong>Amplificador de RF, campo <code>B₁</code> e <code>SAR</code>:</strong> encurtar <code>w</code> de <code>5 ms</code> para <code>1,5 ms</code> (<code>3,33×</code>) mantendo os ângulos <code>90°</code>/<code>180°</code> exige aumentar a amplitude <code>B₁</code> em <code>3,33×</code> (pico de potência de RF <code>∝ B₁² ≈ 11×</code> maior) e eleva a taxa de absorção específica (<code>SAR ∝ B₁² · w ∝ 1/w ≈ 3,33×</code> no pulso), aproximando o protocolo do limite térmico regulatório em campo alto (ou exigindo reduzir o fator de aceleração / aumentar <code>T_R</code>).</li>
               <li><strong>Amplitude máxima de gradiente (<code>G_máx</code>):</strong> para varrer a mesma resolução no espaço <em>k</em> (área <code>∫ G dt = N Δk / ɣ̄</code> invariante) em <code>tauEnc = 1,5 ms</code> e <code>tauRo = 3,0 ms</code> (<code>4×</code> mais curtos), os gradientes de codificação e leitura precisam de <strong>amplitude <code>4×</code> maior</strong>.</li>
               <li><strong>Taxa de variação (<em>slew rate</em>) e <code>PNS</code>:</strong> subir e inverter gradientes <code>4×</code> mais fortes em frações de milissegundo exige <em>slew rates</em> muito mais altos das bobinas de gradiente, gerando campos elétricos induzidos (<code>dB/dt</code>) que podem disparar <strong>estimulação nervosa periférica (<code>PNS</code>)</strong> dolorosa no paciente ou aquecimento/correntes parasitas no criostato.</li>
-              <li><strong>Largura de banda (<code>BW</code>) e penalidade de ruído <code>σ ∝ √BW</code>:</strong> reduzir a janela de leitura <code>tauRo</code> de <code>12 ms</code> para <code>3,0 ms</code> mantendo <code>N</code> amostras multiplica a frequência de amostragem / banda por <code>4×</code>. Como o ruído térmico amostrado tem desvio-padrão <code>σ ∝ √BW</code>, cada eco passa a carregar <strong><code>2×</code> mais ruído</strong> (a eficiência efetiva cai à metade por esse termo, o que na prática só se justifica quando o ganho exponencial de sinal <code>T₂</code> compensa <code>√BW</code> ou mantendo <code>tauRo</code> assimétrica / banda intermediária!).</li>
+              <li><strong>Largura de banda (<code>BW</code>) e penalidade de ruído <code>σ ∝ √BW</code>:</strong> reduzir a janela de leitura <code>tauRo</code> de <code>12 ms</code> para <code>3,0 ms</code> mantendo <code>N</code> amostras multiplica a frequência de amostragem / banda por <code>4×</code>. Como o ruído térmico amostrado tem desvio-padrão <code>σ ∝ √BW</code>, cada eco passa a carregar <strong><code>2×</code> mais ruído</strong> (derrubando a eficiência ajustada <code>C₃' = C₃√(τ_Ro/12)</code> de <code>82,5%</code> para <strong><code>41,2%</code></strong> do ótimo DP, valor confirmado diretamente na simulação Monte Carlo de <strong>(1.h)</strong>).</li>
             </ul>
           </div>
         </section>
@@ -2126,10 +2131,10 @@
           <h3 id="h-1d-5"><span class="sub-num">5.</span> Veredito: qual é o melhor critério na prática clínica?</h3>
           <div class="callout">
             <ul class="key-points" style="margin-bottom: 0;">
-              <li><strong>Melhor critério objetivo: <code>C₃ = |S_SC − S_SB| / √TR</code></strong> (otimizando o <strong><code>CNR</code> por unidade de tempo de exame</strong>), sujeito a um <strong>piso mínimo de razão relativa</strong> (<code>C₁ ≳ 1,10–1,20</code>) para robustez visual contra não-uniformidades de bobina (<code>B₁⁻</code>).</li>
+              <li><strong>Melhor critério objetivo: <code>C₃ = |S_SC − S_SB| / √TR</code></strong> (ou sua versão ajustada por largura de banda <strong><code>C₃' = |S_SC − S_SB| √((τ_Ro/12 ms) / T_R)</code></strong>), otimizando o <strong><code>CNR</code> por unidade de tempo de exame</strong>, sujeito a um <strong>piso mínimo de razão relativa</strong> (<code>C₁ ≳ 1,10–1,20</code>) para robustez visual contra não-uniformidades de bobina (<code>B₁⁻</code>).</li>
               <li><strong>Por que <code>C₁ = máx(SC/SB, SB/SC)</code> falha sozinho:</strong> ignora completamente a amplitude absoluta e o ruído; manda operar em <code>(200, 4000) ms</code> onde <code>S_SC = 0,109</code> e <code>S_SB = 0,057</code> perderam cerca de 90% da magnetização — excelente contraste percentual em imagem sem ruído, mas imagem granulada e inutilizável na presença de ruído térmico real.</li>
-              <li><strong>Por que <code>C₂ = |S_SC − S_SB|</code> falha sozinho:</strong> maximiza a diferença bruta de um único disparo, ignorando que <code>T_R = 4000 ms</code> leva <strong><code>13,3×</code> mais tempo</strong> que um <code>T₁</code> em <code>T_R = 300 ms</code>; no tempo gasto para um único exame DP de <code>T_R = 4 s</code>, um protocolo <code>T₁</code> com <code>T_E</code> curto acumula 13 médias e entrega quase o mesmo <code>CNR</code> final!</li>
-              <li><strong>Por que <code>C₃</code> vence:</strong> mede diretamente a detectabilidade estatística real entre tecidos por minuto de máquina ocupado (<code>CNR ∝ C₃</code> em banda fixa). Apenas quando <code>T_E</code> e <code>T_R</code> se reduzem em hardware rápido (<code>tauRo</code> encurtado) é preciso multiplicar o critério por <code>1/√BW ∝ √tauRo</code> para não ignorar o ruído adicional da banda larga.</li>
+              <li><strong>Por que <code>C₂ = |S_SC − S_SB|</code> falha sozinho:</strong> maximiza a diferença bruta de um único disparo, ignorando que <code>T_R = 4000 ms</code> leva <strong><code>13,3×</code> mais tempo</strong> que um <code>T₁</code> em <code>T_R = 300 ms</code>; no tempo gasto para um único exame DP de <code>T_R = 4 s</code>, um protocolo <code>T₁</code> padrão (<code>22/300 ms</code>) acumula ~13× mais médias e atinge <strong>50,3%</strong> do <code>CNR</code> do ótimo DP (<code>0,0311</code> vs. <code>0,0618 M₀/√s</code>) — embora encurtar para <code>T_E = 6 ms</code> pareça atingir <code>82,5%</code> a banda fixa, a penalidade <code>√BW</code> em <code>τ_Ro = 3 ms</code> reduz sua eficiência efetiva para <strong><code>41,2%</code></strong> (<code>0,0255 M₀/√s</code>).</li>
+              <li><strong>Por que <code>C₃</code> / <code>C₃'</code> vence:</strong> mede diretamente a detectabilidade estatística real entre tecidos por minuto de máquina ocupado (<code>CNR ∝ C₃</code> em banda fixa; e <strong><code>CNR ∝ C₃' = |S_SC − S_SB| √((τ_Ro/12 ms) / T_R) = C₃ √(τ_Ro/12 ms)</code></strong> quando a janela de leitura <code>τ_Ro</code> e a banda <code>BW ∝ 1/τ_Ro</code> variam).</li>
             </ul>
           </div>
         </section>
@@ -2150,7 +2155,7 @@
         <section class="sub-block" aria-labelledby="h-1e-1">
           <h3 id="h-1e-1"><span class="sub-num">1.</span> Como o disparo inicial sem <code>adc</code> elimina a linha espúria de <code>(0.d)</code></h3>
           <p>
-            No arquivo padrão <code>spin_echo.json</code>, o primeiro disparo (<code>n = 0</code>) parte do equilíbrio térmico <code>M_z = M₀</code>, enquanto os seguintes (<code>n ≥ 1</code>) partem de <code>M_z(T_R⁻) &lt; M₀</code>. Esse degrau de amplitude em uma única linha <code>k_y</code> viola a simetria hermitiana <code>S(−k) = S(k)*</code> e espalha uma onda senoidal espúria por toda a direção <code>y</code>. Ao executar o par <code>90°/180°</code> + <em>spoiler</em> em <code>n = 0</code> mantendo o conversor <code>adc</code> desligado, todas as <code>N</code> linhas efetivamente amostradas (<code>n = 1…N</code>) veem o <strong>mesmo <code>M_z(T_R⁻)</code></strong> desde <code>k_y = +(N−1)/2</code> até <code>−(N−1)/2</code>.
+            No arquivo padrão <code>spin_echo.json</code>, o primeiro disparo (<code>n = 0</code>) parte do equilíbrio térmico <code>M_z = M₀</code>, enquanto os seguintes (<code>n ≥ 1</code>) partem de <code>M_z(T_R⁻) &lt; M₀</code>. Esse degrau de amplitude em uma única linha <code>k_y</code> viola a simetria hermitiana <code>S(−k) = S(k)*</code> e espalha uma onda senoidal espúria por toda a direção <code>y</code>. Ao executar o par <code>90°/180°</code> + <em>spoiler</em> em <code>n = 0</code> mantendo o conversor <code>adc</code> desligado, todas as <code>N</code> linhas efetivamente amostradas (<code>n = 1…N</code>) veem o <strong>mesmo <code>M_z(T_R⁻)</code></strong> desde <code>k_y = −(N−1)/2</code> até <code>+(N−1)/2</code> (já que <code>G_pe</code> varia de <code>+(N−1)/2</code> a <code>−(N−1)/2</code> e o pulso de <code>180°</code> inverte <code>k → −k</code>, preenchendo o espaço <em>k</em> de baixo para cima).
           </p>
 
           <div id="anim-1e" class="lab-panel">
@@ -2383,7 +2388,7 @@
             </table>
           </div>
           <div class="callout">
-            <p style="margin: 0;"><strong>O que o resíduo mostra após 1.e?</strong> Sem artefato de 1ª repetição, <code>máx |res| ≤ 7,4 × 10⁻⁴</code> em todos os 8 protocolos — concentrado apenas nas bordas verticais (direção de leitura <code>kₓ</code>) devido à ponderação exponencial <code>e^(−t/T₂)</code> durante a janela <code>tauRo</code> (que cai de <code>12 ms</code> para <code>3 ms</code> no caso <code>TE = 6 ms</code>, derrubando o resíduo mais <code>15×</code> para <code>2,6 × 10⁻⁵</code>).</p>
+            <p style="margin: 0;"><strong>O que o resíduo mostra após 1.e?</strong> Sem artefato de 1ª repetição, <code>máx |res| ≤ 7,4 × 10⁻⁴</code> em todos os 8 protocolos — concentrado nas interfaces verticais (direção de leitura <code>kₓ</code>) tanto pela ponderação exponencial <code>e^(−t/T₂)</code> durante a janela <code>tauRo</code> quanto pela <strong>costura periódica da DFT</strong> no fantoma <code>9×9</code> bipartido (onde a borda esquerda de SC e a borda direita de SB se encontram ciclicamente na descontinuidade de contorno periódico da DFT, gerando leve espalhamento de Gibbs ao longo de <code>x</code>). Encurtar <code>tauRo</code> de <code>12 ms</code> para <code>3 ms</code> (<code>TE = 6 ms</code>) derruba esse resíduo para <code>~4,5 × 10⁻⁵</code>.</p>
           </div>
           <p style="margin-top: 12px;">
             Figuras Matplotlib: <a href="./python/out/fig_1f_sc_sb_9x9.png" target="_blank" rel="noopener"><code>python/out/fig_1f_sc_sb_9x9.png</code></a> e <a href="./python/out/fig_1f_cerebro_n15.png" target="_blank" rel="noopener"><code>python/out/fig_1f_cerebro_n15.png</code></a> (dados em <a href="./python/out/verificacao_1f.json"><code>python/out/verificacao_1f.json</code></a>).
@@ -2467,7 +2472,7 @@
                 <tr>
                   <th>Cenário no Cérebro</th>
                   <th class="num">Tempo de aquisição</th>
-                  <th class="num">Líquor (<code>T₁=4500, T₂=2000</code>)</th>
+                  <th class="num">Líquor (<code>T₁=4000, T₂=2000</code>)</th>
                   <th class="num">Lesão / Gordura / SC / SB</th>
                   <th class="num">Razão <code>SC/SB</code></th>
                   <th class="num"><code>máx |res|</code></th>
@@ -2512,7 +2517,7 @@
           <div class="callout">
             <ul class="key-points" style="margin-bottom: 0;">
               <li><strong>Qualitativamente parecido, mas não idêntico:</strong> os tecidos mantêm a hierarquia clássica de <code>T₂</code> (líquor &gt; lesão &gt; gordura &gt; SC &gt; SB &gt; osso), porém há duas diferenças físicas fundamentais — visíveis inclusive em <code>N = 9</code> com <code>T_E,ef = 140 ms</code> exatos.</li>
-              <li><strong>1. Ausência de saturação <code>T₁</code> no FSE de 1 disparo (<code>shots = 1</code>):</strong> como todas as linhas são lidas após um único <code>90°</code> partindo de <code>M_z = M₀</code> (em vez de <code>M_z(4000⁻)</code>), o líquor (<code>T₁ = 4500 ms</code>) não sofre a atenuação <code>f₁ = 0,589</code> do Spin Echo e salta de <code>0,577</code> para <strong><code>0,900</code> (+56%)</strong>!</li>
+              <li><strong>1. Ausência de saturação <code>T₁</code> no FSE de disparo único (<code>shots = 1</code>):</strong> como o FSE didático aqui executa um único trem de ecos partindo do equilíbrio térmico (<code>M_z = M₀</code>, sem repetições anteriores com <code>TR &lt; ∞</code>), o líquor (<code>T₁ = 4000 ms</code>) não sofre a saturação parcial de estado estacionário do Spin Echo (<code>f₁ = 1 − 2e<sup>−(T_R−T_E/2)/T₁</sup> + e<sup>−T_R/T₁</sup> = 0,619</code> em <code>TE = 140 ms</code> e <code>0,613</code> em <code>TE = 200 ms</code>), saltando de <code>0,577</code> para <strong><code>0,900</code> (+56%)</strong>! <em>(Em FSE clínico multi-shot com <code>TR</code> finito entre disparos, a saturação parcial <code>T₁</code> volta a atuar.)</em></li>
               <li><strong>2. Modulação exponencial <code>W(k_y) = e^(−T_E(k_y)/T₂)</code> e borramento em <code>y</code>:</strong> na ordem <code>linear</code>, os primeiros ecos (baixas e médias negativas) têm sinal maior e os finais (altas positivas) decaem muito mais rápido em SC/SB (<code>T₂ = 100/80 ms</code>) do que no líquor (<code>2000 ms</code>). Isso quebra <code>S(−k) = S(k)*</code>, espalha energia entre linhas adjacentes (convolução pela PSF em <code>y</code>, elevando <code>máx |res|</code> de <code>0,01%</code> para <code>5,9%–10,0%</code> e inflando o sinal aparente de SC/bordas sobre SB e osso). Em <code>centric</code> (<code>TE_ef = 26 ms</code>) a imagem vira quase DP com forte borramento pasa-baixa (resíduo <code>46,7%</code>); em <code>centerLast</code> (<code>TE_ef = 390 ms</code>) ocorre realce de bordas e <em>ringing</em> (resíduo <code>26,4%</code>).</li>
               <li><strong>Tempo de aquisição:</strong> reduzido em <strong><code>147,3×</code></strong> em <code>N = 15</code> (de <code>64,00 s</code> para <code>434,5 ms</code>) e <strong><code>134,9×</code></strong> em <code>N = 9</code> (de <code>40,00 s</code> para <code>296,5 ms</code>).</li>
             </ul>
@@ -2531,27 +2536,27 @@
           <p class="item-eyebrow">Seção 1 · Item (1.h) [Opcional]</p>
           <h2>Ruído complexo no espaço <code>k</code> e validação empírica dos critérios de <code>(1.d)</code></h2>
           <p class="item-lead">
-            Somando a cada amostra de espaço <code>k</code> do fantoma <code>9×9</code> SC/SB um ruído gaussiano complexo circular de desvio-padrão <code>σ_k</code> e tirando a média de <code>N_méd = ⌊(T_total − TR)/(N·TR)⌋</code> aquisições em regime estacionário dentro de um tempo total fixo (<code>T_total = 152 s</code>), testamos qual métrica de <strong>(1.d)</strong> — <code>C₁</code>, <code>C₂</code> ou <code>C₃ = |S_SC − S_SB| / √TR</code> — prevê corretamente o contraste-ruído real medido na imagem reconstruída.
+            Somando a cada amostra de espaço <code>k</code> do fantoma <code>9×9</code> SC/SB um ruído gaussiano complexo circular de desvio-padrão <code>σ_k = σ₀ √(12 ms / τ_Ro)</code> (escalado pela raiz da largura de banda, <code>σ ∝ √BW</code>) e tirando a média de <code>N_méd = ⌊(T_total − TR)/(N·TR)⌋</code> aquisições em regime estacionário dentro de um tempo total fixo (<code>T_total = 152 s</code>), testamos qual métrica de <strong>(1.d)</strong> — <code>C₁</code>, <code>C₂</code>, <code>C₃</code> (banda fixa) ou <code>C₃' = C₃ √(τ_Ro / 12 ms)</code> — prevê o contraste-ruído real medido na imagem reconstruída.
           </p>
         </header>
 
         <section class="sub-block" aria-labelledby="h-1h-1">
           <h3 id="h-1h-1"><span class="sub-num">1.</span> Definição de <code>CNR</code> na imagem e laboratório interativo com ruído ao vivo</h3>
           <div class="equation-box">
-            CNR = |μ_SC − μ_SB| / √(½ (s²_SC + s²_SB)) &nbsp;|&nbsp; Teoria: σ_px = σ_k / (√(2 N_méd) · N) &nbsp;⇒&nbsp; CNR_teórico ∝ |S_SC − S_SB| / √TR = C₃
+            CNR = |μ_SC − μ_SB| / √(½ (s²_SC + s²_SB)) &nbsp;|&nbsp; σ_k = σ₀√(12 ms / τ_Ro) ⇒ σ_px = σ_k / (√(2 N_méd) · N) ⇒ CNR_teór ∝ C₃√(τ_Ro/12) = C₃'
           </div>
           <div id="anim-1h" class="lab-panel">
             <div class="lab-header">
               <div>
                 <h4 class="lab-title">Experimento 1.h · Fantoma <code>9×9</code> com ruído complexo <code>CN(0, σ_k²)</code> em tempo fixo</h4>
-                <p class="lab-sub">Compare um sorteio único ao vivo ou rode a média de 100 realizações Monte Carlo nos 6 protocolos.</p>
+                <p class="lab-sub">Compare um sorteio único ao vivo ou 100 realizações Monte Carlo nos 6 protocolos, alternando entre ruído realista (<code>σ ∝ √BW</code>) e banda fixa.</p>
               </div>
-              <span id="h1-readout" class="time-readout">σ_k = 0.60 · T_total = 152 s</span>
+              <span id="h1-readout" class="time-readout">σ₀ = 0.60 · T_total = 152 s</span>
             </div>
 
             <div class="controls-bar">
               <label class="slider-field" for="h1-sigma">
-                <span>σ_k:</span>
+                <span>σ₀:</span>
                 <input id="h1-sigma" type="range" min="0.10" max="1.20" step="0.05" value="0.60" />
               </label>
 
@@ -2559,6 +2564,11 @@
                 <span>T_total (s):</span>
                 <input id="h1-ttotal" type="range" min="40" max="240" step="4" value="152" />
               </label>
+
+              <div class="btn-group" role="group" aria-label="Modelo de ruído e largura de banda">
+                <button type="button" class="ctrl-btn h1-bw active" data-bw="bw">σ ∝ √BW (τ_Ro)</button>
+                <button type="button" class="ctrl-btn h1-bw" data-bw="fixed">Banda fixa</button>
+              </div>
 
               <button id="h1-redraw" type="button" class="ctrl-btn">Novo sorteio de ruído</button>
               <button id="h1-mc" type="button" class="ctrl-btn primary">Rodar Monte Carlo (100×)</button>
@@ -2577,81 +2587,83 @@
         </section>
 
         <section class="sub-block" aria-labelledby="h-1h-2">
-          <h3 id="h-1h-2"><span class="sub-num">2.</span> Veredito Monte Carlo (<code>500</code> ensaios em Python, <code>T_total = 152 s</code>, <code>σ_k = 0,60</code>)</h3>
+          <h3 id="h-1h-2"><span class="sub-num">2.</span> Veredito Monte Carlo (<code>500</code> ensaios em Python, <code>T_total = 152 s</code>, <code>σ₀ = 0,60</code> em <code>τ_Ro,ref = 12 ms</code>)</h3>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Protocolo (<code>TE/TR ms</code>)</th>
+                  <th>Protocolo (<code>TE/TR ms; τ_Ro</code>)</th>
                   <th class="num"><code>N_méd</code> (<code>T_usado</code>)</th>
                   <th class="num"><code>C₁</code></th>
                   <th class="num"><code>C₂</code> (<code>M₀</code>)</th>
-                  <th class="num"><code>C₃</code> (<code>M₀/√s</code>)</th>
-                  <th class="num"><code>CNR_teor</code></th>
-                  <th class="num"><code>CNR_MC</code> (média ± σ)</th>
+                  <th class="num"><code>C₃</code> (fixa) / <code>C₃'</code> (√BW)</th>
+                  <th class="num"><code>CNR_teor</code> (√BW)</th>
+                  <th class="num"><code>CNR_MC</code> (√BW) [banda fixa]</th>
                 </tr>
               </thead>
               <tbody>
                 <tr class="row-highlight">
-                  <td><strong>DP ótimo <code>C₂/C₃</code> (26/4000)</strong></td>
+                  <td><strong>DP ótimo <code>C₂/C₃'</code> (26/4000; 12 ms)</strong></td>
                   <td class="num"><code>4</code> (148 s)</td>
                   <td class="num">1,246×</td>
                   <td class="num">0,1235</td>
-                  <td class="num"><strong><code>0,0617</code> (1º)</strong></td>
+                  <td class="num"><code>0,0617</code> / <strong><code>0,0617</code> (1º)</strong></td>
                   <td class="num">5,24</td>
-                  <td class="num"><strong><code>5,27 ± 0,51</code> (1º)</strong></td>
+                  <td class="num"><strong><code>5,27 ± 0,51</code> (1º)</strong> [5,30]</td>
                 </tr>
                 <tr>
-                  <td>DP longo (26/8000)</td>
+                  <td>DP longo (26/8000; 12 ms)</td>
                   <td class="num"><code>2</code> (152 s)</td>
                   <td class="num">1,293×</td>
                   <td class="num"><strong>0,1482</strong></td>
-                  <td class="num"><code>0,0524</code> (2º)</td>
+                  <td class="num"><code>0,0524</code> / <code>0,0524</code> (2º)</td>
                   <td class="num">4,45</td>
-                  <td class="num"><code>4,48 ± 0,43</code> (2º)</td>
+                  <td class="num"><code>4,48 ± 0,43</code> (2º) [4,51]</td>
                 </tr>
                 <tr>
-                  <td>T₁ <code>T_E</code> curto <code>C₃</code> (6/315)</td>
-                  <td class="num"><code>53</code> (150,6 s)</td>
-                  <td class="num">1,169×</td>
-                  <td class="num">0,0286</td>
-                  <td class="num"><code>0,0509</code> (3º)</td>
-                  <td class="num">4,41</td>
-                  <td class="num"><code>4,47 ± 0,45</code> (3º)</td>
-                </tr>
-                <tr>
-                  <td>T₁ página <code>C₃</code> (22/300)</td>
+                  <td>T₁ página <code>C₃'</code> (22/300; 12 ms)</td>
                   <td class="num"><code>56</code> (151,5 s)</td>
                   <td class="num">1,130×</td>
                   <td class="num">0,0170</td>
-                  <td class="num"><code>0,0311</code> (4º)</td>
+                  <td class="num"><code>0,0311</code> / <code>0,0311</code> (3º)</td>
                   <td class="num">2,70</td>
-                  <td class="num"><code>2,73 ± 0,37</code> (4º)</td>
+                  <td class="num"><code>2,73 ± 0,37</code> (3º) [2,76]</td>
                 </tr>
                 <tr>
-                  <td>T₁ página <code>C₂</code> (22/450)</td>
+                  <td>T₁ página <code>C₂</code> (22/450; 12 ms)</td>
                   <td class="num"><code>37</code> (150,3 s)</td>
                   <td class="num">1,099×</td>
                   <td class="num">0,0190</td>
-                  <td class="num"><code>0,0284</code> (5º)</td>
+                  <td class="num"><code>0,0284</code> / <code>0,0284</code> (4º)</td>
                   <td class="num">2,46</td>
-                  <td class="num"><code>2,49 ± 0,35</code> (5º)</td>
+                  <td class="num"><code>2,49 ± 0,35</code> (4º) [2,49]</td>
                 </tr>
                 <tr>
-                  <td>T₂ ótimo <code>C₁</code> (200/4000)</td>
+                  <td>T₁ <code>T_E</code> curto (6/315; <strong>3 ms</strong>)</td>
+                  <td class="num"><code>53</code> (150,6 s)</td>
+                  <td class="num">1,169×</td>
+                  <td class="num">0,0286</td>
+                  <td class="num"><code>0,0509</code> / <strong><code>0,0255</code> (6º)</strong></td>
+                  <td class="num">2,21</td>
+                  <td class="num"><code>2,24 ± 0,31</code> (≈5º) [4,46]</td>
+                </tr>
+                <tr>
+                  <td>T₂ ótimo <code>C₁</code> (200/4000; 12 ms)</td>
                   <td class="num"><code>4</code> (148 s)</td>
                   <td class="num"><strong>1,917×</strong></td>
                   <td class="num">0,0521</td>
-                  <td class="num"><code>0,0260</code> (6º)</td>
+                  <td class="num"><code>0,0260</code> / <code>0,0260</code> (5º)</td>
                   <td class="num">2,21</td>
-                  <td class="num"><code>2,24 ± 0,31</code> (6º)</td>
+                  <td class="num"><code>2,24 ± 0,31</code> (≈5º) [2,24]</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="callout">
             <ul class="key-points" style="margin-bottom: 0;">
-              <li><strong>Somente <code>C₃ = |S_SC − S_SB| / √TR</code> acerta a ordem completa:</strong> correlação de Spearman <strong><code>ρ = 1,000</code></strong> (e Pearson <strong><code>r = 0,9993</code></strong>) contra o <code>CNR</code> empírico, enquanto <code>C₁</code> falha completamente (<code>ρ = 0,086, r = −0,347</code> — seu “ótimo” <code>200/4000</code> fica em <strong>último lugar</strong>!) e <code>C₂</code> erra três inversões (<code>ρ = 0,543, r = 0,686</code> — põe <code>26/8000</code> na frente de <code>26/4000</code> e <code>22/450</code> na frente de <code>22/300</code>, além de subestimar o <code>T₁</code> curto <code>6/315</code>).</li>
+              <li><strong>Somente <code>C₃' = C₃ √(τ_Ro / 12 ms)</code> acerta a física completa com largura de banda variável:</strong> sob <code>σ_k ∝ √BW</code>, <code>C₃'</code> atinge <strong>Pearson <code>r = 0,9998</code></strong> e <strong>Spearman <code>ρ = 0,943</code></strong> (a única diferença para <code>1,000</code> é o empate estatístico entre <code>6/315</code> e <code>200/4000</code> ambos em <code>CNR ≈ 2,24</code>!). Já <code>C₃</code> sem correção de banda superestima o protocolo <code>6/315</code> (<code>τ_Ro = 3 ms ⇒ 2×</code> ruído por eco) e cai para <code>ρ = 0,829, r = 0,772</code>; <code>C₂</code> erra três inversões (<code>ρ = 0,371, r = 0,889</code>); e <code>C₁</code> falha por completo (<code>ρ = −0,086, r = −0,184</code>). No modelo idealizado de banda fixa (<code>σ_k</code> constante), <code>C₃</code> recupera <code>ρ = 1,000, r = 0,9996</code>. <em>(Nota metodológica: como <code>CNR_teór ∝ C₃'</code> por construção sob ruído gaussiano branco e promediação <code>√N_méd</code>, o acordo <code>CNR_MC ≈ CNR_teór</code> atua como verificação de consistência do modelo; o teste informativo vem de contrastar a banda variável <code>τ_Ro = 3 ms</code> vs. <code>12 ms</code> e o regime Riciano de baixo SNR abaixo.)</em></li>
+              <li><strong>Regime de baixo SNR e distribuição de Rice (Nishimura, sec. 7.5.1):</strong> como o módulo de reconstrução do MRIsim exibe <code>Re[IDFT]</code> após correção de fase, seu ruído permanece gaussiano mesmo em SNR baixo. Em scanners clínicos que exibem imagens de <strong>magnitude <code>|IDFT|</code></strong>, o ruído vira <em>Riciano</em> quando o sinal é comparável a <code>σ_px</code>: em nosso teste adicional em baixo SNR (<code>σ₀ = 3,0</code> em <code>verificacao_1h.json</code>), o piso positivo de Rice derruba o <code>CNR</code> de <code>T₂ 200/4000</code> em <strong><code>−37,7%</code></strong> (de <code>0,455</code> em <code>Re[IDFT]</code> para <code>0,283</code> em <code>|IDFT|</code>), contra apenas <strong><code>−1,1%</code></strong> em <code>DP 26/4000</code> (<code>1,061 → 1,049</code>) — agravando ainda mais a penalidade contra protocolos escuros de <code>C₁</code>.</li>
+              <li><strong>Nota de coerência clínica:</strong> <code>C₃'</code> mede eficiência estatística de detectabilidade térmica SC/SB por unidade de tempo de exame, e não especificidade de contraste patológico: quando a indicação clínica exigir ponderação <code>T₁</code> ou <code>T₂</code>, escolhe-se primeiro a família de contraste adequada e otimiza-se <code>C₃'</code> dentro desse ramo.</li>
               <li>Figura Python/Matplotlib: <a href="./python/out/fig_1h_ruido_cnr.png" target="_blank" rel="noopener"><code>python/out/fig_1h_ruido_cnr.png</code></a> (dados completos em <a href="./python/out/verificacao_1h.json"><code>python/out/verificacao_1h.json</code></a>).</li>
             </ul>
           </div>
@@ -2668,7 +2680,7 @@
           <p class="item-eyebrow">Seção 2 · Opção 6 · Item (2.a)</p>
           <h2>Por que UTE Dual-Echo, diagrama de pulsos e trajetória no espaço <em>k</em></h2>
           <p class="item-lead">
-            No dicionário de 3 T (<a href="./MRIsim/MRI_sequencelab_web/tissues.json"><code>tissues.json</code></a>), o osso cortical tem <code>PD = 0,20</code>, <code>T₁ = 250 ms</code> e <strong><code>T₂ = 0,4 ms</code></strong> (água ligada à matriz mineral), enquanto o ar tem <code>PD = 0,00</code>. Em qualquer Spin Echo convencional (<code>TE ≥ 22 ms</code>), <code>e<sup>−22/0,4</sup> ≈ 1,3 × 10⁻²⁴</code>: o sinal ósseo desaparece antes da leitura e fica indistinguível do ar (ambos pretos). Projetamos um <strong>eco de gradiente ultracurto de duplo eco unipolar (UTE Dual-Echo)</strong> em <a href="./sequences/ute_dual_echo.json"><code>sequences/ute_dual_echo.json</code></a> para capturar o osso no 1º eco e isolá-lo por subtração.
+            No dicionário de 3 T (<a href="./MRIsim/MRI_sequencelab_py/tissues.json"><code>tissues.json</code></a>), o osso cortical tem <code>PD = 0,20</code>, <code>T₁ = 250 ms</code> e <strong><code>T₂ = 0,4 ms</code></strong> (água ligada à matriz mineral), enquanto o ar tem <code>PD = 0,00</code>. Em qualquer Spin Echo convencional (<code>TE ≥ 22 ms</code>), <code>e<sup>−22/0,4</sup> ≈ 1,3 × 10⁻²⁴</code>: o sinal ósseo desaparece antes da leitura e fica indistinguível do ar (ambos pretos). Projetamos em <a href="./sequences/ute_dual_echo.json"><code>sequences/ute_dual_echo.json</code></a> um <strong>GRE com tempo de eco ultracurto de duplo eco unipolar (modelo UTE Dual-Echo cartesiano no MRIsim)</strong> para capturar o osso no 1º eco e isolá-lo por subtração. <em>Nota terminológica (Nishimura, cap. 7):</em> na prática clínica, “UTE” designa tipicamente trajetórias <em>radiais center-out</em> a partir de <code>k = 0</code> (sem pré-fasador); dentro da grade cartesiana do MRIsim implementamos o análogo de <code>TE₁</code> ultracurto com leitura e <em>flyback</em> cartesianos, discutindo em <strong>(2.d)</strong> os limites físicos que motivam a migração para o modo radial em <code>N = 256</code>.
           </p>
         </header>
 
@@ -3212,7 +3224,7 @@
           <p class="item-eyebrow">Seção 2 · Opção 6 · Item (2.d)</p>
           <h2>O que o MRIsim não mostra sobre a UTE e o que precisaria ser acrescentado ao modelo</h2>
           <p class="item-lead">
-            Como todo modelo didático de Bloch com 1 isocromato por pixel, pulsos duros e gradientes retangulares ideais, o MRIsim captura com exatidão didática a física de <code>T₁</code>/<code>T₂</code> e o espaço <em>k</em>, mas omite seis fenômenos determinantes na UTE clínica real:
+            Como todo modelo didático de Bloch com 1 isocromato por pixel, pulsos duros e gradientes retangulares ideais, o MRIsim captura com exatidão didática a física de <code>T₁</code>/<code>T₂</code> e o espaço <em>k</em>, mas omite sete fenômenos determinantes na UTE clínica real:
           </p>
         </header>
 
@@ -3265,6 +3277,12 @@
                   <td>O osso cortical real é bi-exponencial: ~75–80% água ligada ao colágeno/hidroxiapatita (<code>T₂* ≈ 0,3–0,4 ms</code>) e ~20% água livre em poros de Havers (<code>T₂ ≈ 1–5 ms</code>, biomarcador de porosidade/osteoporose); além disso, <code>PD = 0,20</code> com <code>α = 28°</code> resulta em sinal absoluto baixo (<code>0,0206 M₀</code>), exigindo atenção rigorosa a ruído (<strong>1.h</strong>) e <em>averaging</em> 3D.</td>
                   <td>Permitir múltiplos compartimentos sub-voxel no arquivo de tecidos (<code>f_bound, f_pore</code>) e adicionar ruído gaussiano complexo proporcional a <code>√BW</code> na leitura UTE1 (cuja banda <code>1/τ_Ro1</code> é o dobro da de UTE2).</td>
                 </tr>
+                <tr>
+                  <td><strong>7. Borramento Lorentziano por decaimento <code>T₂</code> na leitura <code>UTE1</code></strong></td>
+                  <td>A simulação já aplica relaxação contínua durante o ADC, mas a matriz grossa (<code>N = 15</code>) mascara o alargamento da função de espalhamento pontual (PSF).</td>
+                  <td>Ao longo da janela <code>τ_Ro1 = 0,30 ms</code>, o sinal do osso cortical (<code>T₂ = 0,40 ms</code>) decai por um fator <strong><code>e<sup>0,30/0,40</sup> = 2,12×</code></strong> do início ao fim da leitura (<code>e<sup>−0,30/0,40</sup> = 0,472</code>). Pela dualidade de Fourier (Nishimura, sec. 7.2), essa envoltória exponencial no espaço <em>k</em> convolui o objeto em <code>x</code> por uma <strong>PSF Lorentziana</strong>, gerando borramento espacial ao longo da direção de leitura e alargando corticais finos.</td>
+                  <td>Reduzir ainda mais <code>τ_Ro1</code> (aceitando maior largura de banda e penalidade <code>√BW</code> no ruído térmico) ou migrar para aquisição radial <em>center-out</em> (espalhando a ponderação Lorentziana simetricamente em <code>|k|</code> com menos distorção direcional).</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -3281,26 +3299,26 @@
     <span>Motor físico reutilizado do repo do Prof. Bruno Mota (<a href="https://github.com/w40n5k1/MRIsim" target="_blank" rel="noopener">w40n5k1/MRIsim</a>, MIT): <a href="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js">seq_engine_v1.js</a> · <a href="./MRIsim/ORIGEM_PROF_BRUNO.md">Créditos/Origem</a> · <a href="./Lore.md">Lore.md</a></span>
   </footer>
 
-  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=2d"></script>
-  <script src="./js/mrisim_data.js?v=2d"></script>
-  <script src="./js/recon_utils.js?v=2d"></script>
-  <script src="./js/sec0a.js?v=2d"></script>
-  <script src="./js/sec0b.js?v=2d"></script>
-  <script src="./js/sec0c.js?v=2d"></script>
-  <script src="./js/sec0d.js?v=2d"></script>
-  <script src="./js/sec0e.js?v=2d"></script>
-  <script src="./js/sec0f.js?v=2d"></script>
-  <script src="./js/sec0g.js?v=2d"></script>
-  <script src="./js/sec1b.js?v=2d"></script>
-  <script src="./js/sec1c.js?v=2d"></script>
-  <script src="./js/sec1d.js?v=2d"></script>
-  <script src="./js/sec1e.js?v=2d"></script>
-  <script src="./js/sec1f.js?v=2d"></script>
-  <script src="./js/sec1g.js?v=2d"></script>
-  <script src="./js/sec1h.js?v=2d"></script>
-  <script src="./js/sec2a.js?v=2d"></script>
-  <script src="./js/sec2b.js?v=2d"></script>
-  <script src="./js/sec2c.js?v=2d"></script>
-  <script src="./js/nav.js?v=2e"></script>
+  <script src="./MRIsim/MRI_sequencelab_web/seq_engine_v1.js?v=2g"></script>
+  <script src="./js/mrisim_data.js?v=2g"></script>
+  <script src="./js/recon_utils.js?v=2g"></script>
+  <script src="./js/sec0a.js?v=2g"></script>
+  <script src="./js/sec0b.js?v=2g"></script>
+  <script src="./js/sec0c.js?v=2g"></script>
+  <script src="./js/sec0d.js?v=2g"></script>
+  <script src="./js/sec0e.js?v=2g"></script>
+  <script src="./js/sec0f.js?v=2g"></script>
+  <script src="./js/sec0g.js?v=2g"></script>
+  <script src="./js/sec1b.js?v=2g"></script>
+  <script src="./js/sec1c.js?v=2g"></script>
+  <script src="./js/sec1d.js?v=2g"></script>
+  <script src="./js/sec1e.js?v=2g"></script>
+  <script src="./js/sec1f.js?v=2g"></script>
+  <script src="./js/sec1g.js?v=2g"></script>
+  <script src="./js/sec1h.js?v=2g"></script>
+  <script src="./js/sec2a.js?v=2g"></script>
+  <script src="./js/sec2b.js?v=2g"></script>
+  <script src="./js/sec2c.js?v=2g"></script>
+  <script src="./js/nav.js?v=2g"></script>
 </body>
 </html>

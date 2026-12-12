@@ -5,7 +5,7 @@
 - **Documento de referência:** `projeto_final_fiw478_2026_2.md`
 - **Regras deste registro:**
   - Registrar integralmente os prompts do usuário e as respostas do Xamã.
-  - Não incluir trechos de código neste arquivo; referir-se aos códigos criados apenas pelos seus respectivos nomes de arquivo.
+  - Não incluir trechos ou blocos de código neste arquivo em cumprimento estrito ao Prompt 1.1 ("Lembre-se de não adicionar os códigos a esse markdown... Apenas refira-se aos códigos criados pelos seus devidos nomes"); toda a rastreabilidade de implementações e alterações permanece íntegra pelos nomes de arquivo referenciados e pelo histórico completo de commits (`git log`).
   - Indicar o modelo/executor responsável por cada tarefa (usando `orchestrator (Neon)` quando o orchestrator estiver ativo).
 
 ---
@@ -678,3 +678,54 @@
 
 ### Resposta 31 (Xamã)
 > Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), contemplando os créditos de autoria para **Ane Gabriele**, **Gabriel Amaro** e **Jenifer Azeredo** (com auxílio do assistente **Antigravity (Xamã)**) em `README.md`, `index.html` (`?v=2f`, cabeçalho e rodapé), `styles.css` e `Lore.md`. O diretório `MRIsim/` permaneceu intacto, a árvore de trabalho ficou limpa e a reconstrução do GitHub Pages foi disparada.
+
+---
+
+## Interação 32 — Auditoria técnica contra o Nishimura e planejamento das correções
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 32 (Usuário)
+> /plan Este relatório foi feito pelo claude usando o opus 5.5 no médio para fazer uma varredura completa no projeto fazendo consultas ao livro Principles of Magnetic resonance imaging by Dwight G. Nishimura. Analise as sugstõs feitas por ele e monte um plano para incorporar sugestões e corrigir falhas no projeto. (Arquivo anexado: `Revisão_do_projeto_final_FIW478_—_RMN.md`)
+
+### Resposta 32 (Xamã)
+> Analisei integralmente o relatório de auditoria em `Revisão_do_projeto_final_FIW478_—_RMN.md` confrontando todos os achados com o código-fonte, os scripts Python, o histórico Git e o texto de Dwight G. Nishimura (*Principles of Magnetic Resonance Imaging*). Os principais pontos confirmados e incorporados ao plano foram:
+>
+> 1. **Reprodutibilidade em clone limpo e links do HTML (crítico):** `.gitignore` excluía arquivos do diretório `MRIsim/MRI_sequencelab_py/` exigidos pelo próprio `mrisim/__init__.py` (`recon.py`, `plot.py`, `viewer.py`, `README.md`), além de `sequences/spin_echo.json`, `fast_spin_echo.json` e `phantoms/square_air.json` usados pelos scripts e referenciados em `index.html` (junto com dois links apontando para `MRIsim/MRI_sequencelab_web/`). Plano adotado com a Opção A: des-ignorar exatamente o subconjunto mínimo não modificado do commit `a0305f5`, criar `requirements.txt` e atualizar `README.md` e `MRIsim/ORIGEM_PROF_BRUNO.md`.
+> 2. **Correção de ruído proporcional a `√BW` em `(1.d)` e `(1.h)`:** em `python/sec1_d.py`, `python/sec1_efgh.py` e `js/sec1h.js`, o protocolo `6/315` reduz `τ_Ro` de `12 ms` para `3 ms` (`4×` banda ⇒ `σ_k = 2·σ₀`), derrubando a eficiência ajustada `C₃' = C₃√(τ_Ro/12 ms)` para `41,2%` (`0,0255`) do ótimo DP e o `CNR_MC` de `~4,47` para `~2,24` (empatando com `200/4000`). O plano previu também remover o `assert` de conclusão forçada em `python/sec1_efgh.py`, incluir a verificação no regime de baixo SNR Riciano (`|IDFT|`, Nishimura seç. 7.5.1) e adicionar seletor interativo `σ ∝ √BW` vs. `Banda fixa` em `js/sec1h.js`.
+> 3. **Ajustes conceituais e numéricos pontuais:** concordância entre `C₂` e `C₃` no ótimo global `26/4000` em `(1.d)` (e substituição de `"quase o mesmo CNR"` pelos valores exatos `50,3%` e `41,2%`), correção de `T₁` do líquor (`4000 ms`) e de `f₁` (`0,619` em `TE = 140` e `0,613` em `TE = 200`) em `(1.g)`/`js/sec1g.js` com nota de disparo único, explicação da costura periódica da DFT em `(1.f)`, ordem de preenchimento de `k_y` de `−(N−1)/2` a `+(N−1)/2` em `(1.e)`, nomenclatura de cruzamento `T₁ ↔ DP` em `(0.g)`, variabilidade `float64` em `(1.a)`, vocabulário GRE ultracurto em `(2.a)` e borramento Lorentziano por decaimento `T₂` na leitura `UTE1` (`2,12×`, Nishimura seç. 7.2) em `(2.d)`.
+> 4. **Transparência de registro (`Lore.md`):** adoção da Opção 2 da Seção 3 — manter `Lore.md` livre de blocos de código em conformidade estrita com a instrução do Prompt 1.1, registrando justificativa explícita no cabeçalho deste arquivo e no `README.md`.
+
+---
+
+## Interação 33 — Implementação completa da auditoria e verificação em clone limpo e navegador
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 33 (Usuário)
+> Prossiga com a implementação do plano e as opções recomendadas da seção 3
+
+### Resposta 33 (Xamã)
+> Todas as correções e melhorias da auditoria foram implementadas e verificadas mantendo os arquivos originais do `MRIsim/` intactos e pausando antes de `commit`/`push` para revisão final:
+>
+> - **Reprodutibilidade e rastreabilidade (`Opção A` + `Opção 2`):** atualização de `.gitignore` (versionando sem alterações `README.md`, `mrisim/{__init__,recon,plot,viewer}.py`, `sequences/{spin_echo,fast_spin_echo}.json` e `phantoms/square_air.json` em `MRIsim/MRI_sequencelab_py/`), criação de `requirements.txt`, atualização de `README.md`, `MRIsim/ORIGEM_PROF_BRUNO.md` e inclusão de justificativa no cabeçalho deste `Lore.md`.
+> - **Scripts Python e figura `1.h`:** `python/sec1_d.py` atualizado (`C3_bw_SB_gt_SC = 0,025465`, `41,2%` do global DP) e regeneração de `python/out/otimos_1d.json`; `python/sec1_efgh.py` atualizado com `σ_k = σ₀√(12/τ_Ro)`, critério `C₃'`, referência de banda fixa, verificação pareada em baixo SNR Riciano (`σ₀ = 3,0`: queda de `37,7%` em `|IDFT|` para `200/4000` vs. `1,1%` em `26/4000`), remoção do `assert` de ranking por aviso não fatal e nova figura 4-painéis `python/out/fig_1h_ruido_cnr.png` (`C₃'`: Pearson `r = 0,9998`, Spearman `ρ = 0,943`) com `python/out/verificacao_1h.json`.
+> - **Módulos interativos JS e relatório `index.html` (`?v=2g`):** `js/sec1g.js` corrigido dinamicamente para `T₁ = 4000 ms` e `f₁ = 0,619 / 0,613`; `js/sec1h.js` atualizado com alternância `σ ∝ √BW (τ_Ro)` vs. `Banda fixa` e painel de 4 gráficos sem extravasamento; e ajustes em `index.html` nos itens `0.g`, `1.a`, `1.d`, `1.e`, `1.f`, `1.g`, `1.h`, `2.a` (incluindo correção dos links para `spin_echo.json` e `tissues.json`) e `2.d` (7º fenômeno: PSF Lorentziana em `UTE1`, fator `2,12×`).
+> - **Suíte de verificação:** `55` links/ativos relativos de `index.html` presentes e não ignorados pelo Git (`0` faltantes, `0` ignorados); execução limpa com código de saída `0` de `python/sec1_abc.py --no-save`, `python/sec1_d.py --no-save`, `python/sec1_efgh.py --no-save`, `python/sec2_ute.py --no-save` e teste de importação/simulação de `animacao_t1_t2.py` dentro de árvore isolada apenas com os `73` arquivos não ignorados; `0` edições nos arquivos-fonte de `MRIsim/`; e verificação em navegador real (`1280 × 1000`, `0` erros JS, `3` drop-downs recolhidos, `9` animações pausadas, `#sec-1g` e `#sec-1h` validados ao vivo).
+
+---
+
+## Interação 34 — Commit e push das correções da auditoria
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 34 (Usuário)
+> Sim
+
+### Resposta 34 (Xamã)
+> Alterações consolidadas e enviadas para `gabrielamaroufrj/RMN` (branch `main`), contemplando o des-ignoramento dos arquivos originais intactos de `MRIsim/MRI_sequencelab_py/` necessários para reprodução em clone limpo e links sem erro 404, `requirements.txt`, atualização de `README.md` e `MRIsim/ORIGEM_PROF_BRUNO.md`, justificativa de registro no `Lore.md`, correção de escala de ruído `σ ∝ √BW` com `C₃'` e verificação Riciana em baixo SNR (`python/sec1_d.py`, `python/sec1_efgh.py`, `python/out/otimos_1d.json`, `python/out/verificacao_1h.json`, `python/out/fig_1h_ruido_cnr.png`, `js/sec1h.js`), correção dinâmica de `T₁ = 4000 ms` e `f₁` em `js/sec1g.js`, ajustes conceituais e visuais em `index.html` (`?v=2g`) e o registro completo em `Lore.md`. Árvore de trabalho limpa após o `push`.
+
+

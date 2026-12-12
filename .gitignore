@@ -3,7 +3,7 @@ __pycache__/
 .pytest_cache/
 
 # Mantém o espelho local completo de MRIsim fora do Git, versionando apenas
-# os arquivos estritamente importados pelos nossos códigos (com atribuição explícita).
+# os arquivos estritamente importados pelos nossos códigos e referidos no HTML (sem modificações, com atribuição explícita).
 MRIsim/*
 !MRIsim/LICENSE
 !MRIsim/ORIGEM_PROF_BRUNO.md
@@ -12,11 +12,21 @@ MRIsim/MRI_sequencelab_web/*
 !MRIsim/MRI_sequencelab_web/seq_engine_v1.js
 !MRIsim/MRI_sequencelab_py/
 MRIsim/MRI_sequencelab_py/*
+!MRIsim/MRI_sequencelab_py/README.md
 !MRIsim/MRI_sequencelab_py/tissues.json
 !MRIsim/MRI_sequencelab_py/mrisim/
 MRIsim/MRI_sequencelab_py/mrisim/*
+!MRIsim/MRI_sequencelab_py/mrisim/__init__.py
 !MRIsim/MRI_sequencelab_py/mrisim/engine.py
 !MRIsim/MRI_sequencelab_py/mrisim/phantoms.py
+!MRIsim/MRI_sequencelab_py/mrisim/recon.py
+!MRIsim/MRI_sequencelab_py/mrisim/plot.py
+!MRIsim/MRI_sequencelab_py/mrisim/viewer.py
+!MRIsim/MRI_sequencelab_py/sequences/
+MRIsim/MRI_sequencelab_py/sequences/*
+!MRIsim/MRI_sequencelab_py/sequences/spin_echo.json
+!MRIsim/MRI_sequencelab_py/sequences/fast_spin_echo.json
 !MRIsim/MRI_sequencelab_py/phantoms/
 MRIsim/MRI_sequencelab_py/phantoms/*
 !MRIsim/MRI_sequencelab_py/phantoms/brain.json
+!MRIsim/MRI_sequencelab_py/phantoms/square_air.json

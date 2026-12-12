@@ -298,7 +298,10 @@ def verify_1d(out_dir: Path | None = None) -> dict:
             tr_low,
             tr_null - 0.5,
         )
-        te_sweep.append({
+        tau_ro_ms = 3.0 if te_min == 6.0 else 12.0
+        c3_bw_factor = float(np.sqrt(tau_ro_ms / 12.0))
+        val_c3_bw = float(val_c3) * c3_bw_factor
+        entry = {
             "TE_min_ms": te_min,
             "TR_null_ms": float(tr_null),
             "C1_at_TR50": float(c1_50),
@@ -309,7 +312,17 @@ def verify_1d(out_dir: Path | None = None) -> dict:
                 "value_M0_per_sqrt_s": val_c3,
                 "pct_of_page_DP_global": 100.0 * val_c3 / c3_page_global,
             },
-        })
+        }
+        if te_min in (22.0, 6.0):
+            entry["C3_bw_SB_gt_SC"] = {
+                "TR_ms": tr_c3,
+                "tau_ro_ms": tau_ro_ms,
+                "tau_ro_ref_ms": 12.0,
+                "bw_scale_sqrt_tau_ratio": c3_bw_factor,
+                "value_M0_per_sqrt_s": val_c3_bw,
+                "pct_of_page_DP_global": 100.0 * val_c3_bw / c3_page_global,
+            }
+        te_sweep.append(entry)
 
     # 6. Comparação T2 puro em C3 (ex.: TE=100 ms, TR óptimo)
     tr_c3_te100, val_c3_te100 = golden_max_1d(
@@ -317,6 +330,9 @@ def verify_1d(out_dir: Path | None = None) -> dict:
         112.0,
         9000.0,
     )
+
+    c3_short_grid_val = float(short_grid_opt["C3"]["sb_gt_sc"]["value"])
+    c3_short_grid_bw_val = c3_short_grid_val * float(np.sqrt(3.0 / 12.0))
 
     result = {
         "tissues": {"gm": gm, "wm": wm},
@@ -332,6 +348,16 @@ def verify_1d(out_dir: Path | None = None) -> dict:
             "C3_T2_TE100": {"TE": 100.0, "TR": tr_c3_te100, "value": val_c3_te100},
         },
         "short_te_grid_optima": short_grid_opt,
+        "short_te_bw_correction": {
+            "TE_ms": 6.0,
+            "TR_ms": float(short_grid_opt["C3"]["sb_gt_sc"]["TR"]),
+            "tau_ro_ms": 3.0,
+            "tau_ro_ref_ms": 12.0,
+            "C3_fixed_bw": c3_short_grid_val,
+            "pct_fixed_bw_of_page_DP_global": 100.0 * c3_short_grid_val / c3_page_global,
+            "C3_bw_corrected": c3_short_grid_bw_val,
+            "pct_bw_corrected_of_page_DP_global": 100.0 * c3_short_grid_bw_val / c3_page_global,
+        },
         "te_min_sweep_SB_gt_SC": te_sweep,
     }
 
@@ -512,6 +538,11 @@ def main():
     for crit in ["C1", "C2", "C3"]:
         l2 = st[crit]["sb_gt_sc"]
         print(f"    {crit}: TE={l2['TE']:4.1f} TR={l2['TR']:6.1f} val={l2['value']:.6f}")
+    bw = res["short_te_bw_correction"]
+    print(
+        f"    C3' (BW sqrt(3/12)): TE={bw['TE_ms']:4.1f} TR={bw['TR_ms']:6.1f} "
+        f"val={bw['C3_bw_corrected']:.6f} ({bw['pct_bw_corrected_of_page_DP_global']:.1f}% do global DP)"
+    )
 
     if out_dir is not None:
         fig_path = out_dir / "fig_1d_criterios_contraste.png"
