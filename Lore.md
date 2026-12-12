@@ -635,3 +635,16 @@
 
 ### Resposta 28 (Xamã)
 > Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), contemplando os menus *drop-down* colapsáveis das três seções em `index.html` (`?v=2e`), os estilos responsivos e de rolagem em `styles.css`, o controle de sincronização e abertura por âncora em `js/nav.js` e `Lore.md`. O diretório `MRIsim/` permaneceu intacto, a árvore de trabalho ficou limpa e a implantação no GitHub Pages foi disparada.
+
+---
+
+## Interação 29 — Drop-downs do Índice recolhidos por padrão (commit e push)
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 29 (Usuário)
+> Deixe por padrão todos recolhidos. Retorne após o commit e push
+
+### Resposta 29 (Xamã)
+> Removido o atributo de abertura inicial da primeira seção em `index.html` para que os três menus *drop-down* do Índice do Projeto (**0. Primeiros passos**, **1. Contraste SC × SB** e **2. Osso Cortical (UTE)**) iniciem recolhidos por padrão na carga da página, preservando a abertura automática via âncora de URL (`js/nav.js`) e o botão `"Expandir tudo"`. Registro adicionado a `Lore.md` e alterações publicadas com `commit` e `push` na branch `main` mantendo `MRIsim/` intacto.
