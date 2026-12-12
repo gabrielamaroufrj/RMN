@@ -603,3 +603,35 @@
 
 ### Resposta 26 (Xamã)
 > Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), contemplando os arquivos portáteis `sequences/ute_dual_echo.json` e `phantoms/bone_air_15x15.json`, o script `python/sec2_ute.py` e seus respectivos artefatos em `python/out/` (`verificacao_2b_ute.json`, `verificacao_2c_ute.json`, `fig_2a_diagrama_ute.png`, `fig_2b_validacao_ute.png`, `fig_2c_ute_vs_se_cerebro.png` e `fig_2c_osso_vs_ar.png`), os módulos JavaScript `js/mrisim_data.js`, `js/sec2a.js`, `js/sec2b.js` e `js/sec2c.js`, a Seção 2 completa em `index.html` (`?v=2d`, todos os 19 itens ativos na barra lateral) e `Lore.md`. O diretório `MRIsim/` permaneceu intocado, a árvore de trabalho ficou limpa e a implantação no GitHub Pages foi disparada.
+
+---
+
+## Interação 27 — Drop-downs colapsáveis nas três seções do Índice do Projeto
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 27 (Usuário)
+> Adicione uma opção de drop-down nas três questões do indice do projeto para melhorar a organização.
+
+### Resposta 27 (Xamã)
+> Adicionei suporte nativo e acessível de menus *drop-down* colapsáveis para as três seções do Índice do Projeto (**0. Primeiros passos**, **1. Contraste SC × SB** e **2. Osso Cortical (UTE)**), mantendo a navegação compacta e organizada sem alterar `MRIsim/`.
+>
+> **Alterações realizadas:**
+> - `index.html` (`?v=2e`): substituição dos blocos estáticos da barra lateral por elementos semânticos de resumo e expansão para cada uma das três seções (com contagem de itens por grupo — `7`, `8` e `4` — e a Seção 0 aberta por padrão na carga inicial), acompanhados do botão `"Expandir tudo"` / `"Recolher tudo"` no cabeçalho do índice e carregamento do script `js/nav.js`.
+> - `styles.css`: estilização dos cabeçalhos clicáveis de cada seção com seta animada rotativa em `90°`, destaque visual quando abertos, indentação leve das listas filhas e limitação de altura da barra lateral fixa (`calc(100vh - 40px)` com rolagem interna em telas desktop) para evitar corte ao expandir os 19 itens simultaneamente.
+> - `js/nav.js`: módulo sem temporizadores automáticos que sincroniza o rótulo `"Expandir tudo"` / `"Recolher tudo"` quando os grupos são abertos ou fechados individualmente e abre automaticamente o grupo correspondente caso a URL contenha um fragmento de âncora específico (evento `hashchange` e carga inicial).
+> - **Verificação em navegador headless (`1280 × 1000`):** confirmados 0 erros JavaScript, todos os 19 itens preservados, os 9 botões de animação existentes pausados (`"Reproduzir"`), alternância individual e global dos três *drop-downs* e rolagem fluida com os 3 grupos abertos. Aguardando confirmação antes de realizar `commit` e `push`.
+
+---
+
+## Interação 28 — Commit e push dos drop-downs do Índice do Projeto
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 28 (Usuário)
+> faça o push e o commit
+
+### Resposta 28 (Xamã)
+> Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), contemplando os menus *drop-down* colapsáveis das três seções em `index.html` (`?v=2e`), os estilos responsivos e de rolagem em `styles.css`, o controle de sincronização e abertura por âncora em `js/nav.js` e `Lore.md`. O diretório `MRIsim/` permaneceu intacto, a árvore de trabalho ficou limpa e a implantação no GitHub Pages foi disparada.

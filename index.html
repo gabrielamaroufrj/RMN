@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=2d" />
+  <link rel="stylesheet" href="styles.css?v=2e" />
 </head>
 <body>
   <header class="site-header">
@@ -33,10 +33,16 @@
 
   <div class="page-shell">
     <aside class="sidebar" aria-label="Navegação do relatório">
-      <h2 class="sidebar-title">Índice do Projeto</h2>
+      <div class="sidebar-head">
+        <h2 class="sidebar-title">Índice do Projeto</h2>
+        <button type="button" id="nav-toggle-all" class="sidebar-toggle-all">Expandir tudo</button>
+      </div>
 
-      <div class="nav-group">
-        <div class="nav-group-label">0. Primeiros passos</div>
+      <details class="nav-group" open>
+        <summary class="nav-group-label">
+          <span class="nav-group-title"><span class="nav-chevron" aria-hidden="true">▸</span><span>0. Primeiros passos</span></span>
+          <span class="nav-count">7</span>
+        </summary>
         <ul class="nav-list">
           <li class="nav-item active"><a href="#sec-0a"><span>0.a Defasagem e relaxação</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0b"><span>0.b Eco como amostra DFT</span><span class="nav-tag">pronto</span></a></li>
@@ -46,10 +52,13 @@
           <li class="nav-item active"><a href="#sec-0f"><span>0.f Reconstrução</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-0g"><span>0.g Ponderações</span><span class="nav-tag">pronto</span></a></li>
         </ul>
-      </div>
+      </details>
 
-      <div class="nav-group">
-        <div class="nav-group-label">1. Contraste SC × SB</div>
+      <details class="nav-group">
+        <summary class="nav-group-label">
+          <span class="nav-group-title"><span class="nav-chevron" aria-hidden="true">▸</span><span>1. Contraste SC × SB</span></span>
+          <span class="nav-count">8</span>
+        </summary>
         <ul class="nav-list">
           <li class="nav-item active"><a href="#sec-1a"><span>1.a Fórmula Spin Echo</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-1b"><span>1.b Curvas Mz e |M⊥|</span><span class="nav-tag">pronto</span></a></li>
@@ -60,17 +69,20 @@
           <li class="nav-item active"><a href="#sec-1g"><span>1.g Fast Spin Echo</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-1h"><span>1.h Ruído e CNR (opc.)</span><span class="nav-tag">pronto</span></a></li>
         </ul>
-      </div>
+      </details>
 
-      <div class="nav-group">
-        <div class="nav-group-label">2. Osso Cortical (UTE)</div>
+      <details class="nav-group">
+        <summary class="nav-group-label">
+          <span class="nav-group-title"><span class="nav-chevron" aria-hidden="true">▸</span><span>2. Osso Cortical (UTE)</span></span>
+          <span class="nav-count">4</span>
+        </summary>
         <ul class="nav-list">
           <li class="nav-item active"><a href="#sec-2a"><span>2.a Arquitetura UTE</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-2b"><span>2.b Validação física</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-2c"><span>2.c Imagens e gradientes</span><span class="nav-tag">pronto</span></a></li>
           <li class="nav-item active"><a href="#sec-2d"><span>2.d Limitações do modelo</span><span class="nav-tag">pronto</span></a></li>
         </ul>
-      </div>
+      </details>
     </aside>
 
     <main class="content-area">
@@ -3285,5 +3297,6 @@
   <script src="./js/sec2a.js?v=2d"></script>
   <script src="./js/sec2b.js?v=2d"></script>
   <script src="./js/sec2c.js?v=2d"></script>
+  <script src="./js/nav.js?v=2e"></script>
 </body>
 </html>
