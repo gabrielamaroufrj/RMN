@@ -648,3 +648,33 @@
 
 ### Resposta 29 (Xamã)
 > Removido o atributo de abertura inicial da primeira seção em `index.html` para que os três menus *drop-down* do Índice do Projeto (**0. Primeiros passos**, **1. Contraste SC × SB** e **2. Osso Cortical (UTE)**) iniciem recolhidos por padrão na carga da página, preservando a abertura automática via âncora de URL (`js/nav.js`) e o botão `"Expandir tudo"`. Registro adicionado a `Lore.md` e alterações publicadas com `commit` e `push` na branch `main` mantendo `MRIsim/` intacto.
+
+---
+
+## Interação 30 — Créditos de autoria em `README.md` e `index.html`
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 30 (Usuário)
+> O projeto todo foi desenvolvido por Ane Gabriele, Gabriel Amaro e Jenifer Azeredo com o seu auxílio. De os creditos no README.md e no HTML
+
+### Resposta 30 (Xamã)
+> Adicionei os créditos completos de autoria atribuindo o desenvolvimento do projeto a **Ane Gabriele**, **Gabriel Amaro** e **Jenifer Azeredo**, com auxílio do assistente **Antigravity (Xamã)**, preservando integralmente os créditos ao simulador base `MRIsim` (Prof. Bruno Mota / METAbio-UFRJ) e mantendo `MRIsim/` intacto:
+>
+> - `README.md`: criação da seção **Autores e Créditos**, atualização da lista completa de arquivos próprios desenvolvidos no projeto (Seções 0, 1 e 2, sequências e fantomas JSON portáteis, scripts Python e módulos JavaScript) e atualização das referências aos módulos importados de `w40n5k1/MRIsim`.
+> - `index.html` (`?v=2f`) e `styles.css`: inclusão da tag de metadados de autoria, exibição destacada dos autores e do auxílio de IA logo abaixo do subtítulo no cabeçalho (`.header-authors`) e atualização do rodapé (`.site-footer`).
+> - **Verificação em navegador (`1280 × 1000`):** confirmados 0 erros JavaScript, exibição limpa no cabeçalho e no rodapé sem extravasamento horizontal, todos os 3 *drop-downs* iniciando recolhidos por padrão e todas as 9 animações pausadas. Aguardando autorização para `commit` e `push`.
+
+---
+
+## Interação 31 — Commit e push dos créditos de autoria
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 31 (Usuário)
+> Sim
+
+### Resposta 31 (Xamã)
+> Registro atualizado e alterações publicadas em `gabrielamaroufrj/RMN` (branch `main`), contemplando os créditos de autoria para **Ane Gabriele**, **Gabriel Amaro** e **Jenifer Azeredo** (com auxílio do assistente **Antigravity (Xamã)**) em `README.md`, `index.html` (`?v=2f`, cabeçalho e rodapé), `styles.css` e `Lore.md`. O diretório `MRIsim/` permaneceu intacto, a árvore de trabalho ficou limpa e a reconstrução do GitHub Pages foi disparada.

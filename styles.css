@@ -100,6 +100,17 @@ code {
   max-width: 68ch;
 }
 
+.header-authors {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.header-authors strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .header-meta {
   display: flex;
   flex-wrap: wrap;
