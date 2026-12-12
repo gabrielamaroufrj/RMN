@@ -89,6 +89,14 @@
     return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
   }
 
+  function getInnerWidth(cv, fallback) {
+    const parent = cv && cv.parentElement;
+    if (!parent) return fallback;
+    const cs = window.getComputedStyle(parent);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    return Math.max(120, (parent.clientWidth || fallback) - padX);
+  }
+
   function setupCanvas(cv, cssW, cssH) {
     const dpr = window.devicePixelRatio || 1;
     const w = Math.max(120, Math.round(cssW));
@@ -250,7 +258,7 @@
       const kx = sim.kxM[idx];
       const phi = exactPhaseFromKx(kx, state.colX, state.tRel);
 
-      const boxW = cvPlane.parentElement.clientWidth || 260;
+      const boxW = getInnerWidth(cvPlane, 260);
       const side = Math.min(boxW, 270);
       const { ctx, w, h } = setupCanvas(cvPlane, side, side);
 
@@ -336,7 +344,7 @@
       const ref = REF[state.regime];
       const p = getPixelIndex();
 
-      const boxW = cvCharts.parentElement.clientWidth || 520;
+      const boxW = getInnerWidth(cvCharts, 520);
       const { ctx, w, h } = setupCanvas(cvCharts, boxW, 366);
 
       const padL = 56, padR = 16, padT = 44, padB = 28;
@@ -767,7 +775,7 @@
     }
 
     function renderMatrix(sim, idx) {
-      const boxW = cvMatrix.parentElement.clientWidth || 380;
+      const boxW = getInnerWidth(cvMatrix, 380);
       const side = Math.min(boxW, 420);
       const padLeft = 26;
       const padTop = 26; // espaço para rótulos de fase das 3 colunas
@@ -823,7 +831,7 @@
     }
 
     function renderPhasor(sim, idx, ref) {
-      const boxW = cvPhasor.parentElement.clientWidth || 340;
+      const boxW = getInnerWidth(cvPhasor, 340);
       const { ctx, w, h } = setupCanvas(cvPhasor, boxW, Math.min(360, Math.max(290, boxW * 0.88)));
 
       const meterH = 66;
@@ -943,7 +951,7 @@
     }
 
     function renderDiagram(sim) {
-      const boxW = cvDiagram.parentElement.clientWidth || 720;
+      const boxW = getInnerWidth(cvDiagram, 720);
       const { ctx, w, h } = setupCanvas(cvDiagram, boxW, 210);
       const padL = 62, padR = 16, padT = 16, padB = 26;
       const pw = w - padL - padR;

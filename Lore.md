@@ -773,6 +773,40 @@
 ### Resposta 36 (Xamã)
 > Alterações enviadas para `gabrielamaroufrj/RMN` (branch `main`), contemplando a correção pontual da citação bibliográfica da nota terminológica de UTE no item `(2.a)` de `index.html` (`Bernstein, King & Zhou, Handbook of MRI Pulse Sequences, Elsevier, 2004`) e o registro completo em `Lore.md`. Árvore de trabalho limpa após o `push`.
 
+---
+
+## Interação 37 — Adição de modo escuro com detecção do sistema e alternador manual
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 37 (Usuário)
+> Xamã, por favor adicione uma opção de modo escuro no site e indentifique o padrão do sistema. Mas coloque um botão para alternar caso haja preferencia pelo usuário
+
+### Resposta 37 (Xamã)
+> Implementado o suporte completo ao tema escuro e claro automático com alternância manual e persistência local (sem `commit` ou `push` ainda, aguardando sua revisão):
+>
+> - **`styles.css` (`?v=2h`):** refatoração das cores fixas restantes para variáveis CSS em `:root` (`color-scheme: light`), inclusão da paleta escura em `@media (prefers-color-scheme: dark)` (para `:root:not([data-theme="light"])`) e em `:root[data-theme="dark"]`, estilização do botão `.theme-toggle` no cabeçalho e adição de placa clara (`--canvas-plate: #ffffff` apenas no tema escuro) com `max-width: 100%` nos elementos `.canvas-box canvas` — preservando sem inversões cromáticas a fidelidade científica dos gráficos de spin e mapas em tons de cinza/cor de RMN.
+> - **`index.html` (`?v=2h`):** adicionada meta tag `color-scheme` (`light dark`), script bloqueante mínimo anti-FOUC no `<head>` para aplicar imediatamente a preferência salva antes do primeiro *paint*, botão acessível `#theme-toggle` no `.header-meta` e carregamento de `js/theme.js` (e atualização de `js/sec0a.js` para `?v=2h`).
+> - **`js/theme.js`:** criado módulo IIFE para sincronização com `matchMedia('(prefers-color-scheme: dark)')`, alternância manual persistida em `localStorage` (`rmn-theme`), suporte a `Shift+clique` para restaurar a detecção automática do sistema e ícones SVG embutidos de Sol/Lua.
+> - **`js/sec0a.js`:** adicionada a função `getInnerWidth` (subtraindo o preenchimento lateral do container `.canvas-box`, no padrão dos módulos `sec0b.js`–`sec1h.js`) para evitar sobra lateral das placas brancas nos 5 canvases da Seção `0.a` no modo escuro.
+> - **Verificação:** `node --check` em `js/theme.js` e `js/sec0a.js` OK; integridade dos `56` links relativos de `index.html` OK (`0` ausentes, `0` ignorados); teste unitário em Node (`5` cenários simulando `matchMedia`, `change` ao vivo do sistema, sobrescrita persistente em `localStorage` e reset com `Shift+clique`) aprovado; e verificação em navegador (`1280 × 1000`, HTTP 200, `0` erros JavaScript, `3` drop-downs recolhidos, `9` animações pausadas) confirmando alternância manual `claro ↔ escuro`, persistência após recarregamento, destaque escuro de tabela em `#sec-1h` e contenção exata dos `5` canvases de `#sec-0a` dentro de `.canvas-box` (`folga ≥ 13 px` até a borda direita; emulação direta de `prefers-color-scheme` não disponível na API do `webview_browser`, coberta pelo teste unitário em Node e pelas regras CSS nativas).
+
+---
+
+## Interação 38 — Commit e push do modo escuro
+
+- **Data:** 2026-12-12
+- **Modelo / Executor:** `orchestrator (Neon)`
+
+### Prompt 38 (Usuário)
+> Sim
+
+### Resposta 38 (Xamã)
+> Alterações consolidadas e enviadas para `gabrielamaroufrj/RMN` (branch `main`), contemplando `styles.css`, `index.html` (`?v=2h`), `js/theme.js`, `js/sec0a.js` e este registro atualizado em `Lore.md`. Árvore de trabalho limpa após o `push`.
+
+
+
 
 
 
